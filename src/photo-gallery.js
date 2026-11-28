@@ -10,7 +10,7 @@
 import './css/photos.css';
 import { compressPhoto, PhotoError } from './photos.js';
 import { PHOTO_KINDS, listPhotos, uploadPhoto, deletePhoto, photoUrls } from './api/photos.js';
-import { showMessage, hideMessage } from './messages.js';
+import { showMessage, hideMessage } from './core/messages.js';
 
 // section: la <section id="fotos"> de recolecta-editar.html.
 export function createPhotoGallery(section) {

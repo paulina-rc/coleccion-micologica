@@ -1,8 +1,8 @@
 // app/ingresar.html
-import { supabase } from '../supabase.js';
-import { loadProfile } from '../auth-guard.js';
-import { PAGES, go, safeNext } from '../paths.js';
-import { showMessage, hideMessage } from '../messages.js';
+import { supabase } from '../core/supabase.js';
+import { loadProfile } from '../core/auth-guard.js';
+import { PAGES, go, safeNext } from '../core/paths.js';
+import { showMessage, hideMessage } from '../core/messages.js';
 
 const form = document.querySelector('#login-form');
 const message = document.querySelector('#form-message');

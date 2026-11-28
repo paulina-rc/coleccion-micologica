@@ -2,9 +2,9 @@
 //
 // Se genera desde aquí y no se copia en cada HTML: así un cambio en el
 // menú se hace en un solo archivo y no en doce páginas.
-import unedLogo from './img/uned.png';
-import ecenLogo from './img/ecen.png';
-import cittedLogo from './img/citted.png';
+import unedLogo from '../img/uned.png';
+import ecenLogo from '../img/ecen.png';
+import cittedLogo from '../img/citted.png';
 import { signOut } from './auth-guard.js';
 import { url, PAGES } from './paths.js';
 

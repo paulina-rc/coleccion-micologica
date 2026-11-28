@@ -7,7 +7,7 @@
 // La carpeta lleva la clave del QR: el bucket es público, pero sin la
 // clave no se puede adivinar la dirección de una foto solo con el código.
 // La ruta de la miniatura no se guarda en la base: sale de la regla.
-import { supabase } from '../supabase.js';
+import { supabase } from '../core/supabase.js';
 
 const BUCKET = 'photos';
 

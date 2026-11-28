@@ -2,7 +2,7 @@
 // Todas las llamadas a Supabase de estos temas viven aquí, no en las
 // páginas. Si al migrar se cambia Supabase por otro backend, solo se
 // reescribe esta carpeta (src/api/), no cada página.
-import { supabase } from '../supabase.js';
+import { supabase } from '../core/supabase.js';
 
 // Giras, de la más reciente a la más antigua: en campo casi siempre
 // se registra la gira que se acaba de hacer.
