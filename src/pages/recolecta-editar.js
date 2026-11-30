@@ -17,7 +17,7 @@ import {
 import { listPeople } from '../api/people.js';
 import { createPeoplePicker } from '../people/people-picker.js';
 import { saveSpecimen, getSpecimen } from '../api/specimens.js';
-import { createPhotoGallery } from '../photo-gallery.js';
+import { createPhotoGallery } from '../photos/photo-gallery.js';
 import { formatDate, PUBLICATION_STATUS } from '../core/labels.js';
 
 const { profile } = await requireSession();

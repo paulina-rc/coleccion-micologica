@@ -7,10 +7,10 @@
 // Este módulo no sabe del resto del formulario. La página lo crea una
 // vez y llama a load(code) cuando la recolecta ya tiene código: al abrir
 // ?c=CITTED-0077 o después del primer guardado.
-import './css/photos.css';
-import { compressPhoto, PhotoError } from './photos.js';
-import { PHOTO_KINDS, listPhotos, uploadPhoto, deletePhoto, photoUrls } from './api/photos.js';
-import { showMessage, hideMessage } from './core/messages.js';
+import '../css/photos.css';
+import { compressPhoto, PhotoError } from './compress-photo.js';
+import { PHOTO_KINDS, listPhotos, uploadPhoto, deletePhoto, photoUrls } from '../api/photos.js';
+import { showMessage, hideMessage } from '../core/messages.js';
 
 // section: la <section id="fotos"> de recolecta-editar.html.
 export function createPhotoGallery(section) {
