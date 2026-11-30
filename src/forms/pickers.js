@@ -9,7 +9,7 @@
 import flatpickr from 'flatpickr';
 import { Spanish } from 'flatpickr/dist/l10n/es.js';
 import 'flatpickr/dist/flatpickr.css';
-import './css/pickers.css';
+import '../css/pickers.css';
 
 const COMMON = {
   locale: Spanish,
