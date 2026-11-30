@@ -7,8 +7,13 @@ import { PAGES, url, go, SPECIMEN_CODE } from '../core/paths.js';
 import { listTrips, listSites } from '../api/catalogs.js';
 import { showMessage, hideMessage, setFieldError } from '../core/messages.js';
 import { datePicker, timePicker } from '../pickers.js';
-import { createLocationMap } from '../location-map.js';
-import { parseDecimal, parseAltitude, coordinateErrors, altitudeErrors } from '../coordinates.js';
+import { createLocationMap } from '../location/location-map.js';
+import {
+  parseDecimal,
+  parseAltitude,
+  coordinateErrors,
+  altitudeErrors,
+} from '../location/coordinates.js';
 import { listPeople } from '../api/people.js';
 import { createPeoplePicker } from '../people-picker.js';
 import { saveSpecimen, getSpecimen } from '../api/specimens.js';
