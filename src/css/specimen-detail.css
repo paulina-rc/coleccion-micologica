@@ -431,56 +431,6 @@
   font-size: 12px;
 }
 
-/* ---------- Autoría ---------- */
-.credits {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.credits__item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.credits__avatar {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  font-weight: 700;
-}
-.credits__avatar--0 {
-  background: var(--green);
-  color: var(--white);
-}
-.credits__avatar--1 {
-  background: #8a6238;
-  color: var(--white);
-}
-.credits__avatar--2 {
-  background: var(--green-soft);
-  color: var(--navy);
-}
-
-.credits__roles {
-  display: block;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.credits__name {
-  font-size: 15px;
-  font-weight: 600;
-}
-
 /* ---------- Otras recolectas del mismo taxón ---------- */
 .detail-related {
   margin-top: 40px;
