@@ -74,7 +74,11 @@ begin
       join public.people p on p.id = ps.person_id
       where ps.specimen_id = s.id), '[]'::jsonb),
     'photos', coalesce((
-      select jsonb_agg(jsonb_build_object('path', ph.storage_path, 'kind', ph.kind,
+            -- id y storage_path: los mismos nombres de la tabla, para que la
+      -- ficha arme la dirección con photoUrls() igual que el detalle. El id
+      -- va en la dirección (?v=) para que el caché no muestre una foto
+      -- borrada cuyo nombre se volvió a usar.
+      select jsonb_agg(jsonb_build_object('id', ph.id, 'storage_path', ph.storage_path, 'kind', ph.kind,
                                           'author', pa.credit_name, 'caption', ph.caption)
                        order by ph.kind, ph.position)
       from public.photos ph
