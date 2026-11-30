@@ -9,7 +9,8 @@
 // ?c=CITTED-0077 o después del primer guardado.
 import '../css/photos.css';
 import { compressPhoto, PhotoError } from './compress-photo.js';
-import { PHOTO_KINDS, listPhotos, uploadPhoto, deletePhoto, photoUrls } from '../api/photos.js';
+import { listPhotos, uploadPhoto, deletePhoto } from '../api/photos.js';
+import { PHOTO_KINDS, photoUrls } from './photo-paths.js';
 import { showMessage, hideMessage } from '../core/messages.js';
 
 // section: la <section id="fotos"> de recolecta-editar.html.

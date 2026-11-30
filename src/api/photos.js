@@ -1,35 +1,9 @@
 // Fotos de una recolecta: el archivo vive en Supabase Storage (bucket
 // "photos") y la tabla photos guarda su ruta, tipo y número.
-//
-// Nombres (estructura-y-nomenclatura.md, 4.5):
-//   CITTED-0077-k7f3q9/CITTED-0077_field_01.webp        foto grande
-//   CITTED-0077-k7f3q9/CITTED-0077_field_01_thumb.webp  miniatura
-// La carpeta lleva la clave del QR: el bucket es público, pero sin la
-// clave no se puede adivinar la dirección de una foto solo con el código.
-// La ruta de la miniatura no se guarda en la base: sale de la regla.
+// La regla de nombres y las direcciones públicas están en
+// src/photos/photo-paths.js (sin supabase-js, para la ficha del QR).
 import { supabase } from '../core/supabase.js';
-
-const BUCKET = 'photos';
-
-// Nombres de los tipos (enum photo_kind) en la interfaz.
-export const PHOTO_KINDS = { field: 'Campo', lab: 'Laboratorio', detail: 'Detalle' };
-
-// "…/CITTED-0077_field_01.webp" → "…/CITTED-0077_field_01_thumb.webp"
-export function thumbPath(storagePath) {
-  return storagePath.replace(/(\.\w+)$/, '_thumb$1');
-}
-
-// Dirección pública de la foto grande y de la miniatura.
-// ?v=<id>: si se borra la última foto de un tipo, la próxima vuelve a usar
-// su número y su nombre. El caché del navegador o del CDN podría mostrar
-// la foto vieja; el id de la fila es nuevo, así que la dirección también.
-export function photoUrls(photo) {
-  const publicUrl = (path) => supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-  return {
-    full: `${publicUrl(photo.storage_path)}?v=${photo.id}`,
-    thumb: `${publicUrl(thumbPath(photo.storage_path))}?v=${photo.id}`,
-  };
-}
+import { PHOTO_BUCKET as BUCKET, PHOTO_KINDS, thumbPath } from '../photos/photo-paths.js';
 
 // Fotos de una recolecta, más lo necesario para subir otras: el id de la
 // recolecta (para la tabla) y la carpeta (código + clave del QR).

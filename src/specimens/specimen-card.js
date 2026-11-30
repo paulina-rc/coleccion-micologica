@@ -5,7 +5,7 @@
 // Todo se arma con textContent: un nombre o una localidad escritos con
 // "<" nunca se interpretan como HTML.
 import '../css/specimens.css';
-import { photoUrls } from '../api/photos.js';
+import { photoUrls } from '../photos/photo-paths.js';
 import { PUBLICATION_STATUS, IDENTIFICATION_STATUS, formatDate } from '../core/labels.js';
 import { PAGES, url } from '../core/paths.js';
 import { fillSpecimenName } from './specimen-name.js';
