@@ -64,6 +64,6 @@ Ejemplo: `app/recolecta-editar.html#laboratorio`.
 
 ## Dónde se definen las rutas en el código
 
-- `src/paths.js`, objeto `PAGES`: las rutas que usa el JavaScript para redirigir. Una página nueva que se abre desde el código se agrega ahí.
+- `src/core/paths.js`, objeto `PAGES`: las rutas que usa el JavaScript para redirigir. Una página nueva que se abre desde el código se agrega ahí.
 - Las direcciones no llevan `/coleccion-micologica/` escrito a mano: se arman con `import.meta.env.BASE_URL`. Al migrar al hosting de la UNED no hay que cambiar ninguna.
 - `vite.config.js` publica solo cualquier `.html` nuevo; no hay que registrarlo.

@@ -68,7 +68,7 @@
               </select>
             </label>
             <!-- type="text": el calendario y el selector de hora los dibuja
-               src/pickers.js (flatpickr), no el navegador -->
+               src/forms/pickers.js (flatpickr), no el navegador -->
             <label class="field"
               >Fecha de colecta
               <input type="text" name="collected_on" id="collected-on" placeholder="Elegir fecha" />
@@ -96,7 +96,7 @@
           </div>
 
           <!-- Créditos, con los nombres de la ficha oficial. Las etiquetas
-                     y la lista de sugerencias las agrega src/people-picker.js.
+                     y la lista de sugerencias las agrega src/people/people-picker.js.
                      Los campos no tienen name: los nombres se leen del selector,
                      no del texto que quede escrito en el campo. -->
           <div class="credits">
@@ -349,7 +349,7 @@
               >Características organolépticas
               <textarea name="lab.organoleptic" rows="3"></textarea>
             </label>
-            <!-- type="text": el calendario lo dibuja src/pickers.js, igual que la fecha de colecta -->
+            <!-- type="text": el calendario lo dibuja src/forms/pickers.js, igual que la fecha de colecta -->
             <label class="field"
               >Fecha de descripción
               <input
@@ -493,7 +493,7 @@
             Guarde la recolecta para agregar fotografías.
           </p>
 
-          <!-- Lo maneja src/photo-gallery.js. Los campos no tienen name: no
+          <!-- Lo maneja src/photos/photo-gallery.js. Los campos no tienen name: no
                son parte de lo que se guarda con el botón Guardar. -->
           <div class="photos" data-photos hidden>
             <div class="photos__upload">

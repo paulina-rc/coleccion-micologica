@@ -81,7 +81,7 @@ async function uploadFile(path, blob) {
   if (error) throw error;
 }
 
-// Sube una foto ya comprimida (src/photos.js) y la registra en la tabla.
+// Sube una foto ya comprimida (src/photos/compress-photo.js) y la registra en la tabla.
 // specimen: lo que devuelve listPhotos(). Devuelve la fila creada.
 export async function uploadPhoto(specimen, kind, { full, thumb, extension }) {
   const position = await nextPosition(specimen.specimenId, kind);
