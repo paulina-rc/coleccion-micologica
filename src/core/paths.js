@@ -9,6 +9,7 @@ export const PAGES = {
   login: 'app/ingresar.html',
   changePassword: 'app/cambiar-contrasena.html',
   home: 'app/recolectas.html',
+  specimen: 'app/recolecta.html',
   specimenEdit: 'app/recolecta-editar.html',
 };
 
