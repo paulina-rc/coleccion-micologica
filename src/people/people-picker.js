@@ -8,8 +8,8 @@
 //
 // Este módulo no llama a Supabase ni sabe del resto del formulario:
 // recibe la lista de personas y la página le pide los nombres al guardar.
-import './css/people-picker.css';
-import { setFieldError } from './messages.js';
+import '../css/people-picker.css';
+import { setFieldError } from '../core/messages.js';
 
 const MAX_SUGGESTIONS = 8;
 

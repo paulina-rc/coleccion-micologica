@@ -4,10 +4,10 @@
 //
 // Todo se arma con textContent: un nombre o una localidad escritos con
 // "<" nunca se interpretan como HTML.
-import './css/specimens.css';
-import { photoUrls } from './api/photos.js';
-import { PUBLICATION_STATUS, IDENTIFICATION_STATUS, formatDate } from './labels.js';
-import { PAGES, url } from './paths.js';
+import '../css/specimens.css';
+import { photoUrls } from '../api/photos.js';
+import { PUBLICATION_STATUS, IDENTIFICATION_STATUS, formatDate } from '../core/labels.js';
+import { PAGES, url } from '../core/paths.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

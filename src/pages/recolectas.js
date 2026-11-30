@@ -4,11 +4,11 @@
 // Lo elegido queda en la dirección (?q=…&familia=…): al volver desde una
 // recolecta con "Atrás", o al compartir el enlace, el listado se abre
 // con los mismos filtros.
-import { requireSession } from '../auth-guard.js';
-import { renderHeader } from '../layout.js';
-import { PAGES, url } from '../paths.js';
+import { requireSession } from '../core/auth-guard.js';
+import { renderHeader } from '../core/layout.js';
+import { PAGES, url } from '../core/paths.js';
 import { listSpecimens } from '../api/specimens.js';
-import { createSpecimenCard } from '../specimen-card.js';
+import { createSpecimenCard } from '../specimens/specimen-card.js';
 import {
   searchText,
   matchesSearch,
@@ -16,7 +16,7 @@ import {
   FIELD_FILTERS,
   filterOptions,
   matchesFields,
-} from '../specimen-filters.js';
+} from '../specimens/specimen-filters.js';
 
 const { profile } = await requireSession();
 renderHeader(profile, 'recolectas');

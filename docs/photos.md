@@ -30,7 +30,7 @@ CITTED-0077-k7f3q9/                       carpeta: código + clave del QR
 
 ## Compresión
 
-La hace el navegador antes de subir (`src/photos.js`), porque el sistema no tiene servidor propio y las transformaciones de imagen de Supabase son de los planes pagos.
+La hace el navegador antes de subir (`src/photos/compress-photo.js`), porque el sistema no tiene servidor propio y las transformaciones de imagen de Supabase son de los planes pagos.
 
 | Archivo     | Lado más largo | Formato | Calidad                                |
 | ----------- | -------------- | ------- | -------------------------------------- |
@@ -44,7 +44,7 @@ La hace el navegador antes de subir (`src/photos.js`), porque el sistema no tien
 
 ## Subir y quitar
 
-En `app/recolecta-editar.html?c=CITTED-0077`, sección "Fotografías" (`src/photo-gallery.js`).
+En `app/recolecta-editar.html?c=CITTED-0077`, sección "Fotografías" (`src/photos/photo-gallery.js`).
 
 - Las fotos se guardan **al subirlas**, sin el botón Guardar. Antes del primer guardado la sección está bloqueada: todavía no hay código ni clave para la carpeta.
 - Se suben de una en una. Si una falla, las demás siguen y al final se dice cuáles no subieron y por qué.

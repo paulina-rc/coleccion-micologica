@@ -3,10 +3,10 @@
 //  1. Primer ingreso: la cuenta tiene must_change_password = true
 //     (la contraseña temporal la puso la persona administradora).
 //  2. Cambio voluntario, desde el menú de la cuenta.
-import { supabase } from '../supabase.js';
-import { requireSession, signOut } from '../auth-guard.js';
-import { PAGES, go, url } from '../paths.js';
-import { showMessage, hideMessage } from '../messages.js';
+import { supabase } from '../core/supabase.js';
+import { requireSession, signOut } from '../core/auth-guard.js';
+import { PAGES, go, url } from '../core/paths.js';
+import { showMessage, hideMessage } from '../core/messages.js';
 
 // Debe coincidir con Authentication → Sign In / Providers → Email →
 // "Minimum password length" en Supabase. Esa es la validación real

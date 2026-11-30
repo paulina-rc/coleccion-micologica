@@ -1,19 +1,24 @@
 // app/recolecta-editar.html
 // Crear una recolecta nueva (sin ?c) o editar una existente (?c=CITTED-0077).
 // Cada sección del formulario se agrega en su propio elemento del paso 4.
-import { requireSession } from '../auth-guard.js';
-import { renderHeader } from '../layout.js';
-import { PAGES, url, go, SPECIMEN_CODE } from '../paths.js';
+import { requireSession } from '../core/auth-guard.js';
+import { renderHeader } from '../core/layout.js';
+import { PAGES, url, go, SPECIMEN_CODE } from '../core/paths.js';
 import { listTrips, listSites } from '../api/catalogs.js';
-import { showMessage, hideMessage, setFieldError } from '../messages.js';
-import { datePicker, timePicker } from '../pickers.js';
-import { createLocationMap } from '../location-map.js';
-import { parseDecimal, parseAltitude, coordinateErrors, altitudeErrors } from '../coordinates.js';
+import { showMessage, hideMessage, setFieldError } from '../core/messages.js';
+import { datePicker, timePicker } from '../forms/pickers.js';
+import { createLocationMap } from '../location/location-map.js';
+import {
+  parseDecimal,
+  parseAltitude,
+  coordinateErrors,
+  altitudeErrors,
+} from '../location/coordinates.js';
 import { listPeople } from '../api/people.js';
-import { createPeoplePicker } from '../people-picker.js';
+import { createPeoplePicker } from '../people/people-picker.js';
 import { saveSpecimen, getSpecimen } from '../api/specimens.js';
-import { createPhotoGallery } from '../photo-gallery.js';
-import { formatDate, PUBLICATION_STATUS } from '../labels.js';
+import { createPhotoGallery } from '../photos/photo-gallery.js';
+import { formatDate, PUBLICATION_STATUS } from '../core/labels.js';
 
 const { profile } = await requireSession();
 renderHeader(profile, 'recolectas');

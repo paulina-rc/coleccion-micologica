@@ -7,7 +7,7 @@
 // La carpeta lleva la clave del QR: el bucket es público, pero sin la
 // clave no se puede adivinar la dirección de una foto solo con el código.
 // La ruta de la miniatura no se guarda en la base: sale de la regla.
-import { supabase } from '../supabase.js';
+import { supabase } from '../core/supabase.js';
 
 const BUCKET = 'photos';
 
@@ -81,7 +81,7 @@ async function uploadFile(path, blob) {
   if (error) throw error;
 }
 
-// Sube una foto ya comprimida (src/photos.js) y la registra en la tabla.
+// Sube una foto ya comprimida (src/photos/compress-photo.js) y la registra en la tabla.
 // specimen: lo que devuelve listPhotos(). Devuelve la fila creada.
 export async function uploadPhoto(specimen, kind, { full, thumb, extension }) {
   const position = await nextPosition(specimen.specimenId, kind);

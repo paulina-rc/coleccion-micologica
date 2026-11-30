@@ -9,7 +9,7 @@
 // decide qué hacer con esas coordenadas.
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import './css/map.css';
+import '../css/map.css';
 
 // Vista inicial: Región Huetar Norte (donde se hacen las giras).
 const START = { center: [10.55, -84.45], zoom: 9 };

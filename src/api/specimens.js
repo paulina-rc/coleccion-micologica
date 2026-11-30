@@ -1,6 +1,6 @@
 // Recolectas: listado, guardar y cargar para editar.
 // Igual que el resto de src/api/: las páginas no llaman a Supabase directamente.
-import { supabase } from '../supabase.js';
+import { supabase } from '../core/supabase.js';
 
 // Guarda el formulario completo con save_specimen (05_save_specimen.sql),
 // que escribe todas las tablas en una sola transacción.
