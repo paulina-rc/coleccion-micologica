@@ -61,13 +61,31 @@ export async function listSpecimens() {
     if (data.length < PAGE_SIZE) break;
   }
 
-  return rows.map(({ taxa, trips, sites, photos, ...specimen }) => ({
-    ...specimen,
-    taxon: taxa,
-    trip: trips,
-    site: sites,
-    cover: coverPhoto(photos),
-  }));
+  return rows.map(toListItem);
+}
+
+// Forma que usa la tarjeta (specimen-card.js). La usan el listado y
+// "Otras recolectas del mismo taxón" del detalle.
+function toListItem({ taxa, trips, sites, photos, ...specimen }) {
+  return { ...specimen, taxon: taxa, trip: trips, site: sites, cover: coverPhoto(photos) };
+}
+
+// Cuántas se muestran en el detalle: una fila de tarjetas en computadora.
+// Si hay más, el detalle enlaza al listado con la búsqueda hecha.
+export const SAME_TAXON_LIMIT = 5;
+
+// Otras recolectas del mismo taxón, sin la que se está viendo. Se pide una
+// de más para saber si hay que mostrar el enlace "Ver todas".
+export async function listSpecimensByTaxon(taxonId, exceptCode) {
+  const { data, error } = await supabase
+    .from('specimens')
+    .select(LIST_SELECT)
+    .eq('taxon_id', taxonId)
+    .neq('code', exceptCode)
+    .order('code', { ascending: false })
+    .limit(SAME_TAXON_LIMIT + 1);
+  if (error) throw error;
+  return data.map(toListItem);
 }
 
 // Columnas de specimens que usa el formulario. Se nombran una por una
@@ -130,5 +148,73 @@ export async function getSpecimen(code) {
     field: field_descriptions ?? {},
     lab: lab_descriptions ?? {},
     people,
+  };
+}
+
+// Columnas del detalle (app/recolecta.html). Es otra consulta y no
+// getSpecimen() porque el detalle muestra nombres y no ids: el nombre de
+// la gira y del sitio, el permiso SINAC, la provincia y el cantón, y las
+// fotos. qr_token sigue fuera: el QR llega en el paso 8.
+// Los propietarios de la finca (site_owners) tampoco se piden: RLS solo
+// se los muestra a la cuenta administradora.
+const DETAIL_SELECT = `
+  code, field_code, locality, collected_on, time_start, time_end,
+  environmental_conditions, latitude, longitude, coordinate_precision,
+  altitude_min, altitude_max, substrate, uses, identification_text,
+  identification_status, identified_on, cabinet, shelf, box, observations,
+  publication_status, published_at,
+  taxa ( id, taxon_order, family, genus, species, authority ),
+  trips ( name, started_on, ended_on, sinac_permit ),
+  sites ( name, province, canton, district ),
+  field_descriptions ( body_shape, color_fresh, color_handled, odor_fresh, odor_collected,
+    forest_location, fruiting_body_count, growth_habit, spore_print, humidity ),
+  lab_descriptions ( pileus, hymenophore, stipe, associated_structures, organoleptic, described_on ),
+  person_specimen ( role, position, people ( credit_name ) ),
+  photos ( id, kind, position, storage_path )`;
+
+// Una recolecta lista para mostrar. Devuelve null si no existe o si la
+// cuenta no puede verla (la página muestra "no existe" en los dos casos).
+export async function getSpecimenDetail(code) {
+  const { data, error } = await supabase
+    .from('specimens')
+    .select(DETAIL_SELECT)
+    .eq('code', code)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+
+  const {
+    taxa,
+    trips,
+    sites,
+    field_descriptions,
+    lab_descriptions,
+    person_specimen,
+    photos,
+    ...specimen
+  } = data;
+
+  // Mismo agrupado que getSpecimen(): { collector: ['S. Valerio', …] }
+  const people = {};
+  for (const credit of [...person_specimen].sort((a, b) => a.position - b.position)) {
+    (people[credit.role] ??= []).push(credit.people.credit_name);
+  }
+
+  return {
+    ...specimen,
+    // Mismos nombres que usa la tarjeta (taxon, trip, site), así las dos
+    // muestran el nombre de la recolecta con la misma regla.
+    taxon: taxa,
+    trip: trips,
+    site: sites,
+    field: field_descriptions ?? {},
+    lab: lab_descriptions ?? {},
+    people,
+    // Mismo orden que la portada de la tarjeta: campo, laboratorio,
+    // detalle, y dentro de cada tipo por número. La primera es la grande.
+    // El crédito de las fotos está en people.photographer, no en cada foto.
+    photos: [...photos].sort(
+      (a, b) => COVER_ORDER.indexOf(a.kind) - COVER_ORDER.indexOf(b.kind) || a.position - b.position
+    ),
   };
 }
