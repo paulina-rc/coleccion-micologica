@@ -52,11 +52,15 @@ function showEditMode(specimenCode) {
   tag.textContent = specimenCode;
   tag.classList.remove('code-tag--pending');
   document.title = `Editar ${specimenCode} · Colección Micológica`;
+  // Editando una que ya existe, "Cancelar" vuelve a su detalle.
+  cancelLink.href = url(PAGES.specimen, { c: specimenCode });
 }
 
-if (isEdit) showEditMode(code);
+// Nueva: "Cancelar" vuelve al listado. En edición, showEditMode lo cambia.
+const cancelLink = document.querySelector('#cancel-link');
+cancelLink.href = url(PAGES.home);
 
-document.querySelector('#cancel-link').href = url(PAGES.home);
+if (isEdit) showEditMode(code);
 
 // ---- Encabezado: giras y sitios ----
 const form = document.querySelector('#specimen-form');
