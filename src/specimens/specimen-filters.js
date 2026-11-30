@@ -3,7 +3,7 @@
 // devuelven un resultado. Así se pueden probar con Vitest más adelante
 // y el listado de selecciones (paso 10) las puede volver a usar.
 
-import { formatDate } from './core/labels.js';
+import { formatDate } from '../core/labels.js';
 
 // "Caño Negro" → "cano negro". Quita tildes y diéresis y pasa a minúscula,
 // para que "cano" encuentre "Caño" y "XYLARIA" encuentre "Xylaria".

@@ -8,7 +8,7 @@ import { requireSession } from '../core/auth-guard.js';
 import { renderHeader } from '../core/layout.js';
 import { PAGES, url } from '../core/paths.js';
 import { listSpecimens } from '../api/specimens.js';
-import { createSpecimenCard } from '../specimen-card.js';
+import { createSpecimenCard } from '../specimens/specimen-card.js';
 import {
   searchText,
   matchesSearch,
@@ -16,7 +16,7 @@ import {
   FIELD_FILTERS,
   filterOptions,
   matchesFields,
-} from '../specimen-filters.js';
+} from '../specimens/specimen-filters.js';
 
 const { profile } = await requireSession();
 renderHeader(profile, 'recolectas');
