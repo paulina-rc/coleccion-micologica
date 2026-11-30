@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Recolecta · Colección Micológica</title>
+    <link rel="stylesheet" href="/src/css/app.css" />
+  </head>
+  <body class="is-loading">
+    <main class="page">
+      <!-- El href relativo funciona solo; recolecta.js lo cambia por la ruta
+           completa y, si se llegó desde el listado, vuelve con sus filtros. -->
+      <a class="back-link" id="back-link" href="recolectas.html">Recolectas</a>
+
+      <!-- Mientras carga y si algo falla. role="status": el lector de
+           pantalla lo anuncia apenas cambia. -->
+      <div class="list-message" id="detail-message" role="status">Cargando recolecta…</div>
+
+      <!-- Todo lo de adentro lo arma recolecta.js con los módulos de
+           src/specimens/ (detail-photos, detail-sections, detail-aside). -->
+      <article id="detail" hidden>
+        <header class="detail-head">
+          <div>
+            <span class="code-tag" id="detail-code"></span>
+            <h1 class="detail-head__name" id="detail-name"></h1>
+            <p class="detail-head__taxa" id="detail-taxa"></p>
+          </div>
+          <div class="detail-head__actions">
+            <span id="detail-status"></span>
+            <a class="btn" id="edit-link" href="recolecta-editar.html">Editar</a>
+          </div>
+        </header>
+
+        <div class="detail-layout">
+          <div class="detail-main" id="detail-main"></div>
+          <aside class="detail-aside" id="detail-aside"></aside>
+        </div>
+
+        <!-- Otras recolectas del mismo taxón. Solo aparece si hay alguna. -->
+        <section class="detail-related" id="related" hidden>
+          <h2 class="card__title" id="related-title">Otras recolectas del mismo taxón</h2>
+          <ul class="specimen-grid" id="related-list"></ul>
+          <p class="detail-related__more" id="related-more" hidden></p>
+        </section>
+      </article>
+    </main>
+
+    <script type="module" src="/src/pages/recolecta.js"></script>
+  </body>
+</html>
