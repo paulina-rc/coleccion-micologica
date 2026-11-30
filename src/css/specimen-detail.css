@@ -1,0 +1,498 @@
+/* Detalle de una recolecta (app/recolecta.html), con el diseño del
+   prototipo aprobado (detail.html). Reusa .card, .card__title, .code-tag
+   y .card-row de app.css, y .status, .ident y la tarjeta de specimens.css. */
+
+/* ---------- Volver ---------- */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  /* 44 px: área táctil mínima (contexto-diseno.md, accesibilidad) */
+  min-height: 44px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Flecha dibujada con bordes: sin ícono que descargar */
+.back-link::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin-right: 4px;
+}
+
+/* ---------- Encabezado ---------- */
+.detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 8px 0 26px;
+}
+
+.detail-head .code-tag {
+  display: inline-block;
+}
+
+/* Sin taxón: texto de campo o "Sin identificar", no es nombre científico */
+.detail-head__name {
+  margin: 14px 0 0;
+  font: 700 40px/1.1 var(--font-title);
+  color: var(--green-dark);
+}
+
+/* Nombre científico en Merriweather; la cursiva la pone el <i> */
+.detail-head__name--scientific {
+  font: 400 50px/1.05 var(--font-science);
+}
+
+.detail-head__taxa {
+  margin: 8px 0 0;
+  font: 500 12px var(--font-code);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brown);
+}
+
+.detail-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+@media (max-width: 600px) {
+  .detail-head__name {
+    font-size: 30px;
+  }
+  .detail-head__name--scientific {
+    font-size: 36px;
+  }
+}
+
+/* ---------- Columnas ---------- */
+/* Datos a la izquierda, determinavit y autoría a la derecha. Con flex-wrap
+   la columna derecha baja sola debajo en pantallas angostas. */
+.detail-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.detail-main {
+  flex: 999 1 600px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.detail-aside {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ---------- Fotos ---------- */
+.detail-photos__grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 170px;
+}
+
+/* La primera foto ocupa dos columnas y dos filas */
+.detail-photos__grid > :first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+/* Pocas fotos: el mosaico se adapta para no dejar huecos */
+.detail-photos__grid[data-count='1'] {
+  grid-template-columns: 1fr;
+  grid-auto-rows: 360px;
+}
+.detail-photos__grid[data-count='1'] > :first-child {
+  grid-column: auto;
+  grid-row: auto;
+}
+.detail-photos__grid[data-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 340px;
+}
+.detail-photos__grid[data-count='2'] > :first-child {
+  grid-column: auto;
+  grid-row: auto;
+}
+.detail-photos__grid[data-count='3'] {
+  grid-template-columns: 2fr 1fr;
+}
+.detail-photos__grid[data-count='3'] > :first-child {
+  grid-column: auto;
+}
+.detail-photos__grid[data-count='4'] {
+  grid-template-columns: 2fr 1fr;
+  grid-auto-rows: 110px;
+}
+.detail-photos__grid[data-count='4'] > :first-child {
+  grid-column: auto;
+  grid-row: span 3;
+}
+
+.detail-photo,
+.detail-photos__more {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 16px;
+  background: repeating-linear-gradient(135deg, #d3dccb 0 2px, #e3e9dc 2px 14px);
+}
+
+.detail-photos__grid > :first-child {
+  border-radius: 20px;
+}
+
+/* absolute: la foto no estira la casilla (mismo caso que la tarjeta) */
+.detail-photo img,
+.detail-photos__more img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s;
+}
+
+.detail-photo:hover img {
+  transform: scale(1.03);
+}
+
+/* Tipo de foto (Campo, Laboratorio, Detalle) en la esquina */
+.detail-photo__kind {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 8px;
+  border-radius: var(--pill);
+  background: rgba(2, 17, 53, 0.72);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.detail-photo__missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* "+N fotos": la quinta foto oscurecida detrás del texto */
+.detail-photos__more {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+.detail-photos__more::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 17, 53, 0.55);
+}
+.detail-photos__more span {
+  position: relative;
+  z-index: 1;
+  color: var(--white);
+  font: 700 18px var(--font-text);
+}
+
+/* Regla café bajo las fotos, como el prototipo; lleva el crédito */
+.detail-photos__credit {
+  margin: 10px 0 0;
+  padding-top: 18px;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: repeating-linear-gradient(90deg, var(--brown) 0 1px, transparent 1px 12px) top left /
+    50% 10px no-repeat;
+}
+
+.detail-photos__empty {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  border: 2px dashed #c4ae93;
+  border-radius: 20px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .detail-photos__grid,
+  .detail-photos__grid[data-count] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 130px;
+  }
+  .detail-photos__grid[data-count] > :first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-photo img {
+    transition: none;
+  }
+}
+
+/* ---------- Tarjetas de datos ---------- */
+.detail-card .card__title {
+  margin-bottom: 14px;
+}
+
+/* Datos con etiqueta arriba (Gira, Sitio, Lugar…), en tres columnas */
+.detail-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin: 0;
+}
+
+.detail-fact--wide {
+  grid-column: 1 / -1;
+}
+
+.detail-fact dt {
+  margin-bottom: 3px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.detail-fact dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  /* respeta los saltos de línea de "Condiciones ambientales" */
+  white-space: pre-line;
+}
+
+@media (max-width: 700px) {
+  .detail-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Dato vacío ("—"): más claro, para que se note qué falta */
+.is-empty {
+  color: #a3a8b3;
+  font-weight: 400;
+}
+
+.detail-mono {
+  font-family: var(--font-code);
+  font-weight: 500;
+}
+
+.detail-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.detail-card > .detail-note {
+  margin-top: 14px;
+}
+
+/* Lista "Etiqueta · texto" de campo y laboratorio, como el prototipo */
+.detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.detail-list dt,
+.detail-list dd {
+  display: inline;
+  margin: 0;
+}
+
+.detail-list dt {
+  font-weight: 700;
+  color: var(--green);
+}
+
+.detail-list dt::after {
+  content: ' · ';
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* pre-line: respeta los saltos de línea que escribió el equipo */
+.detail-list dd,
+.detail-text {
+  white-space: pre-line;
+}
+
+.detail-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.detail-empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* ---------- Determinavit (etiqueta de herbario) ---------- */
+.determinavit {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  background: #fffdf5;
+  box-shadow: 4px 4px 0 #e2dcc8;
+  transform: rotate(0.6deg);
+  font: 13px var(--font-code);
+}
+
+.determinavit__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--navy);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.determinavit__head .ident {
+  font: inherit;
+}
+
+.determinavit__rows {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 6px 10px;
+  margin: 0;
+}
+
+.determinavit__rows dt {
+  color: var(--text-muted);
+}
+
+.determinavit__rows dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.determinavit__science:not(.is-empty) {
+  font: italic 14px var(--font-science);
+}
+
+.determinavit__field {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+.determinavit__field span {
+  color: var(--text-muted);
+}
+
+.determinavit__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed #a47e5b;
+  font-size: 12px;
+}
+
+/* ---------- Autoría ---------- */
+.credits {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credits__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.credits__avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+.credits__avatar--0 {
+  background: var(--green);
+  color: var(--white);
+}
+.credits__avatar--1 {
+  background: #8a6238;
+  color: var(--white);
+}
+.credits__avatar--2 {
+  background: var(--green-soft);
+  color: var(--navy);
+}
+
+.credits__roles {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.credits__name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---------- Otras recolectas del mismo taxón ---------- */
+.detail-related {
+  margin-top: 40px;
+}
+
+.detail-related__name {
+  font-family: var(--font-science);
+  font-weight: 400;
+}
+
+.detail-related__more {
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
