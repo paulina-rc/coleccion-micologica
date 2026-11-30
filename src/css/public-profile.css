@@ -1,0 +1,587 @@
+/* Ficha pública del QR (h/index.html), con el diseño del prototipo
+   (qr-profile.html y record-not-available.html).
+   Primero celular: se escanea desde la caja y se lee con una mano.
+   En pantallas grandes la ficha queda en una columna centrada.
+   Usa las variables y .btn de app.css y la lista .credits de credits.css.
+   No carga specimens.css ni specimen-detail.css: son de las páginas
+   internas y la ficha tiene que pesar poco. */
+
+/* ---------- Encabezado ---------- */
+.profile-top {
+  position: relative;
+  z-index: 1;
+  background: var(--white);
+  border-bottom: 4px solid var(--blue);
+  box-shadow: 0 3px 0 var(--yellow);
+}
+
+.profile-top__inner {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.profile-logos {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* height fija + width auto: el width y height del HTML solo reservan la
+   proporción, así la página no salta cuando cargan los logos. */
+.profile-logos img {
+  height: 28px;
+  width: auto;
+}
+.profile-logos .profile-logos__uned {
+  height: 20px;
+}
+
+.profile-top__name {
+  font: 500 10px/1.3 var(--font-code);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--blue);
+}
+
+/* ---------- Columna ---------- */
+.profile {
+  max-width: 600px;
+  margin: 0 auto;
+  padding-bottom: 8px;
+}
+
+/* ---------- Foto principal ---------- */
+.profile-hero {
+  position: relative;
+  margin: 0;
+  /* Rayado del prototipo: se ve mientras carga la foto o si no hay. */
+  background: repeating-linear-gradient(135deg, #d3dccb 0 2px, #e3e9dc 2px 14px);
+}
+
+.profile-hero__link {
+  display: block;
+}
+
+.profile-hero img {
+  display: block;
+  width: 100%;
+  /* Proporción fija: el espacio queda reservado antes de que llegue la
+     foto (sin saltos, CLS). max-height: en un celular acostado o en una
+     computadora la foto no ocupa toda la pantalla. */
+  aspect-ratio: 4 / 5;
+  max-height: 70vh;
+  object-fit: cover;
+}
+
+.profile-hero--empty {
+  height: 200px;
+  display: grid;
+  place-items: center;
+  color: #4a3626;
+  font-size: 13px;
+}
+
+.profile-hero__credit {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  max-width: calc(100% - 28px);
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #4a3626;
+  font-size: 11px;
+}
+
+/* Etiqueta amarilla con el código, como si colgara de la foto. */
+.profile-code {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  padding: 9px 14px 9px 30px;
+  border-radius: 4px 10px 10px 4px;
+  background: var(--yellow);
+  color: var(--navy);
+  font: 600 14px var(--font-code);
+  letter-spacing: 0.04em;
+  transform: rotate(4deg);
+  box-shadow: 0 6px 14px rgba(2, 17, 53, 0.25);
+}
+.profile-code::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Nombre ---------- */
+.profile-title {
+  padding: 22px 18px 4px;
+}
+
+.profile-title__taxa {
+  margin: 0 0 6px;
+  font: 500 11px var(--font-code);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brown);
+}
+
+.profile-title__name {
+  margin: 0;
+  font: 700 30px/1.1 var(--font-title);
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+/* Nombre científico: Merriweather; la cursiva la pone el <i>, así
+   "sp." queda derecho ("Mycena sp."). */
+.profile-title__name--scientific {
+  font: 400 34px/1.1 var(--font-science);
+  color: var(--green-dark);
+}
+
+.profile-title__meta {
+  margin: 10px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 13px;
+}
+
+/* Grado de identificación: mismos colores que .ident del listado. */
+.profile-ident {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--pill);
+  background: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green);
+}
+.profile-ident::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.profile-ident--genus {
+  color: var(--blue);
+}
+.profile-ident--to_verify,
+.profile-ident--unidentified {
+  color: var(--brown);
+}
+.profile-ident--to_verify::before {
+  background: var(--yellow);
+}
+
+/* ---------- Datos rápidos (fecha, lugar, altitud) ---------- */
+.profile-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 16px 18px 4px;
+}
+
+.profile-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--white);
+}
+
+.profile-fact svg {
+  width: 20px;
+  height: 20px;
+  stroke: var(--green);
+}
+
+.profile-fact dt {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.profile-fact dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Secciones ---------- */
+.profile-section {
+  padding: 22px 18px 4px;
+}
+
+.profile-section__title {
+  margin: 0 0 12px;
+  font: 700 24px var(--font-title);
+  color: var(--blue);
+}
+
+/* Cómo reconocerlo: una columna en el celular (las descripciones de
+   laboratorio suelen ser frases largas) y dos desde 520 px. */
+.profile-traits {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+@media (min-width: 520px) {
+  .profile-traits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.profile-trait {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--green-soft);
+}
+
+.profile-trait__icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--white);
+  display: grid;
+  place-items: center;
+}
+
+.profile-trait dt {
+  font-size: 11px;
+  font-weight: 600;
+  color: #3b5a47;
+}
+
+.profile-trait dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+/* En el campo: "Sustrato · madera en descomposición" */
+.profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--white);
+  font-size: 14px;
+}
+
+.profile-list dt {
+  display: inline;
+  font-weight: 700;
+  color: var(--green);
+}
+.profile-list dt::after {
+  content: ' · ';
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.profile-list dd {
+  display: inline;
+  margin: 0;
+}
+
+/* ---------- Fotos ---------- */
+.profile-photos {
+  display: flex;
+  gap: 10px;
+  margin: 0 -18px;
+  padding: 0 18px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  list-style: none;
+}
+
+.profile-photo {
+  position: relative;
+  flex: 0 0 150px;
+  height: 150px;
+  border-radius: 14px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  background: repeating-linear-gradient(135deg, #d3dccb 0 2px, #e3e9dc 2px 14px);
+}
+
+.profile-photo a {
+  display: block;
+  height: 100%;
+}
+
+.profile-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-photo__kind {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: var(--pill);
+  background: var(--white);
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.profile-photo__missing {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  text-align: center;
+  font-size: 12px;
+  color: #4a3626;
+}
+
+.profile-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ---------- Equipo ---------- */
+.profile-team {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--white);
+}
+
+.profile-site {
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--green-dark);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-site svg {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  stroke: var(--yellow);
+}
+
+.profile-site span {
+  display: block;
+  font-size: 11px;
+  color: #cfe5d7;
+}
+
+.profile-site strong {
+  font-size: 15px;
+}
+
+/* ---------- Aviso de no consumo ---------- */
+.profile-warning {
+  margin: 26px 18px 0;
+  padding: 14px 16px;
+  border-left: 4px solid var(--yellow);
+  border-radius: 4px 12px 12px 4px;
+  background: var(--white);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.profile-warning strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--navy);
+}
+
+/* ---------- Pie ---------- */
+.profile-foot {
+  max-width: 600px;
+  margin: 26px auto 0;
+  padding: 22px 18px 26px;
+  border-top: 1px solid #e2dcc8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-foot[hidden] {
+  /* display: flex de arriba le gana al atributo hidden; esto lo repone. */
+  display: none;
+}
+
+.profile-foot a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- Cargando ---------- */
+.profile-skeleton__hero {
+  aspect-ratio: 4 / 5;
+  max-height: 70vh;
+  background: #e7e3d8;
+}
+
+.profile-skeleton__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 18px;
+}
+
+.profile-skeleton__line {
+  height: 14px;
+  border-radius: 4px;
+  background: #ece8de;
+}
+.profile-skeleton__line--title {
+  width: 70%;
+  height: 32px;
+}
+.profile-skeleton__line--short {
+  width: 40%;
+}
+
+.profile-skeleton__hero,
+.profile-skeleton__line {
+  animation: profile-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes profile-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Sin animación para quien la desactivó en su teléfono. */
+@media (prefers-reduced-motion: reduce) {
+  .profile-skeleton__hero,
+  .profile-skeleton__line {
+    animation: none;
+  }
+}
+
+/* ---------- Error de conexión ---------- */
+.profile-error {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 60px 24px;
+  text-align: center;
+}
+
+.profile-error p {
+  margin: 0 0 18px;
+}
+
+/* ---------- Ficha no disponible ---------- */
+body.is-unavailable {
+  background: var(--blue) url('../img/topo-claro.svg') center / cover no-repeat;
+}
+
+.profile-off {
+  min-height: calc(100vh - 80px);
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 40px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--white);
+}
+
+.profile-off__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Círculo con líneas como una esporada, del prototipo. */
+.profile-off__spores {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--green)
+    repeating-conic-gradient(rgba(255, 255, 255, 0.3) 0 1.2deg, transparent 1.2deg 6deg);
+}
+
+.profile-off__spores span {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--green-dark);
+}
+
+.profile-off__title {
+  margin: 26px 0 0;
+  font: 700 32px/1.1 var(--font-title);
+}
+.profile-off__title i {
+  color: var(--yellow);
+}
+
+.profile-off__text {
+  max-width: 300px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--blue-light);
+}
+
+.profile-off__code {
+  margin-top: 18px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--pill);
+  font: 500 13px var(--font-code);
+}
+
+.profile-off__link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+}
+.profile-off__link:hover {
+  color: var(--yellow);
+}
