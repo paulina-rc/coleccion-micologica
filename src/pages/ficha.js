@@ -9,6 +9,7 @@
 // (src/api/public.js). Las piezas de la ficha están en
 // src/specimens/profile-sections.js; esta página solo las ordena.
 import '../css/public-profile.css';
+import { SUPABASE_URL } from '../config.js';
 import { PAGES, PUBLIC_KEY, url } from '../core/paths.js';
 import { getPublicSpecimen } from '../api/public.js';
 import {
@@ -21,6 +22,16 @@ import {
   teamSection,
   profileWarning,
 } from '../specimens/profile-sections.js';
+
+// La foto principal es lo que más tarda (LCP, medido con Lighthouse el
+// 30 nov). Se pide recién cuando llega la respuesta de public_specimen, y
+// el navegador la descarga por otra conexión que la consulta (las imágenes
+// no usan CORS). preconnect abre esa conexión ya, mientras se espera la
+// respuesta, y la foto empieza a bajar sin esperar el saludo con el servidor.
+const preconnect = document.createElement('link');
+preconnect.rel = 'preconnect';
+preconnect.href = SUPABASE_URL;
+document.head.append(preconnect);
 
 const main = document.querySelector('#profile');
 const key = new URLSearchParams(window.location.search).get('c')?.trim() ?? '';
