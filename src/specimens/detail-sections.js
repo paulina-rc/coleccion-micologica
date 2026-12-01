@@ -44,8 +44,8 @@ function placeText(site) {
   return [site.district, site.canton, site.province].filter(Boolean).join(', ');
 }
 
-// "120 m s.n.m." o "120–150 m s.n.m."
-function altitudeText({ altitude_min, altitude_max }) {
+// "120 m s.n.m." o "120–150 m s.n.m." (también lo usa la ficha pública).
+export function altitudeText({ altitude_min, altitude_max }) {
   const values = [altitude_min, altitude_max].filter((value) => value !== null);
   if (!values.length) return '';
   const range = altitude_min === altitude_max ? [values[0]] : values;

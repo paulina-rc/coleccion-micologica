@@ -11,11 +11,18 @@ export const PAGES = {
   home: 'app/recolectas.html',
   specimen: 'app/recolecta.html',
   specimenEdit: 'app/recolecta-editar.html',
+  // Ficha pública del QR. Termina en "/": la dirección impresa es
+  // h/?c=CITTED-0077-k7f3q9 (sin index.html) y no se puede cambiar.
+  profile: 'h/',
 };
 
 // Formato del código de recolecta. Es el mismo que revisa la base
 // (check de specimens.code); si el formato cambia, se cambia en los dos.
 export const SPECIMEN_CODE = /^CITTED-[0-9]{4}$/;
+
+// Código + clave del QR ("CITTED-0077-k7f3q9"). Es la misma expresión de
+// public_specimen en 03_public_functions.sql. El primer grupo es el código.
+export const PUBLIC_KEY = /^(CITTED-[0-9]{4})-[a-z0-9]+$/;
 
 export function url(page, params) {
   const query = params ? `?${new URLSearchParams(params)}` : '';

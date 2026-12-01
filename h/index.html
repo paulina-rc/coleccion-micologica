@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Ficha · Colección Micológica</title>
+    <link rel="stylesheet" href="/src/css/app.css" />
+  </head>
+  <body>
+    <!-- Ficha pública del QR: h/?c=CITTED-0077-k7f3q9
+         Es la dirección impresa en las etiquetas: no se puede cambiar ni
+         mover esta página (contexto-proyecto.md, 7). No pide sesión. -->
+    <header class="profile-top">
+      <div class="profile-top__inner">
+        <div class="profile-logos">
+          <!-- width y height: el navegador reserva el espacio antes de que
+               lleguen los logos, así la página no salta. -->
+          <img
+            src="/src/img/uned.png"
+            alt="UNED"
+            class="profile-logos__uned"
+            width="281"
+            height="103"
+          />
+          <img
+            src="/src/img/ecen.png"
+            alt="Escuela de Ciencias Exactas y Naturales"
+            width="123"
+            height="156"
+          />
+          <img src="/src/img/citted.png" alt="CITTED" width="147" height="135" />
+        </div>
+        <span class="profile-top__name">Colección<br />Micológica</span>
+      </div>
+    </header>
+
+    <!-- Mientras carga se ve el esqueleto, ya escrito en el HTML: aparece
+         antes de que llegue el JavaScript. ficha.js reemplaza todo el
+         contenido de <main> con la ficha, el error o "no disponible". -->
+    <main id="profile" class="profile" aria-busy="true">
+      <div class="profile-skeleton" aria-hidden="true">
+        <div class="profile-skeleton__hero"></div>
+        <div class="profile-skeleton__body">
+          <div class="profile-skeleton__line profile-skeleton__line--short"></div>
+          <div class="profile-skeleton__line profile-skeleton__line--title"></div>
+          <div class="profile-skeleton__line"></div>
+          <div class="profile-skeleton__line"></div>
+        </div>
+      </div>
+      <p class="visually-hidden" role="status">Cargando ficha…</p>
+    </main>
+
+    <!-- Solo con la ficha publicada. "Soy del equipo" abre el detalle
+         interno; si no hay sesión, pasa primero por el inicio de sesión. -->
+    <footer class="profile-foot" id="profile-foot" hidden>
+      <a id="team-link" href="../app/ingresar.html">Soy del equipo</a>
+    </footer>
+
+    <script type="module" src="/src/pages/ficha.js"></script>
+  </body>
+</html>

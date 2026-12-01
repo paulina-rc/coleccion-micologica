@@ -4,7 +4,7 @@
 //
 // Cada foto es un enlace a la foto grande en otra pestaña: se puede
 // ampliar con los dedos en el celular y guardar, sin código de visor.
-import { photoUrls, PHOTO_KINDS } from '../api/photos.js';
+import { photoUrls, PHOTO_KINDS } from '../photos/photo-paths.js';
 
 // Casillas del mosaico antes de "+N fotos" (la grande y cuatro pequeñas).
 const VISIBLE = 5;

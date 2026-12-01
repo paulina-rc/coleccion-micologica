@@ -2,6 +2,10 @@
 // como las etiquetas de herbario) y la autoría. Los científicos exigen
 // que se vea quién colectó, identificó, describió y fotografió
 // (contexto-diseno.md, 3b).
+//
+// La lista de autoría (createCreditsList) también la usa la ficha pública
+// del QR: así las dos dicen lo mismo de cada persona.
+import '../css/credits.css';
 import { IDENTIFICATION_STATUS, formatDate } from '../core/labels.js';
 
 function el(tag, className, text) {
@@ -88,7 +92,8 @@ function initials(name) {
 // people: { collector: ['S. Valerio'], identifier: [...] }.
 // Una fila por persona con todos sus roles, en el orden de ROLE_VERBS y,
 // dentro de cada rol, en el orden en que se escribieron los nombres.
-export function creditsCard(people) {
+// Devuelve null si no hay ningún crédito.
+export function createCreditsList(people) {
   const byPerson = new Map();
   for (const role of Object.keys(ROLE_VERBS)) {
     for (const name of people[role] ?? []) {
@@ -96,14 +101,7 @@ export function creditsCard(people) {
       byPerson.get(name).push(ROLE_VERBS[role]);
     }
   }
-
-  const section = el('section', 'card detail-card');
-  section.append(el('h2', 'card__title', 'Autoría'));
-
-  if (!byPerson.size) {
-    section.append(el('p', 'detail-empty', 'Sin créditos registrados.'));
-    return section;
-  }
+  if (!byPerson.size) return null;
 
   const list = el('ul', 'credits');
   let index = 0;
@@ -121,6 +119,14 @@ export function creditsCard(people) {
     list.append(item);
     index += 1;
   }
-  section.append(list);
+  return list;
+}
+
+export function creditsCard(people) {
+  const section = el('section', 'card detail-card');
+  section.append(
+    el('h2', 'card__title', 'Autoría'),
+    createCreditsList(people) ?? el('p', 'detail-empty', 'Sin créditos registrados.')
+  );
   return section;
 }
