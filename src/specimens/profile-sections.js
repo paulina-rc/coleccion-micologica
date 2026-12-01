@@ -178,14 +178,17 @@ export function traitsSection({ lab, field }) {
   ].filter(([, , value]) => value);
   if (!rows.length) return null;
 
+  // Cada fila es <div><dt>ícono + parte</dt><dd>texto</dd></div>: dentro
+  // de un <dl> solo pueden ir <dt> y <dd> (o un <div> con solo esos dos).
+  // El ícono va dentro del <dt> y el CSS lo pone a la izquierda.
   const list = el('dl', 'profile-traits');
   for (const [iconName, label, value] of rows) {
-    const item = el('div', 'profile-trait');
     const iconWrap = el('span', 'profile-trait__icon');
     iconWrap.append(icon(TRAIT_ICONS[iconName]));
-    const text = el('div');
-    text.append(el('dt', '', label), el('dd', '', value));
-    item.append(iconWrap, text);
+    const term = el('dt');
+    term.append(iconWrap, label);
+    const item = el('div', 'profile-trait');
+    item.append(term, el('dd', '', value));
     list.append(item);
   }
   return section('Cómo reconocerlo', list);
