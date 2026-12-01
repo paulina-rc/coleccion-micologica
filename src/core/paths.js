@@ -18,6 +18,7 @@ export const PAGES = {
 
 // Formato del código de recolecta. Es el mismo que revisa la base
 // (check de specimens.code); si el formato cambia, se cambia en los dos.
+export const SPECIMEN_CODE = /^CITTED-[0-9]{4}$/;
 
 // Código + clave del QR ("CITTED-0077-k7f3q9"). Es la misma expresión de
 // public_specimen en 03_public_functions.sql. El primer grupo es el código.
