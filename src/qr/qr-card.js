@@ -1,6 +1,6 @@
 // Bloque "Código QR" de la columna lateral del detalle: el mismo QR que
 // va en la etiqueta impresa, para revisarlo o probarlo con el celular.
-import { profileUrl, qrSvg } from './qr.js';
+import { profileUrl, qrSvg, qrPngDataUrl } from './qr.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -15,6 +15,37 @@ function el(tag, className, text) {
 function svgElement(svgText) {
   const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
   return document.importNode(doc.documentElement, true);
+}
+
+// Botón "Descargar QR". El PNG se genera al tocarlo y no al abrir el
+// detalle: casi nadie lo descarga y así la página no hace trabajo de más.
+function downloadButton(code, address) {
+  const wrap = el('div', 'qr-card__download');
+  const button = el('button', 'btn btn--outline', 'Descargar QR');
+  button.type = 'button';
+  // role="status": el lector de pantalla anuncia el error al aparecer
+  const error = el('p', 'detail-empty');
+  error.setAttribute('role', 'status');
+
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    error.textContent = '';
+    try {
+      const link = el('a');
+      link.href = await qrPngDataUrl(address);
+      // Mismo nombre por código que las fotos (CITTED-0077_field_01.webp)
+      link.download = `${code}_qr.png`;
+      link.click();
+    } catch (err) {
+      console.error('No se pudo descargar el código QR', err);
+      error.textContent = 'No se pudo descargar el código QR.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  wrap.append(button, error);
+  return wrap;
 }
 
 export function qrCard(specimen) {
@@ -40,7 +71,7 @@ export function qrCard(specimen) {
   link.href = address;
   link.target = '_blank';
   link.rel = 'noopener';
-  section.append(link);
+  section.append(link, downloadButton(specimen.code, address));
 
   // Sin publicar, la ficha responde "no existe": se avisa para que nadie
   // piense que el QR está mal al probarlo.

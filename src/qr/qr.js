@@ -16,16 +16,24 @@ export function profileUrl(code, qrToken) {
   return new URL(path, window.location.origin).href;
 }
 
+// Opciones comunes al SVG y al PNG: los dos tienen que ser el mismo QR.
+const QR_OPTIONS = {
+  // Nivel Q (recupera ~25 % del código): las etiquetas pueden mancharse
+  // o doblarse en la colección y el QR tiene que seguir leyéndose.
+  errorCorrectionLevel: 'Q',
+  // 4 módulos de zona blanca alrededor, el mínimo que piden los lectores
+  // para encontrar el código junto a otros elementos de la etiqueta.
+  margin: 4,
+  color: { dark: '#000000', light: '#ffffff' },
+};
+
 // QR como texto SVG. Vectorial para que se imprima nítido en cualquier tamaño.
 export function qrSvg(text) {
-  return QRCode.toString(text, {
-    type: 'svg',
-    // Nivel Q (recupera ~25 % del código): las etiquetas pueden mancharse
-    // o doblarse en la colección y el QR tiene que seguir leyéndose.
-    errorCorrectionLevel: 'Q',
-    // 4 módulos de zona blanca alrededor, el mínimo que piden los lectores
-    // para encontrar el código junto a otros elementos de la etiqueta.
-    margin: 4,
-    color: { dark: '#000000', light: '#ffffff' },
-  });
+  return QRCode.toString(text, { ...QR_OPTIONS, type: 'svg' });
+}
+
+// QR como PNG (data URL) para descargar. 1024 px alcanzan para imprimirlo
+// nítido a unos 4 cm y para pegarlo en Word, que no siempre acepta SVG.
+export function qrPngDataUrl(text) {
+  return QRCode.toDataURL(text, { ...QR_OPTIONS, type: 'image/png', width: 1024 });
 }
