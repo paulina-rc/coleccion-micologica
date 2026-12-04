@@ -154,11 +154,12 @@ export async function getSpecimen(code) {
 // Columnas del detalle (app/recolecta.html). Es otra consulta y no
 // getSpecimen() porque el detalle muestra nombres y no ids: el nombre de
 // la gira y del sitio, el permiso SINAC, la provincia y el cantón, y las
-// fotos. qr_token sigue fuera: el QR llega en el paso 8.
+// fotos. Trae qr_token para armar el QR de la columna lateral: con el
+// código forma la dirección impresa en la etiqueta.
 // Los propietarios de la finca (site_owners) tampoco se piden: RLS solo
 // se los muestra a la cuenta administradora.
 const DETAIL_SELECT = `
-  code, field_code, locality, collected_on, time_start, time_end,
+  code, qr_token, field_code, locality, collected_on, time_start, time_end,
   environmental_conditions, latitude, longitude, coordinate_precision,
   altitude_min, altitude_max, substrate, uses, identification_text,
   identification_status, identified_on, cabinet, shelf, box, observations,
