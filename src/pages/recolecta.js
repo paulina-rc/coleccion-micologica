@@ -13,6 +13,7 @@ import { createSpecimenCard } from '../specimens/specimen-card.js';
 import { createDetailPhotos } from '../specimens/detail-photos.js';
 import { collectionCard, fieldCard, labCard, notesCard } from '../specimens/detail-sections.js';
 import { determinavitCard, creditsCard } from '../specimens/detail-aside.js';
+import { qrCard } from '../qr/qr-card.js';
 
 const { profile } = await requireSession();
 renderHeader(profile, 'recolectas');
@@ -157,7 +158,11 @@ async function load() {
 
   document
     .querySelector('#detail-aside')
-    .replaceChildren(determinavitCard(specimen, people.identifier), creditsCard(people));
+    .replaceChildren(
+      determinavitCard(specimen, people.identifier),
+      creditsCard(people),
+      qrCard(specimen)
+    );
 
   message.hidden = true;
   detail.hidden = false;
