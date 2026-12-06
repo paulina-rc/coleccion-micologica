@@ -163,3 +163,88 @@
     box-shadow: none;
   }
 }
+
+/* ---------- Página de etiquetas (app/etiquetas.html) ---------- */
+.labels-picker {
+  margin-bottom: 18px;
+}
+
+.labels-picker__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+/* Con cientos de recolectas la lista sería eterna: se desplaza dentro
+   de la tarjeta y los botones quedan a la vista. */
+.labels-picker__list {
+  max-height: 45vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.labels-picker__item {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.labels-picker__code {
+  flex: none;
+  font: 600 14px var(--font-code);
+  color: var(--navy);
+}
+
+.labels-picker__name--science {
+  font-family: var(--font-science);
+}
+
+.labels-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.labels-page #labels-message {
+  margin-bottom: 18px;
+}
+
+.labels-notice {
+  margin-bottom: 18px;
+}
+
+/* Una debajo de otra, como saldrán en la hoja */
+.labels-preview .label + .label {
+  margin-top: 0.5cm;
+}
+
+@media print {
+  /* Hoja carta con 1 cm de margen: los 15 cm de la etiqueta caben a lo
+     ancho (la hoja mide 21,6 cm). */
+  @page {
+    size: letter;
+    margin: 1cm;
+  }
+
+  /* En papel solo van las etiquetas: sin encabezado del sitio, lista,
+     botones ni avisos. */
+  .topbar,
+  .labels-page > :not(.labels-preview) {
+    display: none;
+  }
+
+  .labels-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+}
