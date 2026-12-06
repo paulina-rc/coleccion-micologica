@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Etiquetas · Colección Micológica</title>
+    <link rel="stylesheet" href="/src/css/app.css" />
+  </head>
+  <body class="is-loading">
+    <main class="page labels-page">
+      <div class="page__head">
+        <h1 class="page__title">Etiquetas</h1>
+      </div>
+
+      <!-- Lista de recolectas con casilla; la arma etiquetas.js -->
+      <section class="card labels-picker" aria-labelledby="labels-picker-title">
+        <h2 class="card__title" id="labels-picker-title">Recolectas</h2>
+        <label class="labels-picker__all">
+          <input type="checkbox" id="select-all" disabled />
+          Seleccionar todas
+        </label>
+        <ul class="labels-picker__list" id="specimen-list" aria-busy="true"></ul>
+      </section>
+
+      <div class="labels-actions">
+        <button type="button" class="btn btn--yellow" id="generate" disabled>
+          Generar etiquetas
+        </button>
+        <button type="button" class="btn btn--outline" id="print" disabled>Imprimir</button>
+      </div>
+
+      <!-- Errores y avisos (src/core/messages.js). role="status": el lector
+           de pantalla lo anuncia apenas aparece. -->
+      <p id="labels-message" role="status" hidden></p>
+
+      <!-- Aviso fijo: el tamaño y el formato del código todavía no están
+           confirmados con la UNED. No se imprime. -->
+      <p class="alert alert--info labels-notice">
+        Antes de imprimir las etiquetas definitivas, confirme con el equipo el tamaño y el formato
+        del código.
+      </p>
+
+      <!-- Vista previa: lo único que sale en papel (ver labels.css) -->
+      <div class="labels-preview" id="label-preview" aria-live="polite"></div>
+    </main>
+
+    <script type="module" src="/src/pages/etiquetas.js"></script>
+  </body>
+</html>

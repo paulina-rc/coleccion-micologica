@@ -154,11 +154,12 @@ export async function getSpecimen(code) {
 // Columnas del detalle (app/recolecta.html). Es otra consulta y no
 // getSpecimen() porque el detalle muestra nombres y no ids: el nombre de
 // la gira y del sitio, el permiso SINAC, la provincia y el cantón, y las
-// fotos. qr_token sigue fuera: el QR llega en el paso 8.
+// fotos. Trae qr_token para armar el QR de la columna lateral: con el
+// código forma la dirección impresa en la etiqueta.
 // Los propietarios de la finca (site_owners) tampoco se piden: RLS solo
 // se los muestra a la cuenta administradora.
 const DETAIL_SELECT = `
-  code, field_code, locality, collected_on, time_start, time_end,
+  code, qr_token, field_code, locality, collected_on, time_start, time_end,
   environmental_conditions, latitude, longitude, coordinate_precision,
   altitude_min, altitude_max, substrate, uses, identification_text,
   identification_status, identified_on, cabinet, shelf, box, observations,
@@ -182,7 +183,12 @@ export async function getSpecimenDetail(code) {
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
+  return toDetail(data);
+}
 
+// Forma del detalle. La usan el detalle y las etiquetas, para que la
+// etiqueta reciba exactamente lo mismo que muestra la ficha interna.
+function toDetail(data) {
   const {
     taxa,
     trips,
@@ -217,4 +223,30 @@ export async function getSpecimenDetail(code) {
       (a, b) => COVER_ORDER.indexOf(a.kind) - COVER_ORDER.indexOf(b.kind) || a.position - b.position
     ),
   };
+}
+
+// Cuántos códigos se piden por consulta. .in() va en la dirección de la
+// consulta: con cientos de códigos se haría demasiado larga y el servidor
+// la rechazaría. En tandas de 100 tampoco se llega al límite de 1000 filas.
+const LABELS_BATCH = 100;
+
+// Recolectas para imprimir sus etiquetas, ordenadas por código de menor
+// a mayor. Mismo DETAIL_SELECT que el detalle.
+export async function getSpecimensForLabels(codes) {
+  if (!codes.length) return [];
+
+  const rows = [];
+  for (let start = 0; start < codes.length; start += LABELS_BATCH) {
+    const { data, error } = await supabase
+      .from('specimens')
+      .select(DETAIL_SELECT)
+      .in('code', codes.slice(start, start + LABELS_BATCH))
+      .order('code', { ascending: true });
+    if (error) throw error;
+    rows.push(...data);
+  }
+
+  // Cada tanda viene ordenada, pero los códigos recibidos pueden venir en
+  // cualquier orden: se ordena el total.
+  return rows.sort((a, b) => a.code.localeCompare(b.code)).map(toDetail);
 }

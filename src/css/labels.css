@@ -1,0 +1,250 @@
+/* Etiqueta impresa de una recolecta (src/labels/specimen-label.js).
+   Usa las variables de color y fuentes de app.css: la página que imprime
+   las etiquetas tiene que cargar app.css antes. */
+
+.label {
+  /* [POR CONFIRMAR con la UNED el tamaño real] */
+  --label-width: 15cm;
+  --label-height: 4cm;
+
+  /* Unidad de la etiqueta: 1/40 del alto (1 mm con 4 cm). Todas las
+     medidas salen de aquí, así que cambiar las dos líneas de arriba
+     reescala la etiqueta entera. */
+  --u: calc(var(--label-height) / 40);
+
+  /* Ningún texto baja de 7 pt: más chico no se lee impreso. max() lo
+     sostiene aunque la etiqueta se achique. */
+  --label-text: max(7pt, calc(var(--u) * 2.7));
+
+  /* Sin fondo de íconos del diseño: gasta tinta y en impresora de oficina
+     sale manchado y tapa los datos. */
+  display: grid;
+  grid-template-rows: calc(var(--u) * 10) 1fr calc(var(--u) * 3);
+  row-gap: var(--u);
+  width: var(--label-width);
+  height: var(--label-height);
+  padding-top: calc(var(--u) * 1.5);
+  overflow: hidden;
+  background: var(--white);
+  color: var(--navy);
+  /* Borde fino: guía para recortar la etiqueta */
+  border: 1px solid var(--gray);
+  font: var(--label-text) / 1.15 var(--font-text);
+}
+
+/* ---------- Encabezado ---------- */
+.label__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: calc(var(--u) * 3);
+  padding: 0 calc(var(--u) * 3);
+}
+
+.label__logo {
+  display: block;
+  width: auto;
+  height: calc(var(--u) * 8);
+}
+
+/* El logo UNED es más ancho que alto: más bajo, para que pese lo mismo */
+.label__logo--uned {
+  height: calc(var(--u) * 7);
+}
+
+.label__logos {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+}
+
+.label__title {
+  text-align: center;
+  font-family: var(--font-title);
+  font-weight: 600;
+}
+
+.label__title p {
+  margin: 0;
+  line-height: 1.1;
+}
+
+.label__collection {
+  font-size: max(7pt, calc(var(--u) * 3.4));
+  font-weight: 700;
+  color: var(--blue);
+}
+
+/* ---------- Datos y QR ---------- */
+/* Dos columnas de datos y el QR cuadrado del alto de la franja de datos */
+.label__body {
+  display: grid;
+  grid-template-columns: 1fr 1fr calc(var(--u) * 23);
+  column-gap: calc(var(--u) * 3);
+  min-height: 0;
+  padding: 0 calc(var(--u) * 3);
+}
+
+.label__column {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 0.8);
+  min-width: 0;
+  margin: 0;
+}
+
+.label__row {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 1);
+}
+
+.label__row dt {
+  flex: none;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.label__row dt::after {
+  content: ':';
+}
+
+.label__value {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Nombre científico: la cursiva la pone el <i> de specimen-name.js */
+.label__science {
+  font-family: var(--font-science);
+}
+
+/* Dato vacío: línea para escribirlo a mano */
+.label__value.is-blank {
+  align-self: stretch;
+  border-bottom: 1px solid var(--gray);
+}
+
+.label__qr {
+  width: calc(var(--u) * 23);
+  height: calc(var(--u) * 23);
+  align-self: center;
+}
+
+/* El SVG trae viewBox y no tamaño. Sin borde negro: los 4 módulos de
+   margen del QR ya son la zona blanca que piden los lectores. */
+.label__qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sin QR: recuadro para pegarlo a mano */
+.label__qr.is-blank {
+  border: 1px solid var(--navy);
+}
+
+/* ---------- Franja ---------- */
+.label__stripe {
+  background: var(--blue);
+  border-top: calc(var(--u) * 0.6) solid var(--yellow);
+}
+
+/* ---------- Impresión ---------- */
+@media print {
+  .label {
+    /* Sin esto el navegador quita los fondos y la franja sale en blanco */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    /* Una etiqueta nunca queda partida entre dos hojas */
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}
+
+/* ---------- Página de etiquetas (app/etiquetas.html) ---------- */
+.labels-picker {
+  margin-bottom: 18px;
+}
+
+.labels-picker__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+/* Con cientos de recolectas la lista sería eterna: se desplaza dentro
+   de la tarjeta y los botones quedan a la vista. */
+.labels-picker__list {
+  max-height: 45vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.labels-picker__item {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.labels-picker__code {
+  flex: none;
+  font: 600 14px var(--font-code);
+  color: var(--navy);
+}
+
+.labels-picker__name--science {
+  font-family: var(--font-science);
+}
+
+.labels-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.labels-page #labels-message {
+  margin-bottom: 18px;
+}
+
+.labels-notice {
+  margin-bottom: 18px;
+}
+
+/* Una debajo de otra, como saldrán en la hoja */
+.labels-preview .label + .label {
+  margin-top: 0.5cm;
+}
+
+@media print {
+  /* Hoja carta con 1 cm de margen: los 15 cm de la etiqueta caben a lo
+     ancho (la hoja mide 21,6 cm). */
+  @page {
+    size: letter;
+    margin: 1cm;
+  }
+
+  /* En papel solo van las etiquetas: sin encabezado del sitio, lista,
+     botones ni avisos. */
+  .topbar,
+  .labels-page > :not(.labels-preview) {
+    display: none;
+  }
+
+  .labels-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+}

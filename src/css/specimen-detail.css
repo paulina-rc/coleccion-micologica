@@ -431,6 +431,49 @@
   font-size: 12px;
 }
 
+/* ---------- Código QR ---------- */
+.qr-card__image {
+  display: grid;
+  place-items: center;
+  width: 160px;
+  min-height: 160px;
+}
+
+/* El SVG trae viewBox y no tamaño: el ancho lo pone esta regla */
+.qr-card__image svg {
+  display: block;
+  width: 160px;
+  height: 160px;
+}
+
+.qr-card__code {
+  margin: 10px 0 0;
+  font: 500 14px var(--font-code);
+}
+
+/* 44 px de alto: área táctil mínima (contexto-diseno.md, accesibilidad) */
+.qr-card__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* El enlace es inline: el botón va en su propia línea, debajo */
+.qr-card__download {
+  margin-top: 6px;
+}
+
+.qr-card__download .detail-empty:not(:empty) {
+  margin-top: 8px;
+}
+
+/* "Imprimir etiqueta" debajo de "Descargar QR", separado como los demás */
+.qr-card__label {
+  margin-top: 8px;
+}
+
 /* ---------- Otras recolectas del mismo taxón ---------- */
 .detail-related {
   margin-top: 40px;

@@ -62,12 +62,21 @@ const PRECISION = {
   site: 'Aproximada (del sitio)',
 };
 
-function coordinatesNode({ latitude, longitude, coordinate_precision }) {
-  if (latitude === null || longitude === null) return EMPTY;
+// "10.4512, -84.1234". Vacío si falta alguna de las dos. También lo usa
+// la etiqueta impresa, que no lleva el enlace al mapa.
+export function coordinatesText({ latitude, longitude }) {
+  if (latitude === null || longitude === null) return '';
+  return `${latitude}, ${longitude}`;
+}
+
+function coordinatesNode(specimen) {
+  const { latitude, longitude, coordinate_precision } = specimen;
+  const text = coordinatesText(specimen);
+  if (!text) return EMPTY;
 
   // Enlace a OpenStreetMap, el mismo mapa del formulario. La página es
   // interna (solo con cuenta), por eso aquí sí se muestran las coordenadas.
-  const link = el('a', 'detail-mono', `${latitude}, ${longitude}`);
+  const link = el('a', 'detail-mono', text);
   link.href = `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=16/${latitude}/${longitude}`;
   link.target = '_blank';
   link.rel = 'noopener';
