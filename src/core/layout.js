@@ -9,8 +9,11 @@ import { signOut } from './auth-guard.js';
 import { url, PAGES } from './paths.js';
 
 // Menú principal. Las páginas que todavía no existen se agregan aquí
-// cuando se construyan (giras, selecciones, etiquetas…).
-const NAV = [{ id: 'recolectas', label: 'Recolectas', page: PAGES.home }];
+// cuando se construyan (giras, selecciones…).
+const NAV = [
+  { id: 'recolectas', label: 'Recolectas', page: PAGES.home },
+  { id: 'etiquetas', label: 'Etiquetas', page: PAGES.labels },
+];
 
 // Iniciales para el círculo del usuario: "Paulina Rojas Carrillo" → "PR".
 function initials(name) {
