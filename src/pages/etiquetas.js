@@ -13,7 +13,6 @@ import { fillSpecimenName } from '../specimens/specimen-name.js';
 import { specimenLabel } from '../labels/specimen-label.js';
 
 const { profile } = await requireSession();
-// Sin pestaña marcada: "Etiquetas" todavía no está en el menú (NAV de layout.js).
 renderHeader(profile, 'etiquetas');
 
 const list = document.querySelector('#specimen-list');
