@@ -469,6 +469,11 @@
   margin-top: 8px;
 }
 
+/* "Imprimir etiqueta" debajo de "Descargar QR", separado como los demás */
+.qr-card__label {
+  margin-top: 8px;
+}
+
 /* ---------- Otras recolectas del mismo taxón ---------- */
 .detail-related {
   margin-top: 40px;

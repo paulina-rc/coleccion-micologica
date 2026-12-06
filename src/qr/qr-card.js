@@ -1,6 +1,7 @@
 // Bloque "Código QR" de la columna lateral del detalle: el mismo QR que
 // va en la etiqueta impresa, para revisarlo o probarlo con el celular.
 import { profileUrl, qrSvg, qrPngDataUrl } from './qr.js';
+import { PAGES, url } from '../core/paths.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -48,6 +49,14 @@ function downloadButton(code, address) {
   return wrap;
 }
 
+// Lleva a la página de etiquetas con esta recolecta ya marcada: con ?c=
+// la vista previa se genera sola y solo falta tocar "Imprimir".
+function labelLink(code) {
+  const link = el('a', 'btn btn--outline qr-card__label', 'Imprimir etiqueta');
+  link.href = url(PAGES.labels, { c: code });
+  return link;
+}
+
 export function qrCard(specimen) {
   const section = el('section', 'card detail-card qr-card');
   section.append(el('h2', 'card__title', 'Código QR'));
@@ -71,7 +80,7 @@ export function qrCard(specimen) {
   link.href = address;
   link.target = '_blank';
   link.rel = 'noopener';
-  section.append(link, downloadButton(specimen.code, address));
+  section.append(link, downloadButton(specimen.code, address), labelLink(specimen.code));
 
   // Sin publicar, la ficha responde "no existe": se avisa para que nadie
   // piense que el QR está mal al probarlo.
