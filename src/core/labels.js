@@ -21,7 +21,7 @@ export const IDENTIFICATION_STATUS = {
 // (el mismo de la ficha oficial y del formulario).
 export const PERSON_ROLES = {
   collector: 'Colector',
-  co_investigator: 'Asistentes',
+  co_investigator: 'Coinvestigadores',
   identifier: 'Identifica',
   describer: 'Describe',
   photographer: 'Fotografía',

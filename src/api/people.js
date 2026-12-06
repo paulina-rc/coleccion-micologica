@@ -1,5 +1,5 @@
 // Personas que aparecen en los créditos de las recolectas (colector,
-// asistentes, identifica, describe, fotografía).
+// coinvestigadores, identifica, describe, fotografía).
 // Igual que catalogs.js: las páginas no llaman a Supabase directamente.
 import { supabase } from '../core/supabase.js';
 
