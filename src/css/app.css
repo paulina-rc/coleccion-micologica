@@ -610,13 +610,28 @@ a:hover {
   font: 700 25px var(--font-title);
   color: var(--blue);
 }
+
+/* Subbloque dentro de una tarjeta (Taxonomía dentro de Laboratorio).
+   Mismo separador y título que "Créditos" del encabezado. */
+.card__block {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  /* Al saltar a #taxonomia, el título no queda pegado al borde */
+  scroll-margin-top: 16px;
+}
+.card__subtitle {
+  margin: 0 0 14px;
+  font: 600 17px var(--font-title);
+  color: var(--blue);
+}
 .card__text {
   margin: -8px 0 16px;
   font-size: 13px;
   color: var(--text-muted);
 }
 
-/* Dos tarjetas lado a lado (taxonomía + colección); bajan solas en pantallas angostas */
+/* Dos tarjetas lado a lado; bajan solas en pantallas angostas */
 .card-row {
   display: flex;
   flex-wrap: wrap;
@@ -719,43 +734,8 @@ a:hover {
   display: none;
 }
 
-/* Taxonomía: tarjeta de papel tipo etiqueta "Determinavit" del herbario */
-.card--label {
-  background: #fffdf5;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  box-shadow: 4px 4px 0 #e2dcc8;
-  font-family: var(--font-code);
-}
-.card--label .card__title {
-  padding-bottom: 8px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--navy);
-  font: 600 12px var(--font-code);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--navy);
-}
-.card--label .field {
-  font: 500 12px var(--font-code);
-  color: var(--text-muted);
-}
-.card--label .field input,
-.card--label .field select {
-  height: 42px;
-  padding: 0 4px;
-  border: 0;
-  border-bottom: 1px solid var(--navy);
-  border-radius: 0;
-  background: transparent;
-  font-family: var(--font-code);
-}
-.card--label .field input:focus,
-.card--label .field select:focus {
-  box-shadow: none;
-  border-bottom: 2px solid var(--blue);
-}
-.card--label .field--science input {
+/* Género y especie en cursiva, como se escriben en biología */
+.field--science input {
   font-family: var(--font-science);
   font-style: italic;
 }

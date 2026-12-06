@@ -140,7 +140,7 @@ Se puede saltar directo a una sección agregando `#` y su nombre al final de la 
 | `#encabezado`  | Gira, sitio, fecha, horas, localidad y condiciones |
 | `#campo`       | Registro de campo                                  |
 | `#laboratorio` | Observación en laboratorio                         |
-| `#taxonomia`   | Taxonomía e identificación                         |
+| `#taxonomia`   | Taxonomía e identificación (dentro de laboratorio) |
 | `#coleccion`   | Ubicación en la colección del CITTED               |
 
 Ejemplo: `app/recolecta-editar.html#laboratorio`.

@@ -34,13 +34,10 @@
             >
           </li>
           <li>
-            <a class="steps__link" href="#taxonomia"><span class="steps__num">4</span>Taxonomía</a>
+            <a class="steps__link" href="#coleccion"><span class="steps__num">4</span>Colección</a>
           </li>
           <li>
-            <a class="steps__link" href="#coleccion"><span class="steps__num">5</span>Colección</a>
-          </li>
-          <li>
-            <a class="steps__link" href="#fotos"><span class="steps__num">6</span>Fotos</a>
+            <a class="steps__link" href="#fotos"><span class="steps__num">5</span>Fotos</a>
           </li>
         </ol>
       </nav>
@@ -116,7 +113,7 @@
                 />
               </div>
               <div class="field people" data-people-role="co_investigator">
-                <label for="people-co-investigator">Asistentes</label>
+                <label for="people-co-investigator">Coinvestigadores</label>
                 <input
                   type="text"
                   id="people-co-investigator"
@@ -238,7 +235,7 @@
                    Así el guardado arma solo el objeto que espera save_specimen. -->
           <div class="grid grid--2">
             <!-- Lo que el equipo anotó en la libreta ("¿Xylaria?"). Se guarda
-                     tal cual y no se mezcla con la taxonomía final (sección 4). -->
+                     tal cual y no se mezcla con la taxonomía final (sección 3, laboratorio). -->
             <label class="field grid__wide"
               ><span
                 >Identificación aproximada
@@ -360,17 +357,17 @@
               />
             </label>
           </div>
-        </section>
 
-        <div class="card-row">
-          <section class="card card--label" id="taxonomia" aria-labelledby="taxonomia-title">
-            <h2 class="card__title" id="taxonomia-title">Determinavit · Taxonomía</h2>
-
-            <!-- Taxonomía final, separada de la identificación aproximada de
-                 campo (sección 2). Prefijo "taxon.": save_specimen busca el
-                 taxón por género + especie y, si no existe, lo crea sin revisar
-                 para que la especialista lo confirme. Sin placeholders: no se
-                 muestran nombres científicos de ejemplo. -->
+          <!-- Taxonomía final: según la ficha del equipo es parte de la
+               observación en laboratorio. Va separada de la identificación
+               aproximada de campo (sección 2, "Registro de campo").
+               id="taxonomia": los enlaces viejos a #taxonomia siguen llegando aquí.
+               Prefijo "taxon.": save_specimen busca el taxón por género +
+               especie y, si no existe, lo crea sin revisar para que la
+               especialista lo confirme. Sin placeholders: no se muestran
+               nombres científicos de ejemplo. -->
+          <div class="card__block" id="taxonomia">
+            <h3 class="card__subtitle">Taxonomía e identificación</h3>
             <div class="grid grid--2">
               <!-- Dentro de la cuadrícula para heredar su espaciado -->
               <fieldset class="pills grid__wide">
@@ -456,33 +453,33 @@
                 />
               </label>
             </div>
-          </section>
+          </div>
+        </section>
 
-          <section class="card" id="coleccion" aria-labelledby="coleccion-title">
-            <h2 class="card__title" id="coleccion-title">Colección</h2>
+        <section class="card" id="coleccion" aria-labelledby="coleccion-title">
+          <h2 class="card__title" id="coleccion-title">Colección</h2>
 
-            <!-- Dónde está guardada la muestra en la colección del CITTED.
-                 Texto y no número: un gabinete o una caja pueden tener letras. -->
-            <div class="grid grid--3">
-              <label class="field field--mono"
-                >Gabinete
-                <input type="text" name="cabinet" maxlength="50" autocomplete="off" />
-              </label>
-              <label class="field field--mono"
-                >Anaquel
-                <input type="text" name="shelf" maxlength="50" autocomplete="off" />
-              </label>
-              <label class="field field--mono"
-                >Caja
-                <input type="text" name="box" maxlength="50" autocomplete="off" />
-              </label>
-              <label class="field grid__wide"
-                >Observaciones
-                <textarea name="observations" rows="4"></textarea>
-              </label>
-            </div>
-          </section>
-        </div>
+          <!-- Dónde está guardada la muestra en la colección del CITTED.
+               Texto y no número: un gabinete o una caja pueden tener letras. -->
+          <div class="grid grid--3">
+            <label class="field field--mono"
+              >Gabinete
+              <input type="text" name="cabinet" maxlength="50" autocomplete="off" />
+            </label>
+            <label class="field field--mono"
+              >Anaquel
+              <input type="text" name="shelf" maxlength="50" autocomplete="off" />
+            </label>
+            <label class="field field--mono"
+              >Caja
+              <input type="text" name="box" maxlength="50" autocomplete="off" />
+            </label>
+            <label class="field grid__wide"
+              >Observaciones
+              <textarea name="observations" rows="4"></textarea>
+            </label>
+          </div>
+        </section>
 
         <section class="card" id="fotos" aria-labelledby="fotos-title">
           <h2 class="card__title" id="fotos-title">Fotografías</h2>

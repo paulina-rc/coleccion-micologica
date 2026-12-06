@@ -73,7 +73,7 @@ export function determinavitCard(specimen, identifiers = []) {
 // Cómo se lee cada rol junto al nombre: "Colectó · describió".
 const ROLE_VERBS = {
   collector: 'Colectó',
-  co_investigator: 'Asistente',
+  co_investigator: 'Coinvestigó',
   identifier: 'Identificó',
   describer: 'Describió',
   photographer: 'Fotografió',
