@@ -183,7 +183,12 @@ export async function getSpecimenDetail(code) {
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
+  return toDetail(data);
+}
 
+// Forma del detalle. La usan el detalle y las etiquetas, para que la
+// etiqueta reciba exactamente lo mismo que muestra la ficha interna.
+function toDetail(data) {
   const {
     taxa,
     trips,
@@ -218,4 +223,30 @@ export async function getSpecimenDetail(code) {
       (a, b) => COVER_ORDER.indexOf(a.kind) - COVER_ORDER.indexOf(b.kind) || a.position - b.position
     ),
   };
+}
+
+// Cuántos códigos se piden por consulta. .in() va en la dirección de la
+// consulta: con cientos de códigos se haría demasiado larga y el servidor
+// la rechazaría. En tandas de 100 tampoco se llega al límite de 1000 filas.
+const LABELS_BATCH = 100;
+
+// Recolectas para imprimir sus etiquetas, ordenadas por código de menor
+// a mayor. Mismo DETAIL_SELECT que el detalle.
+export async function getSpecimensForLabels(codes) {
+  if (!codes.length) return [];
+
+  const rows = [];
+  for (let start = 0; start < codes.length; start += LABELS_BATCH) {
+    const { data, error } = await supabase
+      .from('specimens')
+      .select(DETAIL_SELECT)
+      .in('code', codes.slice(start, start + LABELS_BATCH))
+      .order('code', { ascending: true });
+    if (error) throw error;
+    rows.push(...data);
+  }
+
+  // Cada tanda viene ordenada, pero los códigos recibidos pueden venir en
+  // cualquier orden: se ordena el total.
+  return rows.sort((a, b) => a.code.localeCompare(b.code)).map(toDetail);
 }
