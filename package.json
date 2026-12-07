@@ -24,7 +24,8 @@
     "@supabase/supabase-js": "2.119.2",
     "flatpickr": "4.6.13",
     "leaflet": "1.9.4",
-    "qrcode": "1.5.4"
+    "qrcode": "1.5.4",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
