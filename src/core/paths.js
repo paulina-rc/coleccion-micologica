@@ -12,6 +12,7 @@ export const PAGES = {
   specimen: 'app/recolecta.html',
   specimenEdit: 'app/recolecta-editar.html',
   labels: 'app/etiquetas.html',
+  import: 'app/importar.html',
   // Ficha pública del QR. Termina en "/": la dirección impresa es
   // h/?c=CITTED-0077-k7f3q9 (sin index.html) y no se puede cambiar.
   profile: 'h/',
