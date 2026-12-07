@@ -5,14 +5,17 @@
 import unedLogo from '../img/uned.png';
 import ecenLogo from '../img/ecen.png';
 import cittedLogo from '../img/citted.png';
-import { signOut } from './auth-guard.js';
+import { signOut, isAdmin } from './auth-guard.js';
 import { url, PAGES } from './paths.js';
 
 // Menú principal. Las páginas que todavía no existen se agregan aquí
 // cuando se construyan (giras, selecciones…).
+// adminOnly: solo se muestra a la cuenta de administración. Es para no
+// mostrar algo que no puede usar; el permiso real lo revisa la base.
 const NAV = [
   { id: 'recolectas', label: 'Recolectas', page: PAGES.home },
   { id: 'etiquetas', label: 'Etiquetas', page: PAGES.labels },
+  { id: 'importar', label: 'Importar', page: PAGES.import, adminOnly: true },
 ];
 
 // Iniciales para el círculo del usuario: "Paulina Rojas Carrillo" → "PR".
@@ -53,7 +56,7 @@ export function renderHeader(profile, activeId) {
   const nav = el(
     'nav',
     { class: 'nav', 'aria-label': 'Principal' },
-    NAV.map((item) =>
+    NAV.filter((item) => !item.adminOnly || isAdmin(profile)).map((item) =>
       el('a', {
         href: url(item.page),
         class: item.id === activeId ? 'nav__link is-active' : 'nav__link',

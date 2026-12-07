@@ -1,0 +1,170 @@
+/* Importación del Excel (app/importar.html, src/pages/importar.js).
+   Usa las variables, .card, .field, .btn y .alert de app.css. */
+
+/* Separación entre bloques: archivo, mensaje y cada tarjeta de la vista
+   previa (que la arma importar.js dentro de #import-preview). */
+.import-page .card + .alert,
+.import-preview > * {
+  margin-top: 18px;
+}
+
+.import-file__note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---------- Resumen ---------- */
+/* Cifras grandes arriba: lo primero que hay que confirmar es cuántas
+   recolectas entran y cuántas se omiten. */
+.import-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
+.import-stat {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--blue-soft);
+}
+
+.import-stat dt {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.import-stat dd {
+  margin: 4px 0 0;
+  font: 700 26px var(--font-title);
+  color: var(--blue);
+}
+
+.import-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.import-group__title {
+  margin: 0 0 8px;
+  font: 600 17px var(--font-title);
+  color: var(--blue);
+}
+
+.import-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.import-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.import-list__count {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+/* Sitio que no está en la tabla de sitios conocidos: se va a crear */
+.import-tag {
+  padding: 1px 8px;
+  border-radius: var(--pill);
+  background: var(--cream);
+  color: var(--brown);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.import-science {
+  font-family: var(--font-science);
+  font-style: italic;
+}
+
+/* ---------- Advertencias ---------- */
+.import-warnings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.import-warnings li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.import-code {
+  font: 600 13px var(--font-code);
+  color: var(--navy);
+}
+
+/* ---------- Tabla ---------- */
+/* La tabla es ancha: en pantallas angostas se desplaza sola, sin
+   empujar el resto de la página. */
+.import-table-wrap {
+  overflow-x: auto;
+}
+
+.import-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.import-table th,
+.import-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.import-table th {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.import-table td:first-child {
+  font: 600 13px var(--font-code);
+  white-space: nowrap;
+}
+
+/* Ya está en la base: no se importa */
+.import-table tr.is-existing td {
+  background: var(--cream);
+  color: var(--text-muted);
+}
+
+/* ---------- Confirmación ---------- */
+.import-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.import-confirm__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.import-result p {
+  margin: 0;
+}
+
+.import-result p + p {
+  margin-top: 6px;
+}
