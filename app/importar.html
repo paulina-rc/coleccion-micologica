@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Importar Excel · Colección Micológica</title>
+    <link rel="stylesheet" href="/src/css/app.css" />
+  </head>
+  <body class="is-loading">
+    <main class="page import-page">
+      <div class="page__head">
+        <h1 class="page__title">Importar Excel</h1>
+      </div>
+
+      <!-- Cuentas que no son de administración: solo este aviso. La
+           función import_specimens también lo rechaza; esto es para no
+           confundir con una página que después falla. -->
+      <p class="alert alert--info" id="import-denied" hidden>
+        Solo la cuenta de administración puede importar.
+      </p>
+
+      <!-- Oculta hasta confirmar que la cuenta es de administración -->
+      <section class="card" id="import-file-card" aria-labelledby="import-file-title" hidden>
+        <h2 class="card__title" id="import-file-title">Archivo</h2>
+        <label class="field"
+          >Excel del equipo (.xlsx)
+          <input
+            type="file"
+            id="import-file"
+            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          />
+        </label>
+        <p class="import-file__note">
+          El archivo se lee en este navegador. No se guarda nada hasta que confirme la importación.
+        </p>
+      </section>
+
+      <!-- Errores, avisos y resultado (role="status": el lector de
+           pantalla lo anuncia apenas aparece) -->
+      <div class="alert" id="import-message" role="status" hidden></div>
+
+      <!-- Resumen, advertencias, tabla y confirmación: los arma importar.js -->
+      <div class="import-preview" id="import-preview"></div>
+    </main>
+
+    <script type="module" src="/src/pages/importar.js"></script>
+  </body>
+</html>
