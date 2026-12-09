@@ -34,18 +34,18 @@
 --   "is_trip": true,                     -- true: la fecha es una gira
 --   "collected_on": "2026-04-28",        -- o null
 --   "time_start": "09:30", "time_end": "12:00",   -- o null
---   "site_name": "Proyecto Asís",        -- o null
---   "locality": "Sector \"perezosos\"",  -- o null
+--   "site_name": "Sitio de ejemplo",     -- o null
+--   "locality": "Sector de ejemplo",     -- o null
 --   "environmental_conditions": "...", "substrate": "...",
 --   "identification_text": "¿Xylaria?", "observations": "...",
 --   "transcriber": "...",                -- textos o null
---   "latitude": 10.2808871, "longitude": -84.3858433,   -- o null
+--   "latitude": 10.4512, "longitude": -84.4321,         -- o null
 --   "altitude_min": 1700, "altitude_max": 1800,         -- o null
 --   "identification_status": "unidentified" | "to_verify" | "genus" | "species",
 --   "taxon": { "genus": "Gymnopus", "species": "dryophilus", "order": null },  -- o null
---   "people": { "collector": ["S. Valerio", "M. Mata"],
+--   "people": { "collector": ["A. Pérez", "B. Rojas"],
 --               "co_investigator": [...], "identifier": [...] },
---   "field_team": ["M. Mata", "S. Valerio"],
+--   "field_team": ["B. Rojas", "A. Pérez"],
 --   "field": { "body_shape": "...", "color_fresh": "...", "color_handled": "...",
 --              "odor_fresh": "...", "odor_collected": "...", "forest_location": "...",
 --              "fruiting_body_count": "...", "growth_habit": "...",

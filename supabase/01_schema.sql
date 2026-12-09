@@ -84,7 +84,7 @@ create table public.profiles (
 -- ---------------------------------------------------------------------
 -- 4. Personas (crédito científico)
 -- credit_name se guarda EXACTAMENTE como lo escribe el equipo
--- ("S. Valerio", "M. Mata"): es el crédito de quien encontró el hongo.
+-- ("A. Pérez", "B. Rojas"): es el crédito de quien encontró el hongo.
 -- Una persona no necesita cuenta en el sistema.
 -- ---------------------------------------------------------------------
 create table public.people (

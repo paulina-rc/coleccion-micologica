@@ -137,7 +137,7 @@ for (const field of document.querySelectorAll('[data-people-role]')) {
 }
 
 // Créditos con la forma que espera save_specimen:
-// { "collector": ["S. Valerio"], "identifier": ["M. Mata"], ... }
+// { "collector": ["A. Pérez"], "identifier": ["B. Rojas"], ... }
 // Se mandan todos los roles aunque estén vacíos: un rol vacío borra los
 // créditos que tenía (al editar). El de fotografía está en la sección
 // "Fotografías", pero se lee igual: el bucle de arriba toma todos los
