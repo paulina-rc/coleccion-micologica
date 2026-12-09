@@ -59,7 +59,7 @@ $$;
 --   "publication_status": "in_research",
 --   "field":  { "body_shape": "...", ... },
 --   "lab":    { "pileus": "...", ... },
---   "people": { "collector": ["S. Valerio", "M. Mata"], "identifier": ["M. Mata"], ... }
+--   "people": { "collector": ["A. Pérez", "B. Rojas"], "identifier": ["B. Rojas"], ... }
 -- }
 -- ---------------------------------------------------------------------
 create or replace function public.save_specimen(p_code text, p_data jsonb)
@@ -261,7 +261,7 @@ begin
   -- ---- Créditos ----
   -- Solo se tocan los roles que manda el formulario. Desde el paso 5
   -- manda los cinco, incluido el de fotografía (sección "Fotografías").
-  -- Un nombre nuevo se crea en people tal como se escribió ("S. Valerio").
+  -- Un nombre nuevo se crea en people tal como se escribió ("A. Pérez").
   -- En vez de borrar todo y volver a insertar, solo se quita lo que
   -- salió de la lista: así el historial muestra solo los cambios reales.
   for v_role, v_names in select key, value from jsonb_each(coalesce(p_data -> 'people', '{}'::jsonb)) loop

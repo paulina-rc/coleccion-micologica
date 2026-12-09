@@ -107,7 +107,7 @@ function shown(value) {
 // "Liz Corella, Delia Zavala y Jose Soro" → ['Liz Corella', 'Delia Zavala', 'Jose Soro']
 // El nombre es el crédito del equipo y no se normaliza: "Jose Soro" y
 // "J. Soro" quedan distintos. Un nombre repetido en la misma lista se
-// guarda una vez, con advertencia (pasa con "S. Valerio y S. Valerio").
+// guarda una vez, con advertencia (pasa con "A. Pérez y A. Pérez").
 function parsePeople(value, label, warnings) {
   const text = cleanText(value);
   if (!text) return [];

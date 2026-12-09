@@ -3,7 +3,7 @@
 // Igual que catalogs.js: las páginas no llaman a Supabase directamente.
 import { supabase } from '../core/supabase.js';
 
-// Nombre de crédito ("S. Valerio") y nombre completo, si se conoce.
+// Nombre de crédito ("A. Pérez") y nombre completo, si se conoce.
 // No se crean personas desde aquí: save_specimen crea las nuevas al
 // guardar la recolecta, dentro de la misma transacción.
 export async function listPeople() {

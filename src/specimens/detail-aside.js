@@ -57,7 +57,7 @@ export function determinavitCard(specimen, identifiers = []) {
     section.append(field);
   }
 
-  // Pie como en las etiquetas de herbario: "Det. M. Mata · 7 nov 2026"
+  // Pie como en las etiquetas de herbario: "Det. B. Rojas · 7 nov 2026"
   const foot = el('div', 'determinavit__foot');
   foot.append(
     el('span', '', identifiers.length ? `Det. ${identifiers.join(', ')}` : 'Det. —'),
@@ -79,7 +79,7 @@ const ROLE_VERBS = {
   photographer: 'Fotografió',
 };
 
-// Iniciales para el círculo: "S. Valerio" → "SV".
+// Iniciales para el círculo: "A. Pérez" → "AP".
 function initials(name) {
   return name
     .split(/[\s.]+/)
@@ -89,7 +89,7 @@ function initials(name) {
     .join('');
 }
 
-// people: { collector: ['S. Valerio'], identifier: [...] }.
+// people: { collector: ['A. Pérez'], identifier: [...] }.
 // Una fila por persona con todos sus roles, en el orden de ROLE_VERBS y,
 // dentro de cada rol, en el orden en que se escribieron los nombres.
 // Devuelve null si no hay ningún crédito.

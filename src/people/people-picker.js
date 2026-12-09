@@ -13,14 +13,14 @@ import { setFieldError } from '../core/messages.js';
 
 const MAX_SUGGESTIONS = 8;
 
-// "  S.   Valerio " → "S. Valerio"
+// "  A.   Pérez " → "A. Pérez"
 export function cleanName(text) {
   return text.replace(/\s+/g, ' ').trim();
 }
 
 // Para comparar sin mayúsculas ni tildes: "Mónica" = "monica".
 // Importa porque en la base credit_name es único tal como se escribe:
-// "s. valerio" y "S. Valerio" serían dos personas distintas.
+// "a. pérez" y "A. Pérez" serían dos personas distintas.
 function fold(text) {
   return cleanName(text)
     .normalize('NFD')
@@ -125,7 +125,7 @@ export function createPeoplePicker(field, { people }) {
     if (!typed) return;
 
     // Si ya existe con otras mayúsculas o tildes, se usa el nombre de la
-    // base: escribir "s. valerio" agrega a "S. Valerio", no a otra persona.
+    // base: escribir "a. pérez" agrega a "A. Pérez", no a otra persona.
     const person = findPerson(typed);
     const name = person ? person.credit_name : typed;
     if (!person) people.push({ credit_name: name, full_name: null }); // sin id: aún no está en la base
@@ -174,7 +174,7 @@ export function createPeoplePicker(field, { people }) {
     const taken = new Set(names.map(fold));
 
     // Primero los que empiezan con lo escrito, después los que lo
-    // contienen ("val" encuentra "S. Valerio"). También busca en el
+    // contienen ("pér" encuentra "A. Pérez"). También busca en el
     // nombre completo.
     const matches = people
       .filter((person) => !taken.has(fold(person.credit_name)))
@@ -243,7 +243,7 @@ export function createPeoplePicker(field, { people }) {
 
   // ---- Teclado ----
   // Enter sin opción marcada agrega exactamente lo escrito: así Enter
-  // nunca cambia "M. Mata" por "M. Matamoros" sin que la persona lo vea.
+  // nunca cambia "B. Rojas" por "B. Rojas Mora" sin que la persona lo vea.
   input.addEventListener('keydown', (event) => {
     switch (event.key) {
       case 'ArrowDown':

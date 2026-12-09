@@ -123,7 +123,7 @@ export async function getSpecimen(code) {
 
   const { taxa, field_descriptions, lab_descriptions, person_specimen, ...specimen } = data;
 
-  // Créditos agrupados por rol y en su orden: { collector: ['S. Valerio', …] }
+  // Créditos agrupados por rol y en su orden: { collector: ['A. Pérez', …] }
   const people = {};
   for (const credit of [...person_specimen].sort((a, b) => a.position - b.position)) {
     (people[credit.role] ??= []).push(credit.people.credit_name);
@@ -200,7 +200,7 @@ function toDetail(data) {
     ...specimen
   } = data;
 
-  // Mismo agrupado que getSpecimen(): { collector: ['S. Valerio', …] }
+  // Mismo agrupado que getSpecimen(): { collector: ['A. Pérez', …] }
   const people = {};
   for (const credit of [...person_specimen].sort((a, b) => a.position - b.position)) {
     (people[credit.role] ??= []).push(credit.people.credit_name);
