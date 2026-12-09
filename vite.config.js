@@ -43,7 +43,7 @@ function findPages(dir) {
 // y 'phone' con npm run dev:phone.
 export default defineConfig(({ mode }) => ({
   // Ruta donde vive el sitio. En GitHub Pages es /coleccion-micologica/.
-  // Al migrar al hosting de la UNED se compila con BASE_PATH=/ (ver docs/05).
+  // Al migrar al hosting de la UNED se compila con BASE_PATH=/ (ver docs/migracion.md).
   base: process.env.BASE_PATH ?? '/coleccion-micologica/',
   // Sitio de varias páginas: si una página no existe, el servidor de
   // desarrollo responde 404. Con el valor por defecto ('spa') devolvía
