@@ -5,6 +5,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+## [0.2.0] - 2026-12-09
+
 ### Agregado
 
 - Importación única de las recolectas del Excel del equipo, con vista previa y advertencias por fila (solo para la cuenta de administración).
@@ -12,6 +14,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - Guía de la importación (`docs/importacion.md`).
 - README, guía para contribuir, política de seguridad y este registro de cambios.
 - Documentación de seguridad, respaldos y migración.
+
+### Cambiado
+
+- Los ejemplos de los comentarios del código ya no usan nombres del equipo ni coordenadas reales.
 
 ## [0.1.0] - 2026-12-06
 
@@ -30,5 +36,6 @@ Primer núcleo funcional del sistema.
 - Publicación automática en GitHub Pages y tarea diaria para que Supabase no pause la base.
 - Medición de rendimiento con Lighthouse (`docs/performance.md`).
 
-[Sin publicar]: https://github.com/paulina-rc/coleccion-micologica/compare/v0.1.0...HEAD
+[Sin publicar]: https://github.com/paulina-rc/coleccion-micologica/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/paulina-rc/coleccion-micologica/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/paulina-rc/coleccion-micologica/releases/tag/v0.1.0
