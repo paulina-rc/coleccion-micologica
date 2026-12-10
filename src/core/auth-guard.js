@@ -1,34 +1,20 @@
 // Protección de las páginas de app/.
 //
 // Importante: esto NO es la seguridad del sistema. Alguien podría saltarse
-// este archivo desde la consola del navegador, pero sin una cuenta activa
-// las políticas RLS no le devuelven ni le dejan cambiar ningún dato.
+// este archivo desde la consola del navegador, pero los permisos reales
+// los decide el servidor (hoy, las políticas RLS de Supabase): sin una
+// cuenta activa no le devuelve ni le deja cambiar ningún dato.
 // Este archivo solo evita que una persona vea una página que no le
 // corresponde o que siga sin cambiar su contraseña temporal.
-import { supabase } from './supabase.js';
+import { getCurrentAccount, signOut as endSession } from '../api/auth.js';
 import { PAGES, go, currentAppPage } from './paths.js';
 
 // Lee el perfil de la persona conectada.
 // Devuelve null si no hay sesión válida o si la cuenta está desactivada.
+// Se conserva este nombre porque ingresar.js y otras páginas lo usan;
+// la consulta real está en src/api/auth.js.
 export async function loadProfile() {
-  // getUser() confirma la sesión con el servidor de Supabase.
-  // getSession() solo lee el navegador y aceptaría una sesión vencida o revocada.
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-
-  // RLS solo deja leer profiles a cuentas activas (is_staff()):
-  // una cuenta desactivada recibe 0 filas, sin error.
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('id, full_name, role, is_active, must_change_password')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  if (!profile || !profile.is_active) return null;
-  return { user, profile };
+  return getCurrentAccount();
 }
 
 // Se llama al inicio de cada página de app/.
@@ -38,7 +24,7 @@ export async function requireSession(options = {}) {
 
   if (!session) {
     // Si había una sesión pero la cuenta ya no está activa, se cierra.
-    await supabase.auth.signOut({ scope: 'local' });
+    await endSession({ localOnly: true });
     go(PAGES.login, { next: currentAppPage() });
     return new Promise(() => {}); // Detiene la página mientras redirige.
   }
@@ -53,12 +39,12 @@ export async function requireSession(options = {}) {
 }
 
 // Para mostrar u ocultar botones según el rol. Los permisos reales
-// los decide la base de datos (is_admin()).
+// los decide el servidor (hoy, is_admin() en las políticas RLS de Supabase).
 export function isAdmin(profile) {
   return profile.role === 'admin';
 }
 
 export async function signOut() {
-  await supabase.auth.signOut();
+  await endSession();
   go(PAGES.login);
 }
