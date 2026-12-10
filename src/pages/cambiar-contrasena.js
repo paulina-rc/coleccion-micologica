@@ -3,8 +3,8 @@
 //  1. Primer ingreso: la cuenta tiene must_change_password = true
 //     (la contraseña temporal la puso la persona administradora).
 //  2. Cambio voluntario, desde el menú de la cuenta.
-import { supabase } from '../core/supabase.js';
 import { requireSession, signOut } from '../core/auth-guard.js';
+import { changePassword, markPasswordChanged } from '../api/auth.js';
 import { PAGES, go, url } from '../core/paths.js';
 import { showMessage, hideMessage } from '../core/messages.js';
 
@@ -49,18 +49,6 @@ function validate(password, confirm) {
   return null;
 }
 
-function errorText(error) {
-  if (error.code === 'same_password')
-    return 'La contraseña nueva debe ser distinta de la anterior.';
-  if (error.code === 'weak_password')
-    return 'La contraseña es muy débil. Use una más larga, con letras y números.';
-  if (error.code === 'reauthentication_needed')
-    return 'Por seguridad, cierre sesión, vuelva a entrar y cambie la contraseña.';
-  if (error.name === 'AuthRetryableFetchError')
-    return 'No hay conexión con el servidor. Revise su internet.';
-  return 'No se pudo cambiar la contraseña. Inténtelo de nuevo.';
-}
-
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   hideMessage(message);
@@ -75,10 +63,12 @@ form.addEventListener('submit', async (event) => {
   button.disabled = true;
   button.textContent = 'Guardando…';
 
-  // 1. Supabase Auth guarda la contraseña nueva (con hash; nunca la vemos).
-  const { error } = await supabase.auth.updateUser({ password });
-  if (error) {
-    showMessage(message, errorText(error));
+  // 1. Se guarda la contraseña nueva (con hash; nunca la vemos).
+  //    changePassword() lanza el error ya traducido al español.
+  try {
+    await changePassword(password);
+  } catch (err) {
+    showMessage(message, err.message);
     button.disabled = false;
     button.textContent = 'Guardar contraseña';
     return;
@@ -88,8 +78,10 @@ form.addEventListener('submit', async (event) => {
   //    Va después del paso 1: si este falla, lo peor que pasa es que
   //    se le vuelva a pedir el cambio, nunca que quede sin cambiarla.
   if (firstLogin) {
-    const { error: rpcError } = await supabase.rpc('mark_password_changed');
-    if (rpcError) {
+    try {
+      await markPasswordChanged();
+    } catch {
+      // Mensaje propio en vez de err.message: la contraseña sí cambió.
       showMessage(
         message,
         'La contraseña se cambió, pero no se pudo actualizar su perfil. Recargue la página.'
