@@ -1,5 +1,5 @@
 // app/ingresar.html
-import { supabase } from '../core/supabase.js';
+import { signIn, signOut } from '../api/auth.js';
 import { loadProfile } from '../core/auth-guard.js';
 import { PAGES, go, safeNext } from '../core/paths.js';
 import { showMessage, hideMessage } from '../core/messages.js';
@@ -15,20 +15,6 @@ const next = safeNext(params.get('next'));
 
 function goAfterLogin(profile) {
   go(profile.must_change_password ? PAGES.changePassword : next);
-}
-
-// Mensajes de Supabase traducidos. Se compara por código, no por texto,
-// porque el texto en inglés puede cambiar entre versiones.
-function errorText(error) {
-  if (error.code === 'invalid_credentials') return 'El correo o la contraseña no son correctos.';
-  if (error.code === 'over_request_rate_limit' || error.status === 429) {
-    return 'Demasiados intentos seguidos. Espere unos minutos y vuelva a intentarlo.';
-  }
-  if (error.code === 'user_banned')
-    return 'Esta cuenta está bloqueada. Consulte con la persona administradora.';
-  if (error.name === 'AuthRetryableFetchError')
-    return 'No hay conexión con el servidor. Revise su internet.';
-  return 'No se pudo iniciar sesión. Inténtelo de nuevo.';
 }
 
 // Mensaje cuando auth-guard.js trajo a la persona aquí.
@@ -54,10 +40,11 @@ form.addEventListener('submit', async (event) => {
   button.disabled = true;
   button.textContent = 'Entrando…';
 
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-
-  if (error) {
-    showMessage(message, errorText(error));
+  try {
+    // signIn() lanza el error ya traducido al español.
+    await signIn(email, password);
+  } catch (err) {
+    showMessage(message, err.message);
     button.disabled = false;
     button.textContent = 'Iniciar sesión';
     form.password.value = '';
@@ -68,7 +55,7 @@ form.addEventListener('submit', async (event) => {
   // La contraseña es correcta, pero la cuenta puede estar desactivada.
   const session = await loadProfile();
   if (!session) {
-    await supabase.auth.signOut({ scope: 'local' });
+    await signOut({ localOnly: true });
     showMessage(message, 'Esta cuenta no está activa. Consulte con la persona administradora.');
     button.disabled = false;
     button.textContent = 'Iniciar sesión';
