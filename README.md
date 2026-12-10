@@ -121,6 +121,6 @@ La clave de `src/config.js` es la clave pública de Supabase: está hecha para i
 
 ## Autoría
 
-Desarrollado por Paulina Rojas Carrillo (https://github.com/paulina-rc) como proyecto de pasantía del Benemérito Colegio Agropecuario de San Carlos (especialidad Informática en Desarrollo Web), para el CITTED y la Cátedra de Ciencias Biológicas de la UNED, en el marco del proyecto "Diversidad de Macrohongos de la Región Huetar Norte".
+Desarrollado por Paulina Rojas Carrillo ([PR.DEV](https://github.com/paulina-rc)) como proyecto de pasantía del Benemérito Colegio Agropecuario de San Carlos (especialidad Informática en Desarrollo Web), para el CITTED y la Cátedra de Ciencias Biológicas de la UNED, en el marco del proyecto "Diversidad de Macrohongos de la Región Huetar Norte".
 
-[Todos los derechos reservados]
+Todos los derechos reservados.
