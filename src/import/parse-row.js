@@ -183,7 +183,19 @@ function clockTime(hours, minutes, suffix) {
   return `${pad(hour24)}:${pad(minutes)}`;
 }
 
-// 0.375 → { time_start: "09:00" } · "11:00-11:30 AM" → inicio y fin
+// Una hora con su sufijo opcional: "9:00", "9:00 am", "4:00 p. m."
+const TIME = String.raw`(\d{1,2}):(\d{2})\s*(am|pm|md|a\.\s?m\.|p\.\s?m\.)?`;
+const TIME_RANGE = new RegExp(`^${TIME}(?:\\s*-\\s*${TIME})?$`);
+
+// Cada hora del rango puede traer su sufijo; a la que no trae le toca el
+// de la otra. Formatos del Excel:
+//   "9:00 am-12:00 md"  → 09:00–12:00    "11:40 am-4:00 pm" → 11:40–16:00
+//   "8:30 am-12:00 md"  → 08:30–12:00    "11:00 am"         → 11:00
+//   "9:30 am-12:00 md"  → 09:30–12:00    "10:00 am"         → 10:00
+//   "10:30 am-12:00 md" → 10:30–12:00    "6:30 am"          → 06:30
+//   "10:00 am-12:00 md" → 10:00–12:00    "1:00 pm"          → 13:00
+//   "9:30-12:00 md"     → 09:30–12:00    "11:00-11:30 a. m." → 11:00–11:30
+//   0.41666… (hora de Excel) → 10:00     "-" → vacío, sin advertencia
 function parseTime(value, warnings) {
   const none = { time_start: null, time_end: null };
   if (value === null || value === undefined) return none;
@@ -200,15 +212,15 @@ function parseTime(value, warnings) {
   } else {
     const text = cleanText(value);
     if (!text) return none;
-    const match = text
-      .toLowerCase()
-      .match(/^(\d{1,2}):(\d{2})(?:\s*-\s*(\d{1,2}):(\d{2}))?\s*(am|pm|md|a\.\s?m\.|p\.\s?m\.)?$/);
+    const match = text.toLowerCase().match(TIME_RANGE);
     if (match) {
-      const suffix = match[5]?.replace(/[.\s]/g, '');
-      const start = clockTime(Number(match[1]), Number(match[2]), suffix);
-      const end = match[3] ? clockTime(Number(match[3]), Number(match[4]), suffix) : null;
-      // "HH:MM" se compara bien como texto. 06 rechaza el fin antes del inicio.
-      const valid = start && (!match[3] || (end && end >= start));
+      const [, startHours, startMinutes, startMark, endHours, endMinutes, endMark] = match;
+      const startSuffix = (startMark ?? endMark)?.replace(/[.\s]/g, '');
+      const endSuffix = (endMark ?? startMark)?.replace(/[.\s]/g, '');
+      const start = clockTime(Number(startHours), Number(startMinutes), startSuffix);
+      const end = endHours ? clockTime(Number(endHours), Number(endMinutes), endSuffix) : null;
+      // "HH:MM" se compara bien como texto. La API rechaza el fin antes del inicio.
+      const valid = start && (!endHours || (end && end >= start));
       if (valid) return { time_start: start, time_end: end };
     }
   }
@@ -283,9 +295,13 @@ const GENUS = '([A-Z][a-z]+)';
 const GENUS_SP = new RegExp(`^${GENUS}\\s+sp\\.?(?:\\s|$)`);
 // "Gymnopus dryophilus"
 const GENUS_SPECIES = new RegExp(`^${GENUS}\\s+([a-z]+)$`);
+// "Ganoderma ¿australe?": la duda es solo de la especie. Entre los signos
+// solo se aceptan minúsculas: en "Trametes ¿Ganoderma?" la duda es el género.
+const GENUS_UNSURE_SPECIES = new RegExp(`^${GENUS}\\s+(?:sp\\.?\\s*)?¿[a-z.\\s]+\\?`);
 
-// identification_text guarda siempre el texto original (limpio): es lo
-// que anotó el equipo y sirve para revisar de dónde salió el taxón.
+// identification_text guarda el texto original (limpio): es lo que anotó
+// el equipo y sirve para revisar de dónde salió el taxón. Solo se le agrega
+// el orden cuando no hay taxón donde guardarlo.
 function parseIdentification(idValue, orderValue, warnings) {
   const text = cleanText(idValue);
   let order = cleanText(orderValue);
@@ -310,8 +326,11 @@ function parseIdentification(idValue, orderValue, warnings) {
   if (!text || text === '?') {
     // sin identificar
   } else if (/[¿?]|\*\*/.test(text)) {
-    // "¿Fomitopsis?" o "Ganoderma**": el equipo marca así lo que no es seguro
+    // "¿Fomitopsis?" o "Ganoderma**": el equipo marca así lo que no es seguro.
+    // Si el género quedó fuera de la duda, se guarda hasta género.
     result.identification_status = 'to_verify';
+    const genus = text.match(GENUS_UNSURE_SPECIES)?.[1];
+    if (genus) result.taxon = { genus, species: null, order };
   } else if (GENUS_SP.test(text)) {
     result.identification_status = 'genus';
     result.taxon = { genus: text.match(GENUS_SP)[1], species: null, order };
@@ -325,10 +344,10 @@ function parseIdentification(idValue, orderValue, warnings) {
     );
   }
 
+  // El orden vive en el taxón. Sin taxón se anota en el texto, para que el
+  // dato del equipo no se pierda: "¿Fomitopsis? · Orden: Polyporales".
   if (order && !result.taxon) {
-    warnings.push(
-      `${HEADERS.order}: ${shown(orderValue)} no se guarda porque la recolecta no tiene taxón.`
-    );
+    result.identification_text = [text, `Orden: ${order}`].filter(Boolean).join(' · ');
   }
   return result;
 }
@@ -381,7 +400,7 @@ export function parseRow(cells, columns) {
   // CITTED-0023 solo trae el código: se avisa para que el equipo lo revise.
   const hasData = Object.keys(columns).some((key) => key !== 'code' && cleanText(cell(key)));
   if (!hasData)
-    warnings.push(`${HEADERS.code}: ${code} solo tiene el código, sin ningún otro dato.`);
+    warnings.push(`${HEADERS.code}: la fila solo tiene el código, sin ningún otro dato.`);
 
   const [colorFresh, colorHandled] = splitFresh(cell('color'));
   const [odorFresh, odorCollected] = splitFresh(cell('odor'));

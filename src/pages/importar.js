@@ -152,12 +152,43 @@ function summaryCard(prepared, newCount, existingCount) {
   return card('Resumen', stats, groups);
 }
 
+// Códigos que se ven en la línea de cada advertencia; el resto va plegado.
+const VISIBLE_CODES = 3;
+
+// [{ text, codes }] de la advertencia más repetida a la menos repetida.
+function groupWarnings(warnings) {
+  const byText = new Map();
+  for (const { code, message: text } of warnings) {
+    if (!byText.has(text)) byText.set(text, new Set());
+    byText.get(text).add(code);
+  }
+  return [...byText]
+    .map(([text, codes]) => ({ text, codes: [...codes] }))
+    .sort((a, b) => b.codes.length - a.codes.length);
+}
+
+// El mismo problema suele repetirse en muchas filas: una línea por problema,
+// con las recolectas que lo tienen, se revisa más rápido que una por fila.
 function warningsCard(warnings) {
   if (!warnings.length) return card('Advertencias', el('p', '', 'Sin advertencias.'));
   const list = el('ul', 'import-warnings');
-  for (const { code, message: text } of warnings) {
+  for (const { text, codes } of groupWarnings(warnings)) {
+    const hidden = codes.length - VISIBLE_CODES;
+    const visible = codes.slice(0, VISIBLE_CODES).join(', ');
     const item = el('li');
-    item.append(el('span', 'import-code', code ?? 'Sin código'), ` · ${text}`);
+    item.append(
+      `${text} (${plural(codes.length, 'recolecta', 'recolectas')}: `,
+      el('span', 'import-code', visible),
+      hidden > 0 ? ` … y ${hidden} más)` : ')'
+    );
+    if (hidden > 0) {
+      const details = el('details', 'import-warnings__codes');
+      details.append(
+        el('summary', '', `Ver los ${codes.length} códigos`),
+        el('p', 'import-code', codes.join(', '))
+      );
+      item.append(details);
+    }
     list.append(item);
   }
   return card(`Advertencias (${warnings.length})`, list);
