@@ -40,6 +40,14 @@ final class Request
         return $data;
     }
 
+    // Parámetro de la dirección (?taxon=3), o null si no viene. "?taxon[]=3"
+    // llegaría como arreglo: se trata como si no viniera.
+    public function query(string $name): ?string
+    {
+        $value = $_GET[$name] ?? null;
+        return is_string($value) ? $value : null;
+    }
+
     // header('X-CSRF-Token') → $_SERVER['HTTP_X_CSRF_TOKEN']
     public function header(string $name): ?string
     {
