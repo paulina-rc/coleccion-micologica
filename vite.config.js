@@ -13,6 +13,9 @@ const IGNORED = new Set([
   'public',
   'src',
   'supabase',
+  'backend',
+  'database',
+  'data',
   'docs',
   '.git',
   '.github',
@@ -54,6 +57,29 @@ export default defineConfig(({ mode }) => ({
   // el celular. El GPS del navegador exige HTTPS (o localhost); el
   // certificado es de prueba, por eso el celular muestra una advertencia.
   plugins: mode === 'phone' ? [basicSsl()] : [],
+  server: {
+    // La API corre aparte (npm run api). Con el proxy, el navegador ve un
+    // solo dominio, igual que en el hosting: la cookie de sesión funciona
+    // sin CORS, también desde el celular con dev:phone.
+    proxy: {
+      '/api': 'http://localhost:8000',
+      '/fotos': 'http://localhost:8000',
+    },
+    // Vite entrega como texto los archivos del proyecto, y con dev:phone
+    // los ve toda la red: config.php lleva la contraseña de la base.
+    // Esta lista reemplaza la de Vite, por eso repite sus valores por defecto.
+    fs: {
+      deny: [
+        '.env',
+        '.env.*',
+        '*.{crt,pem,key,p12,pfx,cer,der}',
+        '.npmrc',
+        '.yarnrc.yml',
+        '**/.git/**',
+        '**/backend/config.php',
+      ],
+    },
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,

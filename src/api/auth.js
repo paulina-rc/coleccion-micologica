@@ -1,84 +1,51 @@
 // Sesión de la persona: entrar, salir, saber quién está conectado y
 // cambiar la contraseña. Las páginas y auth-guard.js usan solo estas
-// funciones y no saben que existe Supabase. Al migrar a la API propia,
-// solo se reescribe este archivo.
-import { supabase } from '../core/supabase.js';
+// funciones y no saben qué servidor hay detrás (docs/api.md, "Sesión").
+import { apiFetch } from './http.js';
 
 // Devuelve { user: { id, email }, profile } de la persona conectada,
 // o null si no hay sesión válida o si la cuenta está desactivada.
 export async function getCurrentAccount() {
-  // getUser() confirma la sesión con el servidor de Supabase.
-  // getSession() solo lee el navegador y aceptaría una sesión vencida o revocada.
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
-
-  // RLS solo deja leer profiles a cuentas activas (is_staff()):
-  // una cuenta desactivada recibe 0 filas, sin error.
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('id, full_name, role, is_active, must_change_password')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  if (!profile || !profile.is_active) return null;
-  return { user: { id: user.id, email: user.email }, profile };
-}
-
-// Mensajes de Supabase traducidos. Se compara por código, no por texto,
-// porque el texto en inglés puede cambiar entre versiones.
-function signInErrorText(error) {
-  if (error.code === 'invalid_credentials') return 'El correo o la contraseña no son correctos.';
-  if (error.code === 'over_request_rate_limit' || error.status === 429) {
-    return 'Demasiados intentos seguidos. Espere unos minutos y vuelva a intentarlo.';
+  try {
+    const { user, profile } = await apiFetch('GET', '/auth/me');
+    return { user, profile };
+  } catch {
+    // 401 es lo normal sin sesión. Los demás errores (sin conexión, API
+    // caída) también dan null, como antes: las páginas llaman a esta
+    // función al cargar y, si lanzara, quedarían en blanco y la de ingreso
+    // sin su formulario conectado. Al intentar entrar, signIn() sí muestra
+    // el problema real.
+    return null;
   }
-  if (error.code === 'user_banned')
-    return 'Esta cuenta está bloqueada. Consulte con la persona administradora.';
-  if (error.name === 'AuthRetryableFetchError')
-    return 'No hay conexión con el servidor. Revise su internet.';
-  return 'No se pudo iniciar sesión. Inténtelo de nuevo.';
 }
 
 // Si falla, lanza un Error con el mensaje en español listo para mostrar.
 export async function signIn(email, password) {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) throw new Error(signInErrorText(error));
+  await apiFetch('POST', '/auth/login', { email, password });
 }
 
-// localOnly = true cierra la sesión solo en este navegador, sin avisar
-// al servidor (se usa cuando la cuenta ya no está activa).
+// localOnly ya no cierra "solo en este navegador": con cookie de sesión
+// siempre se cierra en el servidor. Las páginas lo mandan cuando creen que
+// la sesión ya no sirve; en ese caso se ignora cualquier error, para que
+// la redirección al ingreso siga adelante.
 export async function signOut({ localOnly = false } = {}) {
-  if (localOnly) {
-    await supabase.auth.signOut({ scope: 'local' });
-  } else {
-    await supabase.auth.signOut();
+  try {
+    await apiFetch('POST', '/auth/logout');
+  } catch (err) {
+    // 401: la sesión ya estaba cerrada, que es lo que se quería.
+    // Otro error sí se lanza: la sesión sigue abierta y la persona no
+    // debe creer que salió.
+    if (!localOnly && err.status !== 401) throw err;
   }
 }
 
-// Igual que signInErrorText(): se compara por código, no por texto.
-function changePasswordErrorText(error) {
-  if (error.code === 'same_password')
-    return 'La contraseña nueva debe ser distinta de la anterior.';
-  if (error.code === 'weak_password')
-    return 'La contraseña es muy débil. Use una más larga, con letras y números.';
-  if (error.code === 'reauthentication_needed')
-    return 'Por seguridad, cierre sesión, vuelva a entrar y cambie la contraseña.';
-  if (error.name === 'AuthRetryableFetchError')
-    return 'No hay conexión con el servidor. Revise su internet.';
-  return 'No se pudo cambiar la contraseña. Inténtelo de nuevo.';
-}
-
-// Supabase Auth guarda la contraseña nueva (con hash; nunca la vemos).
+// La API valida la contraseña nueva, la guarda (con hash) y quita la marca
+// de contraseña temporal en la misma operación.
 // Si falla, lanza un Error con el mensaje en español listo para mostrar.
 export async function changePassword(password) {
-  const { error } = await supabase.auth.updateUser({ password });
-  if (error) throw new Error(changePasswordErrorText(error));
+  await apiFetch('POST', '/auth/password', { password });
 }
 
-// Marca el perfil para no volver a pedir el cambio de contraseña.
-export async function markPasswordChanged() {
-  const { error } = await supabase.rpc('mark_password_changed');
-  if (error) throw new Error(error.message);
-}
+// No hace nada: changePassword() ya quita la marca en el servidor. Se
+// conserva porque cambiar-contrasena.js la llama en el primer ingreso.
+export async function markPasswordChanged() {}
