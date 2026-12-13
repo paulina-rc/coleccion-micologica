@@ -116,12 +116,13 @@ final class ImportService
         }
         self::checkRules($code, $values, $isTrip);
 
-        // "Por verificar" y "Sin identificar" no llevan taxón aunque el Excel
-        // traiga un nombre: ese nombre queda en identification_text.
+        // "Por verificar" puede traer taxón: en "Ganoderma ¿australe?" el
+        // género es seguro y la duda es la especie. "Sin identificar" nunca
+        // lleva: lo que anotó el equipo queda en identification_text.
         $status = $values['identification_status'];
-        $hasTaxon = in_array($status, ['genus', 'species'], true);
+        $hasTaxon = $status !== 'unidentified';
         try {
-            if ($hasTaxon && $input->text('taxon.genus', 100) === null) {
+            if (in_array($status, ['genus', 'species'], true) && $input->text('taxon.genus', 100) === null) {
                 throw self::rowError("La recolecta $code está identificada hasta género o especie pero no trae el género.");
             }
             if ($status === 'species' && $input->text('taxon.species', 150) === null) {
