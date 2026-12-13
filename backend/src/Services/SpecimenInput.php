@@ -122,15 +122,31 @@ final class SpecimenInput
             if (!in_array($role, $roles, true) || !is_array($names)) {
                 throw ApiError::validation('Los créditos no tienen el formato esperado.', 'people');
             }
-            $clean[$role] = [];
-            foreach ($names as $name) {
-                $text = is_string($name) ? self::clean($name) : null;
-                if ($text !== null && mb_strlen($text) > 150) {
-                    throw ApiError::validation('Uno de los nombres es demasiado largo (máximo 150 caracteres).', 'people');
-                }
-                if ($text !== null) {
-                    $clean[$role][] = $text;
-                }
+            $clean[$role] = self::cleanNames($names, 'people');
+        }
+        return $clean;
+    }
+
+    // Lista de nombres: ['A. Pérez', …], ya sin textos vacíos.
+    public function names(string $path): array
+    {
+        $names = $this->raw($path) ?? [];
+        if (!is_array($names)) {
+            throw ApiError::validation('La lista de nombres no tiene el formato esperado.', $path);
+        }
+        return self::cleanNames($names, $path);
+    }
+
+    private static function cleanNames(array $names, string $path): array
+    {
+        $clean = [];
+        foreach ($names as $name) {
+            $text = is_string($name) ? self::clean($name) : null;
+            if ($text !== null && mb_strlen($text) > 150) {
+                throw ApiError::validation('Uno de los nombres es demasiado largo (máximo 150 caracteres).', $path);
+            }
+            if ($text !== null) {
+                $clean[] = $text;
             }
         }
         return $clean;

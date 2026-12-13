@@ -29,6 +29,10 @@ final class ChangeLog
         }
 
         $action = $old === null ? 'created' : ($new === null ? 'deleted' : 'updated');
+        // Una recolecta que entró con el Excel se distingue de una del formulario.
+        if ($action === 'created' && $table === 'specimens' && $new['import_id'] !== null) {
+            $action = 'imported';
+        }
         Database::run(
             'INSERT INTO change_logs (table_name, specimen_id, specimen_code, action, changed_by, old_data, new_data)
              VALUES (?, ?, ?, ?, ?, ?, ?)',

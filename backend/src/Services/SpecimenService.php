@@ -13,12 +13,16 @@ use App\Http\ApiError;
 //
 // Escribe en 6 tablas más el historial, todo en UNA transacción: si algo
 // falla a la mitad no queda una recolecta incompleta.
+//
+// Los métodos públicos, aparte de save(), los comparte con ImportService:
+// una recolecta importada sigue las mismas reglas que una del formulario.
+// Se llaman siempre dentro de una transacción.
 final class SpecimenService
 {
     public const CODE_PATTERN = '/^CITTED-[0-9]{4}$/D';
 
     private const LAST_NUMBER = 9999; // el formato tiene 4 dígitos
-    private const ROLES = ['collector', 'co_investigator', 'identifier', 'describer', 'photographer'];
+    public const ROLES = ['collector', 'co_investigator', 'identifier', 'describer', 'photographer'];
 
     // $code = null → recolecta nueva. Devuelve el código.
     public static function save(?string $code, array $data, array $user): string
@@ -56,7 +60,9 @@ final class SpecimenService
                 self::checkFieldCode($values['field_code'], $old['id'] ?? null);
             }
 
-            $specimen = $old === null ? self::insert($values, $user) : self::update($old, $values, $user);
+            $specimen = $old === null
+                ? self::insertSpecimen(self::nextCode(), $values, $user)
+                : self::update($old, $values, $user);
             ChangeLog::record('specimens', $old, $specimen, $specimen, $user);
 
             self::saveDescription('field_descriptions', $field, $specimen, $user);
@@ -142,7 +148,7 @@ final class SpecimenService
     }
 
     // null si no se escribió un género.
-    private static function taxonValues(SpecimenInput $input): ?array
+    public static function taxonValues(SpecimenInput $input): ?array
     {
         $genus = $input->text('taxon.genus', 100);
         $species = $input->text('taxon.species', 150);
@@ -162,7 +168,7 @@ final class SpecimenService
         ];
     }
 
-    private static function descriptionValues(SpecimenInput $input, string $group, array $columns): array
+    public static function descriptionValues(SpecimenInput $input, string $group, array $columns): array
     {
         $values = [];
         foreach ($columns as $column) {
@@ -194,9 +200,9 @@ final class SpecimenService
 
     // ---- Recolecta ----
 
-    private static function insert(array $values, array $user): array
+    public static function insertSpecimen(string $code, array $values, array $user): array
     {
-        $values['code'] = self::nextCode();
+        $values['code'] = $code;
         $values['qr_token'] = self::newQrToken();
         $values['created_by'] = $user['id'];
         $values['updated_by'] = $user['id'];
@@ -249,7 +255,7 @@ final class SpecimenService
     // Registro de campo u observación de laboratorio. Si la sección viene
     // vacía y todavía no existe, no se crea una fila vacía (sería una
     // entrada inútil en el historial).
-    private static function saveDescription(string $table, array $values, array $specimen, array $user): void
+    public static function saveDescription(string $table, array $values, array $specimen, array $user): void
     {
         $old = self::row($table, 'specimen_id', $specimen['id']);
         if ($old !== null) {
@@ -272,7 +278,7 @@ final class SpecimenService
     // existe, se crea con reviewed = 0 para que la especialista lo confirme.
     // Si existe, solo se completan orden, familia o autoridad vacíos: un
     // formulario no sobrescribe un taxón que comparten otras recolectas.
-    private static function findOrCreateTaxon(array $taxon): int
+    public static function findOrCreateTaxon(array $taxon): int
     {
         $id = Database::run(
             'SELECT id FROM taxa WHERE genus = ? AND species_key = ?',
@@ -292,10 +298,16 @@ final class SpecimenService
 
     // credit_name se guarda tal como se escribió; la columna compara sin
     // tildes ni mayúsculas, así "a. perez" encuentra a "A. Pérez".
-    private static function findOrCreatePerson(string $name): int
+    public static function findOrCreatePerson(string $name): int
     {
-        $id = Database::run('SELECT id FROM people WHERE credit_name = ?', [$name])->fetchColumn();
-        return $id === false ? self::insertOrFind('people', ['credit_name' => $name]) : $id;
+        return self::findOrCreate('people', 'credit_name', $name);
+    }
+
+    // Busca una fila por su nombre único y la crea si no existe.
+    public static function findOrCreate(string $table, string $column, string $name): int
+    {
+        $id = Database::run("SELECT id FROM $table WHERE $column = ?", [$name])->fetchColumn();
+        return $id === false ? self::insertOrFind($table, [$column => $name]) : $id;
     }
 
     // Inserta; si otra persona creó la misma fila un instante antes (índice
@@ -311,7 +323,7 @@ final class SpecimenService
 
     // Créditos de un rol. En vez de borrar todo y volver a insertar, solo se
     // toca lo que cambió: así el historial muestra los cambios reales.
-    private static function saveCredits(string $role, array $names, array $specimen, array $user): void
+    public static function saveCredits(string $role, array $names, array $specimen, array $user): void
     {
         $before = [];
         $rows = Database::run(
