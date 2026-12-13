@@ -6,8 +6,8 @@
 // 3. Vista previa: resumen, advertencias y tabla. Las recolectas que ya
 //    existen se marcan y no se mandan.
 // 4. Con la casilla "Revisé la vista previa" se importan todas juntas con
-//    import_specimens(), que vuelve a validar y guarda en una sola
-//    transacción.
+//    la API, que vuelve a validar y guarda en una sola transacción. Otra
+//    casilla, desmarcada, decide si quedan publicadas.
 //
 // Todo dato del Excel entra con textContent: una celda escrita con "<"
 // nunca se interpreta como HTML.
@@ -105,7 +105,7 @@ function listItem(text, count, ...extra) {
 }
 
 function summaryCard(prepared, newCount, existingCount) {
-  const { omitted, summary } = prepared;
+  const { omitted, discarded, summary } = prepared;
 
   const stats = statsList([
     ['Recolectas a importar', newCount],
@@ -113,6 +113,7 @@ function summaryCard(prepared, newCount, existingCount) {
     ['Filas M (se omiten)', omitted.field_code],
     ['Filas vacías', omitted.empty],
     ['Códigos inválidos', omitted.invalid],
+    ['Muestras descartadas', discarded.length],
   ]);
 
   // Sitios, giras, personas y taxones de todo el archivo: las giras se
@@ -142,6 +143,11 @@ function summaryCard(prepared, newCount, existingCount) {
     group(`Personas (${people.length})`, people),
     group(`Taxones (${taxa.length})`, taxa)
   );
+  // Con su motivo: no es un error del archivo, pero se tiene que ver que no entran.
+  if (discarded.length) {
+    const items = discarded.map(({ code, reason }) => listItem(`${code} · ${reason}`));
+    groups.append(group(`Se omiten (${items.length})`, items));
+  }
 
   return card('Resumen', stats, groups);
 }
@@ -219,31 +225,45 @@ function confirmCard(file, toImport, existingCodes) {
   const checkLabel = el('label', 'import-confirm__check');
   checkLabel.append(check, 'Revisé la vista previa');
 
+  // Desmarcada: publicar es una decisión aparte, porque cualquiera con el
+  // QR podrá ver esas fichas.
+  const publish = el('input');
+  publish.type = 'checkbox';
+  const publishLabel = el('label', 'import-confirm__check');
+  publishLabel.append(
+    publish,
+    'Marcar como publicadas (se verán en el catálogo público y en sus fichas QR)'
+  );
+
   const button = el('button', 'btn btn--yellow', label);
   button.type = 'button';
   button.disabled = true;
   check.addEventListener('change', () => (button.disabled = !check.checked));
 
   const row = el('div', 'import-confirm');
-  row.append(checkLabel, button);
+  row.append(checkLabel, publishLabel, button);
   const section = card('Confirmar', row);
 
   button.addEventListener('click', async () => {
     button.disabled = true;
     check.disabled = true;
+    publish.disabled = true;
     fileInput.disabled = true;
     button.textContent = 'Importando…';
     hideMessage(message);
 
     try {
-      const result = await importSpecimens(file.name, toImport);
-      showResult(result, existingCodes);
+      const result = await importSpecimens(file.name, toImport, {
+        publish: publish.checked,
+      });
+      showResult(result, existingCodes, publish.checked);
       // La importación ya se hizo: sin botón, para que no se repita.
       section.remove();
     } catch (error) {
       showMessage(message, error.message);
       button.textContent = label;
       check.disabled = false;
+      publish.disabled = false;
       button.disabled = !check.checked;
     } finally {
       fileInput.disabled = false;
@@ -255,9 +275,12 @@ function confirmCard(file, toImport, existingCodes) {
 }
 
 // Mensaje verde con un enlace: no sirve showMessage(), que solo pone texto.
-function showResult({ imported, skipped }, existingCodes) {
+function showResult({ imported, skipped }, existingCodes, published) {
   const omitted = [...new Set([...existingCodes, ...skipped])].sort();
-  const lines = [el('p', '', `Se importaron ${plural(imported, 'recolecta', 'recolectas')}.`)];
+  const status = published ? 'Quedaron publicadas.' : 'Quedaron en investigación.';
+  const lines = [
+    el('p', '', `Se importaron ${plural(imported, 'recolecta', 'recolectas')}. ${status}`),
+  ];
   if (omitted.length) {
     lines.push(el('p', '', `Se omitieron porque ya existían: ${omitted.join(', ')}.`));
   }
