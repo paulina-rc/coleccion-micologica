@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Db\Database;
+
+// Ficha pública del QR. Traducción de public_specimen()
+// (supabase/03_public_functions.sql).
+//
+// Es una LISTA BLANCA: sale solo lo que está escrito aquí. Nunca
+// coordenadas, propietarios, localidad exacta, ubicación en la colección ni
+// observaciones internas. Por eso no reutiliza SpecimenReader: un campo
+// nuevo en el detalle interno no puede aparecer aquí por descuido.
+final class PublicSpecimenService
+{
+    // La misma expresión que PUBLIC_KEY en src/core/paths.js.
+    private const KEY_PATTERN = '/^(CITTED-[0-9]{4})-([a-z0-9]+)$/D';
+
+    // $key: "CITTED-0077-k7f3q9". Devuelve null si el formato no es válido,
+    // si la clave no coincide o si no está publicada: quien llama no puede
+    // saber cuál, para no revelar qué códigos existen.
+    public static function find(string $key): ?array
+    {
+        if (!preg_match(self::KEY_PATTERN, $key, $match)) {
+            return null;
+        }
+
+        $row = Database::run(
+            "SELECT s.id, s.code, s.identification_text, s.identification_status, s.collected_on, s.identified_on,
+                    s.altitude_min, s.altitude_max, s.substrate, s.environmental_conditions, s.uses,
+                    t.id AS taxon_id, t.taxon_order, t.family, t.genus, t.species, t.scientific_name,
+                    si.province, si.canton, si.name AS site_name, si.allows_public_credit
+             FROM specimens s
+             LEFT JOIN taxa t ON t.id = s.taxon_id
+             LEFT JOIN sites si ON si.id = s.site_id
+             WHERE s.code = ? AND s.qr_token = ? AND s.publication_status = 'published'",
+            [$match[1], $match[2]]
+        )->fetch();
+        if (!$row) {
+            return null;
+        }
+
+        $hasTaxon = $row['taxon_id'] !== null;
+        $confirmed = $hasTaxon && in_array($row['identification_status'], ['genus', 'species'], true);
+        return [
+            'code' => $row['code'],
+            // Con un taxón confirmado, el nombre científico; si no, lo que
+            // anotó el equipo ("¿Xylaria?").
+            'name' => $confirmed ? $row['scientific_name'] : $row['identification_text'],
+            'identification_status' => $row['identification_status'],
+            'taxon' => $hasTaxon ? [
+                'order' => $row['taxon_order'],
+                'family' => $row['family'],
+                'genus' => $row['genus'],
+                'species' => $row['species'],
+            ] : null,
+            'collected_on' => $row['collected_on'],
+            'identified_on' => $row['identified_on'],
+            'province' => $row['province'],
+            'canton' => $row['canton'],
+            // El nombre de la finca solo si aceptó el reconocimiento público.
+            'site' => $row['allows_public_credit'] ? $row['site_name'] : null,
+            'altitude_min' => $row['altitude_min'],
+            'altitude_max' => $row['altitude_max'],
+            'substrate' => $row['substrate'],
+            'environmental_conditions' => $row['environmental_conditions'],
+            'uses' => $row['uses'],
+            'field' => self::fetchOrNull(
+                'SELECT body_shape, color_fresh, color_handled, odor_fresh, odor_collected, forest_location,
+                        fruiting_body_count, growth_habit, spore_print
+                 FROM field_descriptions WHERE specimen_id = ?',
+                $row['id']
+            ),
+            'lab' => self::fetchOrNull(
+                'SELECT pileus, hymenophore, stipe, associated_structures, organoleptic
+                 FROM lab_descriptions WHERE specimen_id = ?',
+                $row['id']
+            ),
+            'people' => Database::run(
+                'SELECT p.credit_name AS name, ps.role
+                 FROM person_specimen ps
+                 JOIN people p ON p.id = ps.person_id
+                 WHERE ps.specimen_id = ?
+                 ORDER BY ps.role, ps.position',
+                [$row['id']]
+            )->fetchAll(),
+            // id: va en la dirección de la foto (?v=), ver photo-paths.js.
+            'photos' => Database::run(
+                'SELECT ph.id, ph.storage_path, ph.kind, pa.credit_name AS author, ph.caption
+                 FROM photos ph
+                 LEFT JOIN people pa ON pa.id = ph.author_person_id
+                 WHERE ph.specimen_id = ?
+                 ORDER BY ph.kind, ph.position',
+                [$row['id']]
+            )->fetchAll(),
+        ];
+    }
+
+    private static function fetchOrNull(string $sql, int $specimenId): ?array
+    {
+        return Database::run($sql, [$specimenId])->fetch() ?: null;
+    }
+}
