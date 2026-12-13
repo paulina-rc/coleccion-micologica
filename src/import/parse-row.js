@@ -1,8 +1,9 @@
 // Reglas para leer una fila del Excel del equipo ("Datos 2026") y
-// convertirla en la forma que espera import_specimens()
-// (supabase/06_import_specimens.sql, el contrato está en su encabezado).
+// convertirla en la forma que espera la API (POST /imports,
+// backend/src/Services/ImportService.php). Esa forma está descrita en el
+// encabezado de supabase/06_import_specimens.sql.
 //
-// Son funciones puras: no tocan la página, no llaman a Supabase y no
+// Son funciones puras: no tocan la página, no llaman a la API y no
 // importan SheetJS. Reciben las celdas tal como las da
 // sheet_to_json(hoja, { header: 1, raw: true, defval: null }): las fechas
 // y horas llegan como número de serie de Excel y lo demás como texto o
@@ -349,11 +350,17 @@ function splitFresh(value) {
 
 const SPECIMEN_CODE = /^CITTED-\d{4}$/;
 
+// Códigos que el equipo descartó: están en el Excel, pero no son
+// recolectas. No es un error del archivo, así que no lleva advertencia; la
+// vista previa muestra el motivo.
+const DISCARDED_CODES = { 'CITTED-0000': 'Código 0000: muestra descartada' };
+
 // { kind, code, row, warnings }
 // kind: 'specimen' (CITTED-####), 'field_code' (M##: no entra en esta
 // importación), 'empty' (sin código) o 'invalid' (otro texto en la
 // columna del código, para que la vista previa lo muestre y no se pierda
-// sin aviso). Solo 'specimen' trae row.
+// sin aviso) o 'discarded' (muestra descartada, con su motivo en reason).
+// Solo 'specimen' trae row.
 export function parseRow(cells, columns) {
   const cell = (key) => (columns[key] === undefined ? null : (cells[columns[key]] ?? null));
   const warnings = [];
@@ -365,6 +372,10 @@ export function parseRow(cells, columns) {
   if (!SPECIMEN_CODE.test(code)) {
     warnings.push(`${HEADERS.code}: ${shown(cell('code'))} no tiene el formato CITTED-0000.`);
     return { kind: 'invalid', code, row: null, warnings };
+  }
+
+  if (DISCARDED_CODES[code]) {
+    return { kind: 'discarded', code, row: null, warnings, reason: DISCARDED_CODES[code] };
   }
 
   // CITTED-0023 solo trae el código: se avisa para que el equipo lo revise.
