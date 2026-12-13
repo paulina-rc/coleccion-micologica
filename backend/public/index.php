@@ -15,7 +15,9 @@ $request = new Request();
 $router = new Router();
 
 // Cada módulo tiene su archivo en src/Routes y agrega sus rutas.
-(require dirname(__DIR__) . '/src/Routes/auth.php')($router);
+foreach (['auth', 'catalogs', 'specimens'] as $module) {
+    (require dirname(__DIR__) . "/src/Routes/$module.php")($router);
+}
 
 Session::resume();
 // Se revisa aquí y no en cada ruta: así ninguna ruta nueva se queda sin
