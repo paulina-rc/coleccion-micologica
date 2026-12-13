@@ -25,6 +25,9 @@ if (str_starts_with($path, '/fotos/')) {
         $file = realpath($photosDir . '/' . substr($path, strlen('/fotos/')));
         if ($file !== false && is_file($file) && str_starts_with($file, $photosDir . DIRECTORY_SEPARATOR)) {
             header('Content-Type: ' . $type);
+            header('X-Content-Type-Options: nosniff');
+            // Un año: la dirección cambia con ?v= (photoUrls en photo-paths.js).
+            header('Cache-Control: public, max-age=31536000');
             header('Content-Length: ' . filesize($file));
             readfile($file);
             return;

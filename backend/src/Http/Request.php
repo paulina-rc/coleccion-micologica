@@ -48,6 +48,21 @@ final class Request
         return is_string($value) ? $value : null;
     }
 
+    // Campo de texto de un formulario multipart (las fotos).
+    public function form(string $name): ?string
+    {
+        $value = $_POST[$name] ?? null;
+        return is_string($value) ? $value : null;
+    }
+
+    // Archivo subido: ['tmp_name' => …, 'size' => …, 'error' => …]. null si
+    // no vino, o si vinieron varios con el mismo nombre ("full[]").
+    public function file(string $name): ?array
+    {
+        $file = $_FILES[$name] ?? null;
+        return $file !== null && is_string($file['tmp_name']) ? $file : null;
+    }
+
     // header('X-CSRF-Token') → $_SERVER['HTTP_X_CSRF_TOKEN']
     public function header(string $name): ?string
     {

@@ -193,7 +193,7 @@ final class SpecimenReader
     // Fotos agrupadas por recolecta: campo, laboratorio, detalle, y dentro
     // de cada tipo por número. ORDER BY de un ENUM sigue el orden en que se
     // declaró la columna, que es justo ese.
-    private static function photos(array $specimenIds): array
+    public static function photos(array $specimenIds): array
     {
         if (!$specimenIds) {
             return [];
