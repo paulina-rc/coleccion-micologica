@@ -21,6 +21,23 @@ API del sistema: PHP puro, sin Composer ni dependencias. El contrato de las ruta
 $env:Path += ";C:\xampp\php"
 ```
 
+## Cargar las fotos de Drive
+
+Para las fotos que ya existían antes del sistema. Lee una carpeta local con sus subcarpetas y asigna cada foto a su recolecta por el código del nombre (`CITTED 0054 Mycena sp (4).jpg` → CITTED-0054).
+
+```
+php database/seeds/import-photos.php "C:\ruta\FOTOS"
+php database/seeds/import-photos.php "C:\ruta\FOTOS" --run
+```
+
+El primero es el modo prueba: solo muestra el reporte, no escribe nada. Con `--run` hace la carga.
+
+- Todas quedan como fotos de campo, sin crédito de fotógrafo, y en el historial a nombre de la primera cuenta administradora.
+- Se comprimen igual que en la página y sin los metadatos de la cámara (incluido el GPS).
+- Se salta lo que no es de la colección (descartes, evidencias, nombres sin código) y dice el motivo. Las reglas están en `skipReason()`.
+- Se puede volver a correr: las recolectas que ya tienen fotos se saltan enteras. Si se corta a la mitad, continúa con las que faltan.
+- Necesita las extensiones `gd` (con WebP) y `exif` de PHP; en XAMPP ya vienen.
+
 ## Carpetas
 
 | Ruta                 | Qué tiene                                                        |
