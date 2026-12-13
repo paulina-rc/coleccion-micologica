@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http;
+
+// Petición que llegó a la API.
+final class Request
+{
+    private const PREFIX = '/api/v1';
+
+    public readonly string $method;
+    // Ruta sin /api/v1: "/auth/login". Si no empieza con /api/v1 queda
+    // vacía y el Router responde 404.
+    public readonly string $path;
+
+    public function __construct()
+    {
+        $this->method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+
+        $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+        $this->path = str_starts_with($path, self::PREFIX . '/')
+            ? substr($path, strlen(self::PREFIX))
+            : '';
+    }
+
+    // Cuerpo JSON como arreglo.
+    public function json(): array
+    {
+        // Exigir application/json impide que un formulario de otro sitio
+        // envíe datos aquí: un <form> no puede mandar ese tipo. Importa
+        // sobre todo en el ingreso, que no lleva token CSRF.
+        if (!str_starts_with(strtolower($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json')) {
+            throw ApiError::badRequest();
+        }
+        $data = json_decode((string) file_get_contents('php://input'), true);
+        if (!is_array($data)) {
+            throw ApiError::badRequest();
+        }
+        return $data;
+    }
+
+    // header('X-CSRF-Token') → $_SERVER['HTTP_X_CSRF_TOKEN']
+    public function header(string $name): ?string
+    {
+        return $_SERVER['HTTP_' . strtoupper(str_replace('-', '_', $name))] ?? null;
+    }
+
+    // Solo REMOTE_ADDR: X-Forwarded-For lo puede inventar quien hace la
+    // petición y serviría para saltarse el límite de intentos.
+    public function ip(): string
+    {
+        return $_SERVER['REMOTE_ADDR'] ?? '';
+    }
+}

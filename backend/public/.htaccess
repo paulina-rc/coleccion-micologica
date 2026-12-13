@@ -1,0 +1,7 @@
+# Esta carpeta se publica como /api. Todo lo que llegue va a index.php,
+# que decide la ruta: en la carpeta no hay ningún otro archivo que servir.
+# El resto de backend/ (config.php, src/) queda fuera de la carpeta pública.
+Options -Indexes
+
+RewriteEngine On
+RewriteRule !^index\.php$ index.php [L]
