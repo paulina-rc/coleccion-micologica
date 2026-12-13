@@ -27,6 +27,7 @@ const SITE_RULES = [
   { site: 'CITTED', forms: ['citted'] },
   { site: 'Finca Maracuyá Don Jesús', forms: ['finca maracuya don jesus'] },
   { site: 'Casa de Rox', forms: ['casa de rox'] },
+  { site: 'Hotel Lomas del Volcán', forms: ['hotel lomas del volcan'] },
 ];
 
 // Normaliza carácter por carácter y recuerda de qué posición del texto
