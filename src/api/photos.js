@@ -1,105 +1,59 @@
-// Fotos de una recolecta: el archivo vive en Supabase Storage (bucket
-// "photos") y la tabla photos guarda su ruta, tipo y número.
-// La regla de nombres y las direcciones públicas están en
-// src/photos/photo-paths.js (sin supabase-js, para la ficha del QR).
-import { supabase } from '../core/supabase.js';
-import { PHOTO_BUCKET as BUCKET, PHOTO_KINDS, thumbPath } from '../photos/photo-paths.js';
+// Fotos de una recolecta: el archivo vive en la carpeta de fotos del
+// servidor y la tabla photos guarda su ruta, tipo y número. El nombre y el
+// número los asigna la API (backend/src/Services/PhotoService.php); las
+// direcciones públicas están en src/photos/photo-paths.js.
+import { apiFetch } from './http.js';
 
-// Fotos de una recolecta, más lo necesario para subir otras: el id de la
-// recolecta (para la tabla) y la carpeta (código + clave del QR).
-// Devuelve null si la recolecta no existe o la cuenta no puede verla.
+const photosPath = (code) => `/specimens/${encodeURIComponent(code)}/photos`;
+
+// Fotos de una recolecta ya ordenadas por tipo y número:
+// { code, specimenId, folder, photos: [{ id, kind, position, storage_path }] }
+// Devuelve null si la recolecta no existe.
 export async function listPhotos(code) {
-  const { data, error } = await supabase
-    .from('specimens')
-    .select('id, qr_token, photos ( id, kind, position, storage_path )')
-    .eq('code', code)
-    .maybeSingle();
-  if (error) throw error;
-  if (!data) return null;
-
-  // Orden fijo: por tipo (campo, laboratorio, detalle) y por número.
-  const kinds = Object.keys(PHOTO_KINDS);
-  const photos = [...data.photos].sort(
-    (a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind) || a.position - b.position
-  );
-
-  return { code, specimenId: data.id, folder: `${code}-${data.qr_token}`, photos };
-}
-
-// Siguiente número libre de ese tipo. Se pregunta a la base justo antes
-// de subir (y no a la lista de la página) por si otra persona subió una
-// foto a la misma recolecta mientras tanto.
-async function nextPosition(specimenId, kind) {
-  const { data, error } = await supabase
-    .from('photos')
-    .select('position')
-    .eq('specimen_id', specimenId)
-    .eq('kind', kind)
-    .order('position', { ascending: false })
-    .limit(1);
-  if (error) throw error;
-  return (data[0]?.position ?? 0) + 1;
-}
-
-async function uploadFile(path, blob) {
-  const { error } = await supabase.storage.from(BUCKET).upload(path, blob, {
-    contentType: blob.type,
-    // Un año: la dirección cambia con ?v= (ver photoUrls), así que el
-    // caché nunca muestra una foto equivocada.
-    cacheControl: '31536000',
-    // Nunca reemplaza un archivo que ya existe: si dos personas suben a la
-    // vez una foto del mismo tipo, la segunda falla en vez de borrar la
-    // foto de la primera.
-    upsert: false,
-  });
-  if (error) throw error;
-}
-
-// Sube una foto ya comprimida (src/photos/compress-photo.js) y la registra en la tabla.
-// specimen: lo que devuelve listPhotos(). Devuelve la fila creada.
-export async function uploadPhoto(specimen, kind, { full, thumb, extension }) {
-  const position = await nextPosition(specimen.specimenId, kind);
-  const name = `${specimen.code}_${kind}_${String(position).padStart(2, '0')}`;
-  const path = `${specimen.folder}/${name}.${extension}`;
-
-  // Solo se limpian los archivos que subió esta llamada (ver el catch).
-  const uploaded = [];
   try {
-    await uploadFile(path, full);
-    uploaded.push(path);
-    await uploadFile(thumbPath(path), thumb);
-    uploaded.push(thumbPath(path));
-
-    const { data, error } = await supabase
-      .from('photos')
-      .insert({ specimen_id: specimen.specimenId, kind, position, storage_path: path })
-      .select('id, kind, position, storage_path')
-      .single();
-    if (error) throw error;
-    return data;
+    const data = await apiFetch('GET', photosPath(code));
+    return {
+      code: data.code,
+      specimenId: data.specimen_id,
+      folder: data.folder,
+      photos: data.photos,
+    };
   } catch (error) {
-    // Si algo falló, no se dejan archivos sin fila: ocuparían espacio y
-    // nadie los vería. Si la limpieza también falla, no tapa el error real.
-    if (uploaded.length) {
-      await supabase.storage
-        .from(BUCKET)
-        .remove(uploaded)
-        .catch(() => {});
-    }
+    if (error.status === 404) return null;
     throw error;
   }
 }
 
-// Borra una foto. Primero la fila y después los archivos: si se cortara
-// la conexión en medio, queda un archivo suelto (solo ocupa espacio) y no
-// una fila que apunta a una foto que ya no existe (se vería rota).
-export async function deletePhoto(photo) {
-  const { error } = await supabase.from('photos').delete().eq('id', photo.id);
-  if (error) throw error;
+// Sube una foto ya comprimida (src/photos/compress-photo.js).
+// specimen: lo que devuelve listPhotos(). Devuelve la fila creada:
+// { id, kind, position, storage_path }.
+//
+// No usa apiFetch() para enviar, porque solo manda JSON y un archivo va
+// como multipart. El token CSRF se pide justo antes: apiFetch() no lo
+// comparte, y así tampoco falla si la página lleva horas abierta.
+export async function uploadPhoto(specimen, kind, { full, thumb }) {
+  const { csrf_token: csrfToken } = await apiFetch('GET', '/auth/me');
 
-  const { error: storageError } = await supabase.storage
-    .from(BUCKET)
-    .remove([photo.storage_path, thumbPath(photo.storage_path)]);
-  if (storageError)
-    console.error('La foto se quitó, pero sus archivos no se borraron', storageError);
+  const form = new FormData();
+  form.append('kind', kind);
+  form.append('full', full);
+  form.append('thumb', thumb);
+
+  // Sin Content-Type: el navegador lo pone con el separador del multipart.
+  const response = await fetch(`/api/v1${photosPath(specimen.code)}`, {
+    method: 'POST',
+    headers: { 'X-CSRF-Token': csrfToken },
+    credentials: 'same-origin',
+    body: form,
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    throw new Error(data?.error?.message ?? `La subida respondió ${response.status}.`);
+  }
+  return data;
+}
+
+// Borra la foto: la fila y sus dos archivos.
+export async function deletePhoto(photo) {
+  await apiFetch('DELETE', `/photos/${photo.id}`);
 }
