@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- [POR CONFIRMAR: con la UNED, si los buscadores pueden mostrar el sitio] -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Catálogo · Colección Micológica</title>
+    <link rel="stylesheet" href="/src/css/app.css" />
+    <link rel="stylesheet" href="/src/css/catalog.css" />
+  </head>
+  <body class="public-page">
+    <header class="public-top">
+      <div class="public-top__inner">
+        <a
+          class="public-top__brand"
+          href="../"
+          aria-label="Colección Micológica: inicio. UNED, ECEN y CITTED"
+        >
+          <img
+            src="/src/img/uned.png"
+            alt="UNED"
+            class="public-top__uned"
+            width="281"
+            height="103"
+          />
+          <img
+            src="/src/img/ecen.png"
+            alt="Escuela de Ciencias Exactas y Naturales"
+            width="123"
+            height="156"
+          />
+          <img src="/src/img/citted.png" alt="CITTED" width="147" height="135" />
+          <span class="public-top__name">Colección <i>Micológica</i></span>
+        </a>
+        <a class="public-top__link" href="../">Inicio</a>
+      </div>
+    </header>
+
+    <main class="catalog">
+      <h1 class="catalog__title">Catálogo</h1>
+
+      <!-- Deshabilitado hasta que haya recolectas en las que buscar. -->
+      <fieldset class="catalog-filters" id="catalog-filters" disabled>
+        <legend class="visually-hidden">Buscar y filtrar recolectas</legend>
+        <label class="field catalog-filters__search"
+          >Buscar
+          <input
+            type="search"
+            id="catalog-search"
+            placeholder="Nombre, género, orden o código"
+            autocomplete="off"
+          />
+        </label>
+        <label class="field"
+          >Orden
+          <select id="catalog-order">
+            <option value="">Todos</option>
+          </select>
+        </label>
+        <label class="field"
+          >Identificación
+          <select id="catalog-status">
+            <option value="">Todas</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <p class="catalog__count" id="catalog-count" role="status">Cargando recolectas…</p>
+
+      <!-- Error, catálogo vacío o búsqueda sin resultados. Lo llena catalogo.js. -->
+      <div class="catalog-notice" id="catalog-notice" role="alert" hidden></div>
+
+      <!-- El esqueleto ya está en el HTML: se ve antes de que llegue el JavaScript. -->
+      <ul class="catalog-grid" id="catalog-grid" aria-busy="true">
+        <li class="catalog-card catalog-card--skeleton">
+          <div class="catalog-card__media"></div>
+          <div class="catalog-card__body"></div>
+        </li>
+        <li class="catalog-card catalog-card--skeleton">
+          <div class="catalog-card__media"></div>
+          <div class="catalog-card__body"></div>
+        </li>
+        <li class="catalog-card catalog-card--skeleton">
+          <div class="catalog-card__media"></div>
+          <div class="catalog-card__body"></div>
+        </li>
+        <li class="catalog-card catalog-card--skeleton">
+          <div class="catalog-card__media"></div>
+          <div class="catalog-card__body"></div>
+        </li>
+        <li class="catalog-card catalog-card--skeleton">
+          <div class="catalog-card__media"></div>
+          <div class="catalog-card__body"></div>
+        </li>
+        <li class="catalog-card catalog-card--skeleton">
+          <div class="catalog-card__media"></div>
+          <div class="catalog-card__body"></div>
+        </li>
+        <li class="catalog-card catalog-card--skeleton">
+          <div class="catalog-card__media"></div>
+          <div class="catalog-card__body"></div>
+        </li>
+        <li class="catalog-card catalog-card--skeleton">
+          <div class="catalog-card__media"></div>
+          <div class="catalog-card__body"></div>
+        </li>
+      </ul>
+    </main>
+
+    <footer class="public-foot">
+      <div class="public-foot__inner">
+        <p class="public-foot__warning">
+          Esta colección es material de estudio. No use esta información para decidir si un hongo es
+          comestible.
+        </p>
+        <ul class="public-foot__list">
+          <li>Universidad Estatal a Distancia (UNED)</li>
+          <li>Escuela de Ciencias Exactas y Naturales (ECEN)</li>
+          <li>Cátedra de Ciencias Biológicas</li>
+          <!-- [POR CONFIRMAR: nombre completo del CITTED] -->
+          <li>CITTED</li>
+        </ul>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/pages/catalogo.js"></script>
+  </body>
+</html>

@@ -23,3 +23,18 @@ export async function getPublicSpecimen(key) {
   }
   return data;
 }
+
+// Recolectas publicadas y conteos, para la portada y el catálogo:
+// { summary: { specimens, orders, trips }, specimens: [...] }.
+// Cada una: { code, qr_token, name, identification_status, taxon,
+// collected_month ("2026-10"), province, canton, cover }.
+export async function getPublicCatalog() {
+  const response = await fetch('/api/v1/public/catalog', {
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(`El catálogo respondió ${response.status}: ${data.error?.message}`);
+  }
+  return data;
+}
