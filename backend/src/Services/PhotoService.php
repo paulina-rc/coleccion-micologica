@@ -59,29 +59,7 @@ final class PhotoService
             if (!$specimen) {
                 throw ApiError::notFound('No se encontró la recolecta.');
             }
-            $position = 1 + Database::run(
-                'SELECT COALESCE(MAX(position), 0) FROM photos WHERE specimen_id = ? AND kind = ?',
-                [$specimen['id'], $kind]
-            )->fetchColumn();
-
-            // El nombre lo arma el servidor; el del archivo subido no se usa.
-            // Si quedó un archivo suelto con este nombre (sin fila), se
-            // reemplaza: no es de ninguna foto.
-            $path = sprintf('%s/%s_%s_%02d.%s', self::folder($specimen), $code, $kind, $position, $extension);
-            try {
-                self::store($full, $path);
-                self::store($thumb, self::thumbPath($path));
-                Database::run(
-                    'INSERT INTO photos (specimen_id, kind, position, storage_path, created_by) VALUES (?, ?, ?, ?, ?)',
-                    [$specimen['id'], $kind, $position, $path, $user['id']]
-                );
-                $row = self::row((int) Database::pdo()->lastInsertId());
-                ChangeLog::record('photos', null, $row, $specimen, $user);
-            } catch (Throwable $e) {
-                // Sin fila nadie vería los archivos: solo ocuparían espacio.
-                self::removeFiles($path);
-                throw $e;
-            }
+            $row = self::save($specimen, $kind, $extension, $full['tmp_name'], $thumb['tmp_name'], 'move_uploaded_file', $user);
             return [
                 'id' => $row['id'],
                 'kind' => $row['kind'],
@@ -89,6 +67,49 @@ final class PhotoService
                 'storage_path' => $row['storage_path'],
             ];
         });
+    }
+
+    // Guarda los dos archivos y la fila con el número siguiente; devuelve la
+    // fila. La usan la API y database/seeds/import-photos.php, para que la
+    // regla de nombres esté en un solo lugar.
+    //
+    // Se llama dentro de una transacción, con la fila de la recolecta ya
+    // bloqueada (FOR UPDATE). $write($full, $destino) pone cada archivo en su
+    // lugar: $full y $thumb son lo que esa función sepa guardar (la ruta de un
+    // archivo subido o el contenido de la imagen).
+    public static function save(
+        array $specimen,
+        string $kind,
+        string $extension,
+        string $full,
+        string $thumb,
+        callable $write,
+        array $user
+    ): array {
+        $position = 1 + Database::run(
+            'SELECT COALESCE(MAX(position), 0) FROM photos WHERE specimen_id = ? AND kind = ?',
+            [$specimen['id'], $kind]
+        )->fetchColumn();
+
+        // El nombre lo arma el servidor; el del archivo original no se usa.
+        // Si quedó un archivo suelto con este nombre (sin fila), se
+        // reemplaza: no es de ninguna foto.
+        $path = sprintf('%s/%s_%s_%02d.%s', self::folder($specimen), $specimen['code'], $kind, $position, $extension);
+        try {
+            self::store($full, $path, $write);
+            self::store($thumb, self::thumbPath($path), $write);
+            Database::run(
+                'INSERT INTO photos (specimen_id, kind, position, storage_path, created_by) VALUES (?, ?, ?, ?, ?)',
+                [$specimen['id'], $kind, $position, $path, $user['id']]
+            );
+            $row = self::row((int) Database::pdo()->lastInsertId());
+            ChangeLog::record('photos', null, $row, $specimen, $user);
+            return $row;
+        } catch (Throwable $e) {
+            // Sin fila nadie vería los archivos: solo ocuparían espacio.
+            self::removeFiles($path);
+            throw $e;
+        }
     }
 
     public static function delete(int $id, array $user): void
@@ -140,20 +161,20 @@ final class PhotoService
         return self::EXTENSIONS[$type];
     }
 
-    private static function store(array $file, string $path): void
+    private static function store(string $source, string $path, callable $write): void
     {
         $target = self::absolute($path);
         if (!is_dir(dirname($target))) {
             mkdir(dirname($target), 0755, true);
         }
-        if (!move_uploaded_file($file['tmp_name'], $target)) {
+        if (!$write($source, $target)) {
             throw new \RuntimeException("No se pudo guardar $target");
         }
     }
 
     // Un archivo que no se pudo borrar solo ocupa espacio: se registra y se
     // sigue, para que no impida quitar la foto.
-    private static function removeFiles(string $path): void
+    public static function removeFiles(string $path): void
     {
         foreach ([$path, self::thumbPath($path)] as $file) {
             $target = self::absolute($file);
