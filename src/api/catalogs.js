@@ -1,24 +1,16 @@
 // Catálogos que usan los formularios: giras y sitios.
-// Todas las llamadas a Supabase de estos temas viven aquí, no en las
-// páginas. Si al migrar se cambia Supabase por otro backend, solo se
-// reescribe esta carpeta (src/api/), no cada página.
-import { supabase } from '../core/supabase.js';
+// Las páginas no llaman a la API directamente: si cambia una ruta, se
+// cambia solo esta carpeta (src/api/).
+import { apiFetch } from './http.js';
 
-// Giras, de la más reciente a la más antigua: en campo casi siempre
-// se registra la gira que se acaba de hacer.
+// [{ id, name, started_on, ended_on }], de la gira más reciente a la más
+// antigua: en campo casi siempre se registra la que se acaba de hacer.
 export async function listTrips() {
-  const { data, error } = await supabase
-    .from('trips')
-    .select('id, name, started_on, ended_on')
-    .order('started_on', { ascending: false });
-  if (error) throw error;
-  return data;
+  return apiFetch('GET', '/trips');
 }
 
-// Sitios en orden alfabético. Solo id y nombre: los propietarios
-// están en otra tabla (site_owners) que solo ve la administración.
+// [{ id, name }] en orden alfabético. Los propietarios no vienen aquí:
+// son datos personales que solo ve la administración.
 export async function listSites() {
-  const { data, error } = await supabase.from('sites').select('id, name').order('name');
-  if (error) throw error;
-  return data;
+  return apiFetch('GET', '/sites');
 }

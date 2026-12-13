@@ -1,8 +1,8 @@
 // Sitios, giras y resumen de la importación del Excel del equipo.
 // Toma lo que devuelve parseRow() (parse-row.js) y deja las filas con la
-// forma de p_rows de import_specimens() (supabase/06_import_specimens.sql).
+// forma de "rows" de POST /imports (backend/src/Services/ImportService.php).
 //
-// Funciones puras: no tocan la página ni Supabase.
+// Funciones puras: no tocan la página ni llaman a la API.
 
 // ---------- Sitios ----------
 
@@ -22,10 +22,12 @@ const SITE_RULES = [
   { site: 'Proyecto Asís', forms: ['proyecto asis'] },
   { site: 'El Tucanito', forms: ['el tucanito'] },
   { site: "Finca D'Altura", forms: ["finca d'altura"] },
-  { site: 'Rancho Alegre', forms: ['rancho alegre'] },
+  // Con "sendero" incluido en la forma, esa palabra no queda como localidad.
+  { site: 'Rancho Alegre', forms: ['sendero rancho alegre', 'rancho alegre'] },
   { site: 'CITTED', forms: ['citted'] },
   { site: 'Finca Maracuyá Don Jesús', forms: ['finca maracuya don jesus'] },
   { site: 'Casa de Rox', forms: ['casa de rox'] },
+  { site: 'Hotel Lomas del Volcán', forms: ['hotel lomas del volcan'] },
 ];
 
 // Normaliza carácter por carácter y recuerda de qué posición del texto
@@ -144,7 +146,7 @@ function buildSummary(rows, places) {
 
   // Las personas que se van a buscar o crear en people, por nombre exacto
   // (el crédito no se normaliza). El equipo de campo solo cuenta en las
-  // giras: import_specimens() no lo usa en las colectas sueltas.
+  // giras: la API no lo usa en las colectas sueltas.
   const names = new Set();
   for (const row of rows) {
     Object.values(row.people).forEach((list) => list.forEach((name) => names.add(name)));
@@ -163,17 +165,23 @@ function buildSummary(rows, places) {
 // ---------- Preparar la importación ----------
 
 // parsedResults: lo que devuelve parseRow() para cada fila del Excel.
-// { rows, omitted, warnings, summary }
-// rows va tal cual a import_specimens(p_file_name, p_rows).
+// { rows, omitted, discarded, warnings, summary }
+// rows va tal cual a importSpecimens() (src/api/import.js).
+// discarded: muestras descartadas por el equipo, [{ code, reason }].
 export function prepareImport(parsedResults) {
   const omitted = { field_code: 0, empty: 0, invalid: 0 };
+  const discarded = [];
   const warnings = [];
   const prepared = [];
   // Sitio → ¿estaba en la tabla? Para avisar una sola vez por sitio nuevo.
   const places = new Map();
 
-  for (const { kind, code, row, warnings: rowWarnings } of parsedResults) {
+  for (const { kind, code, row, warnings: rowWarnings, reason } of parsedResults) {
     rowWarnings.forEach((message) => warnings.push({ code, message }));
+    if (kind === 'discarded') {
+      discarded.push({ code, reason });
+      continue;
+    }
     if (kind !== 'specimen') {
       omitted[kind] += 1;
       continue;
@@ -192,5 +200,5 @@ export function prepareImport(parsedResults) {
   }
 
   const rows = markTrips(prepared);
-  return { rows, omitted, warnings, summary: buildSummary(rows, places) };
+  return { rows, omitted, discarded, warnings, summary: buildSummary(rows, places) };
 }

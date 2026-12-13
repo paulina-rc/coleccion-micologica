@@ -107,6 +107,22 @@
   color: var(--navy);
 }
 
+/* Todos los códigos de una advertencia repetida */
+.import-warnings__codes {
+  margin-top: 4px;
+}
+
+.import-warnings__codes summary {
+  width: fit-content;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.import-warnings__codes p {
+  margin: 6px 0 0;
+  line-height: 1.7;
+}
+
 /* ---------- Tabla ---------- */
 /* La tabla es ancha: en pantallas angostas se desplaza sola, sin
    empujar el resto de la página. */

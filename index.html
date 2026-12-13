@@ -2,15 +2,133 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- [POR CONFIRMAR: con la UNED, si los buscadores pueden mostrar el sitio] -->
     <meta name="robots" content="noindex, nofollow" />
-    <title>Colección Micológica</title>
-    <!-- No hay inicio público: la raíz manda al sistema.
-       Ruta relativa, así funciona igual al migrar a otro hosting.
-       recolectas.html manda a ingresar.html si no hay sesión. -->
-    <meta http-equiv="refresh" content="0; url=app/recolectas.html" />
+    <title>Colección Micológica · UNED</title>
+    <link rel="stylesheet" href="/src/css/app.css" />
+    <link rel="stylesheet" href="/src/css/catalog.css" />
+    <link rel="stylesheet" href="/src/css/home.css" />
   </head>
+  <body class="public-page">
+    <header class="public-top">
+      <div class="public-top__inner">
+        <a
+          class="public-top__brand"
+          href="./"
+          aria-label="Colección Micológica: inicio. UNED, ECEN y CITTED"
+        >
+          <img
+            src="/src/img/uned.png"
+            alt="UNED"
+            class="public-top__uned"
+            width="281"
+            height="103"
+          />
+          <img
+            src="/src/img/ecen.png"
+            alt="Escuela de Ciencias Exactas y Naturales"
+            width="123"
+            height="156"
+          />
+          <img src="/src/img/citted.png" alt="CITTED" width="147" height="135" />
+          <span class="public-top__name">Colección <i>Micológica</i></span>
+        </a>
+        <a class="public-top__link" href="catalogo/">Catálogo</a>
+      </div>
+    </header>
 
-  <body>
-    <p><a href="app/recolectas.html">Entrar al sistema</a></p>
+    <main>
+      <section class="home-hero">
+        <div class="home-hero__text">
+          <h1 class="home-hero__title">Colección <i>Micológica</i></h1>
+          <p class="home-hero__lead">
+            Colección de referencia del proyecto de investigación «Diversidad de Macrohongos de la
+            Región Huetar Norte», de la Universidad Estatal a Distancia (UNED).
+          </p>
+          <!-- [POR CONFIRMAR: objetivo de la colección y lugar donde se conserva] -->
+          <div class="home-hero__actions">
+            <a class="btn" href="catalogo/">Ver catálogo</a>
+            <a class="home-hero__team" href="app/ingresar.html">Ingreso del equipo</a>
+          </div>
+        </div>
+        <!-- El fondo azul se ve mientras llega la foto, y se queda si no hay
+             ninguna o si la API no responde. La foto la pone portada.js. -->
+        <div class="home-hero__photo" id="home-photo"></div>
+      </section>
+
+      <!-- Cifras de la API. Si no responde, portada.js quita la fila: nunca
+           se muestra un número que no sea real. -->
+      <dl class="home-figures" id="home-figures" aria-busy="true">
+        <div>
+          <dt>Recolectas publicadas</dt>
+          <dd data-figure="specimens"></dd>
+        </div>
+        <div>
+          <dt>Órdenes</dt>
+          <dd data-figure="orders"></dd>
+        </div>
+        <div>
+          <dt>Giras de campo</dt>
+          <dd data-figure="trips"></dd>
+        </div>
+      </dl>
+
+      <section
+        class="home-sample"
+        id="home-sample"
+        aria-labelledby="home-sample-title"
+        aria-busy="true"
+      >
+        <div class="home-sample__head">
+          <h2 class="home-sample__title" id="home-sample-title">Recolectas</h2>
+          <a class="home-sample__all" href="catalogo/">Ver todas</a>
+        </div>
+        <ul class="catalog-grid" id="home-grid">
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="public-foot">
+      <div class="public-foot__inner">
+        <p class="public-foot__warning">
+          Esta colección es material de estudio. No use esta información para decidir si un hongo es
+          comestible.
+        </p>
+        <ul class="public-foot__list">
+          <li>Universidad Estatal a Distancia (UNED)</li>
+          <li>Escuela de Ciencias Exactas y Naturales (ECEN)</li>
+          <li>Cátedra de Ciencias Biológicas</li>
+          <!-- [POR CONFIRMAR: nombre completo del CITTED] -->
+          <li>CITTED</li>
+        </ul>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/pages/portada.js"></script>
   </body>
 </html>

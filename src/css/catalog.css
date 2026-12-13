@@ -1,0 +1,308 @@
+/* Páginas públicas sin cuenta: barra de logos, tarjetas y pie (los usan la
+   portada y el catálogo) y, al final, lo propio del catálogo.
+   Primero celular. Usa las variables, .btn y .field de app.css. */
+
+.public-page {
+  /* Fondo frío de la paleta UNED; el crema es de las páginas internas. */
+  background: #f5f7fb;
+  display: flex;
+  flex-direction: column;
+}
+
+.public-page main {
+  flex: 1;
+}
+
+.public-page .btn {
+  border-radius: 6px;
+}
+
+/* El amarillo de app.css casi no se ve sobre blanco; el azul sí. */
+.public-page :focus-visible {
+  outline-color: var(--blue);
+}
+
+/* ---------- Barra de logos ---------- */
+.public-top {
+  position: relative;
+  z-index: 1;
+  background: var(--white);
+  border-bottom: 4px solid var(--blue);
+  box-shadow: 0 3px 0 var(--yellow);
+}
+
+.public-top__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.public-top__brand {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+/* height fija + width auto: el width y height del HTML solo reservan la
+   proporción, así la página no salta cuando cargan los logos. */
+.public-top__brand img {
+  height: 30px;
+  width: auto;
+}
+.public-top__brand .public-top__uned {
+  height: 22px;
+}
+
+/* En el celular no cabe junto a los tres logos. */
+.public-top__name {
+  display: none;
+}
+
+.public-top__link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@media (min-width: 700px) {
+  .public-top__inner {
+    padding: 12px 24px;
+  }
+  .public-top__brand {
+    gap: 16px;
+  }
+  .public-top__brand img {
+    height: 38px;
+  }
+  .public-top__brand .public-top__uned {
+    height: 28px;
+  }
+  .public-top__name {
+    display: block;
+    padding-left: 16px;
+    border-left: 1px solid var(--gray);
+    font: 600 19px/1.8 var(--font-title);
+    color: var(--navy);
+  }
+}
+
+/* ---------- Nombre y código ---------- */
+/* Sin taxón confirmado es texto de campo, no un nombre científico: va en
+   Open Sans. En los demás la cursiva la pone el <i>; "sp." queda derecho. */
+.catalog-name {
+  margin: 0;
+  font: 600 15px/1.35 var(--font-text);
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+.catalog-name--scientific {
+  font: 400 16px/1.35 var(--font-science);
+}
+
+.catalog-code {
+  align-self: flex-start;
+  padding: 3px 7px;
+  background: var(--yellow);
+  color: var(--navy);
+  font: 600 12px/1.3 var(--font-code);
+}
+
+/* ---------- Tarjetas ---------- */
+.catalog-grid {
+  display: grid;
+  /* 140 px: dos por fila desde un celular de 320 px */
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
+  gap: 14px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* display: grid le gana al atributo hidden; esto lo repone. */
+.catalog-grid[hidden] {
+  display: none;
+}
+
+@media (min-width: 700px) {
+  .catalog-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 24px;
+  }
+}
+
+/* La tarjeta entera es el enlace a la ficha. */
+.catalog-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--gray);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--white);
+  color: var(--navy);
+  text-decoration: none;
+}
+a.catalog-card:hover {
+  border-color: var(--blue);
+}
+a.catalog-card:hover .catalog-name {
+  color: var(--blue);
+}
+
+/* aspect-ratio reserva el espacio antes de que llegue la foto. La foto va
+   en absolute para que una vertical del celular no estire la caja. */
+.catalog-card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--blue-soft);
+}
+.catalog-card__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.catalog-card__no-photo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.catalog-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+}
+.catalog-card__meta {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.catalog-card--skeleton {
+  animation: catalog-pulse 1.4s ease-in-out infinite;
+}
+.catalog-card--skeleton .catalog-card__body {
+  min-height: 104px;
+}
+@keyframes catalog-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+/* Sin animación para quien la desactivó en su teléfono. */
+@media (prefers-reduced-motion: reduce) {
+  .catalog-card--skeleton {
+    animation: none;
+  }
+}
+
+/* ---------- Pie ---------- */
+.public-foot {
+  background: var(--white);
+  border-top: 1px solid var(--gray);
+}
+.public-foot__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 18px 32px;
+  display: grid;
+  gap: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.public-foot__warning {
+  margin: 0;
+  max-width: 520px;
+  font-weight: 600;
+}
+.public-foot__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+}
+@media (min-width: 900px) {
+  .public-foot__inner {
+    padding: 36px 24px;
+    grid-template-columns: 1fr auto;
+    gap: 48px;
+  }
+}
+
+/* ---------- Catálogo ---------- */
+.catalog {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 18px 64px;
+}
+
+.catalog__title {
+  margin: 0 0 20px;
+  font: 700 38px/1.1 var(--font-title);
+  color: var(--blue);
+}
+
+.catalog-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.catalog-filters .field input,
+.catalog-filters .field select {
+  width: 100%;
+  border-color: #7d8699; /* 3:1 sobre blanco: el borde dice dónde se escribe */
+  border-radius: 6px;
+}
+.catalog-filters__search {
+  grid-column: 1 / -1;
+}
+
+.catalog__count {
+  min-height: 1.5em;
+  margin: 18px 0 14px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.catalog-notice {
+  padding: 48px 18px;
+  text-align: center;
+}
+.catalog-notice p {
+  margin: 0 0 18px;
+}
+
+@media (min-width: 700px) {
+  .catalog {
+    padding: 48px 24px 88px;
+  }
+  .catalog__title {
+    font-size: 50px;
+  }
+  .catalog-filters {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .catalog-filters__search {
+    grid-column: auto;
+  }
+}
