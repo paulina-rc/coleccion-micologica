@@ -27,30 +27,12 @@ export async function listPhotos(code) {
 // Sube una foto ya comprimida (src/photos/compress-photo.js).
 // specimen: lo que devuelve listPhotos(). Devuelve la fila creada:
 // { id, kind, position, storage_path }.
-//
-// No usa apiFetch() para enviar, porque solo manda JSON y un archivo va
-// como multipart. El token CSRF se pide justo antes: apiFetch() no lo
-// comparte, y así tampoco falla si la página lleva horas abierta.
 export async function uploadPhoto(specimen, kind, { full, thumb }) {
-  const { csrf_token: csrfToken } = await apiFetch('GET', '/auth/me');
-
   const form = new FormData();
   form.append('kind', kind);
   form.append('full', full);
   form.append('thumb', thumb);
-
-  // Sin Content-Type: el navegador lo pone con el separador del multipart.
-  const response = await fetch(`/api/v1${photosPath(specimen.code)}`, {
-    method: 'POST',
-    headers: { 'X-CSRF-Token': csrfToken },
-    credentials: 'same-origin',
-    body: form,
-  });
-  const data = await response.json().catch(() => null);
-  if (!response.ok || !data) {
-    throw new Error(data?.error?.message ?? `La subida respondió ${response.status}.`);
-  }
-  return data;
+  return apiFetch('POST', photosPath(specimen.code), form);
 }
 
 // Borra la foto: la fila y sus dos archivos.

@@ -14,9 +14,13 @@ function apiError(message, { code, status, field }) {
 
 // Devuelve el JSON de la respuesta, o null si no trae cuerpo (204).
 // apiFetch('POST', '/auth/login', { email, password })
+// body también puede ser un FormData, para mandar archivos.
 export async function apiFetch(method, path, body) {
   const headers = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  // Con FormData el Content-Type lo pone el navegador: lleva un separador
+  // que solo él conoce.
+  const isForm = body instanceof FormData;
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   if (method !== 'GET' && csrfToken) headers['X-CSRF-Token'] = csrfToken;
 
   let response;
@@ -25,7 +29,7 @@ export async function apiFetch(method, path, body) {
       method,
       headers,
       credentials: 'same-origin', // envía la cookie de sesión
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || isForm ? body : JSON.stringify(body),
     });
   } catch {
     // fetch() solo falla así cuando no hubo respuesta.
