@@ -1,0 +1,235 @@
+/* Reporte de recolectas (app/reportes.html): filtros, reporte en pantalla
+   y, al final, cómo sale en el PDF. */
+
+/* ---------- Filtros ---------- */
+.report-filters {
+  margin-bottom: 20px;
+}
+
+.report-filters__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 14px 16px;
+  /* Un fieldset no baja del ancho de su contenido si no se le dice */
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* El nombre de una gira puede ser largo: la lista no ensancha la columna */
+.report-filters__fields .field {
+  min-width: 0;
+}
+
+.report-filters .btn {
+  margin-top: 16px;
+}
+
+/* display: inline-flex de .btn le gana al atributo hidden */
+.report-filters .btn[hidden] {
+  display: none;
+}
+
+#report-message {
+  margin-bottom: 20px;
+}
+
+/* ---------- Reporte ---------- */
+.report__title {
+  margin: 0;
+  font: 700 25px/1.2 var(--font-title);
+  color: var(--blue);
+}
+
+.report__filters {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.report__date {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.report__summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 14px 12px;
+  margin: 18px 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Número arriba y nombre abajo; en el HTML va primero el nombre (<dt>),
+   que es lo que necesita el lector de pantalla. */
+.report__figure {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.report__figure dt {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.report__figure dd {
+  margin: 0;
+  font: 600 24px/1.2 var(--font-title);
+  color: var(--navy);
+}
+
+.report__table-wrap {
+  overflow-x: auto;
+}
+
+.report__table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.report__table th,
+.report__table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.report__table th {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  vertical-align: bottom;
+}
+
+.report__table .report__code {
+  font: 600 13px var(--font-code);
+  white-space: nowrap;
+}
+
+.report__day {
+  white-space: nowrap;
+}
+
+.report__name--science {
+  font-family: var(--font-science);
+}
+
+/* ---------- PDF ---------- */
+@media print {
+  @page {
+    size: letter;
+    margin: 1.5cm;
+  }
+
+  body {
+    min-height: 0;
+    background: var(--white);
+  }
+
+  /* Solo el reporte: sin encabezado del sistema, filtros, avisos ni el
+     calendario, que flatpickr agrega al final del body. */
+  .topbar,
+  .flatpickr-calendar,
+  .report-page > :not(.report) {
+    display: none;
+  }
+
+  /* Dos clases: con una sola, .page y .card de app.css ganan según el orden
+     en que carguen los archivos, y su relleno se sumaría al margen. */
+  .page.report-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .card.report {
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .report__title {
+    font-size: 16pt;
+  }
+  .report__filters,
+  .report__date {
+    font-size: 9pt;
+  }
+
+  /* Las siete cifras en una sola línea */
+  .report__summary {
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin: 10pt 0;
+    padding: 8pt 0;
+    break-inside: avoid;
+  }
+  .report__figure dt {
+    font-size: 7.5pt;
+  }
+  .report__figure dd {
+    font-size: 14pt;
+  }
+
+  /* Un bloque con desplazamiento no se reparte entre hojas y el encabezado
+     de la tabla no se repetiría. */
+  .report__table-wrap {
+    overflow: visible;
+  }
+
+  /* Anchos fijos: un nombre largo baja de línea en su columna y la tabla
+     nunca se sale de la hoja. */
+  .report__table {
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 8.5pt;
+  }
+  .report__table th,
+  .report__table td {
+    padding: 4pt;
+    overflow-wrap: break-word;
+  }
+  .report__table th {
+    font-size: 7.5pt;
+  }
+  .report__table .report__code {
+    font-size: 8pt;
+  }
+  .report__table th:nth-child(1) {
+    width: 12%;
+  }
+  .report__table th:nth-child(2) {
+    width: 12%;
+  }
+  .report__table th:nth-child(3) {
+    width: 20%;
+  }
+  .report__table th:nth-child(4) {
+    width: 15%;
+  }
+  .report__table th:nth-child(5) {
+    width: 16%;
+  }
+  .report__table th:nth-child(6) {
+    width: 13%;
+  }
+  .report__table th:nth-child(7) {
+    width: 12%;
+  }
+
+  /* El encabezado se repite en cada hoja y una fila nunca se parte */
+  .report__table thead {
+    display: table-header-group;
+  }
+  .report__table tr {
+    break-inside: avoid;
+  }
+}

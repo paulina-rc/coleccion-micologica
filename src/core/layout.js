@@ -16,6 +16,7 @@ const NAV = [
   { id: 'recolectas', label: 'Recolectas', page: PAGES.home },
   { id: 'giras', label: 'Giras y sitios', page: PAGES.tripsSites },
   { id: 'etiquetas', label: 'Etiquetas', page: PAGES.labels },
+  { id: 'reportes', label: 'Reportes', page: PAGES.reports },
   { id: 'importar', label: 'Importar', page: PAGES.import, adminOnly: true },
   { id: 'cuentas', label: 'Cuentas', page: PAGES.accounts, adminOnly: true },
 ];
