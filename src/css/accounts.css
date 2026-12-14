@@ -1,0 +1,275 @@
+/* Gestión de cuentas (app/cuentas.html, src/pages/cuentas.js).
+   Usa las variables, .card, .field, .btn y .alert de app.css. */
+
+/* .btn pone display y le gana al atributo hidden; esto lo repone. */
+.accounts-page [hidden] {
+  display: none;
+}
+
+/* El mensaje va por su id: showMessage() le reemplaza todas las clases. */
+.accounts-page .card,
+#accounts-message {
+  margin-bottom: 20px;
+}
+
+/* Se queda a la vista al bajar: en celular, la cuenta que se cambió puede
+   estar lejos del inicio de la página. */
+#accounts-message {
+  position: sticky;
+  top: 12px;
+  z-index: 1;
+  box-shadow: 0 4px 14px rgba(2, 17, 53, 0.15);
+}
+
+/* En app.css el botón de borde es verde (el de la ubicación) y mide 42 px. */
+.accounts-page .btn--outline {
+  height: 44px;
+  white-space: nowrap;
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.accounts-page .btn--outline:hover:not(:disabled) {
+  background: var(--blue);
+  color: var(--white);
+}
+.accounts-page .btn--outline:disabled {
+  background: var(--white);
+  cursor: default;
+}
+
+.account-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* ---------- Contraseña temporal ---------- */
+.accounts-page .account-password {
+  border: 2px solid var(--yellow);
+  /* El mensaje queda fijo arriba: que no tape el título al recibir el foco */
+  scroll-margin-top: 90px;
+}
+.account-password__email {
+  margin: 0 0 10px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.account-password__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.account-password__value {
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: var(--blue-soft);
+  font: 600 26px var(--font-code);
+  overflow-wrap: anywhere;
+}
+.account-password__copied {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.account-password__note {
+  margin: 4px 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- Lista ---------- */
+/* Primero celular: cada cuenta es una tarjeta, con el nombre de cada dato
+   a la izquierda. Las seis columnas no caben en menos de 1100 px. */
+.accounts-table,
+.accounts-table tbody,
+.accounts-table tr {
+  display: block;
+}
+.accounts-table {
+  width: 100%;
+  font-size: 14px;
+}
+/* Oculto a la vista, no al lector de pantalla. */
+.accounts-table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.accounts-table tbody tr {
+  margin-bottom: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--white);
+}
+.accounts-table td {
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+.accounts-table td::before {
+  content: attr(data-label);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+/* El nombre es el título de la tarjeta y los botones usan todo el ancho. */
+.accounts-table td:first-child,
+.accounts-table td:last-child {
+  grid-template-columns: minmax(0, 1fr);
+}
+.accounts-table td:first-child::before,
+.accounts-table td:last-child::before {
+  content: none;
+}
+
+.account-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.is-inactive .account-name {
+  color: var(--text-muted);
+}
+.account-own {
+  padding: 2px 8px;
+  border-radius: var(--pill);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.account-role {
+  width: 100%;
+  max-width: 220px;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--navy);
+  /* 16 px: con menos, el celular hace zoom al tocar el campo */
+  font: 400 16px var(--font-text);
+}
+.account-role:disabled {
+  opacity: 0.6;
+}
+
+.account-tags,
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.account-tag {
+  padding: 3px 10px;
+  border-radius: var(--pill);
+  background: #ecebe6;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.account-tag--active {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.account-tag--temporary {
+  background: #fef3d9;
+  color: #7a4e00;
+}
+
+@media (min-width: 1100px) {
+  .accounts-table {
+    display: table;
+    /* Anchos fijos: un nombre muy largo baja de línea en su columna en vez
+       de quitarle espacio a las demás. */
+    table-layout: fixed;
+    overflow: hidden;
+    border-collapse: collapse;
+    border-radius: 20px;
+    background: var(--white);
+  }
+  .accounts-table thead {
+    position: static;
+    display: table-header-group;
+    clip: auto;
+  }
+  .accounts-table tbody {
+    display: table-row-group;
+  }
+  .accounts-table tr {
+    display: table-row;
+  }
+  .accounts-table th,
+  .accounts-table td {
+    display: table-cell;
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+  }
+  /* El correo (2.ª) no lleva ancho: usa todo lo que sobra. */
+  .accounts-table th:nth-child(1) {
+    width: 17%;
+  }
+  .accounts-table th:nth-child(3) {
+    width: 170px;
+  }
+  .accounts-table th:nth-child(4) {
+    width: 164px;
+  }
+  .accounts-table th:nth-child(5) {
+    width: 110px;
+  }
+  .accounts-table th:nth-child(6) {
+    width: 214px;
+  }
+  .accounts-table th:first-child,
+  .accounts-table td:first-child {
+    padding-left: 22px;
+  }
+  .accounts-table th:last-child,
+  .accounts-table td:last-child {
+    padding-right: 22px;
+  }
+  .accounts-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .accounts-table th {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--text-muted);
+  }
+  .accounts-table td::before {
+    content: none;
+  }
+  .account-name {
+    font-size: 14px;
+  }
+  .account-role {
+    font-size: 14px;
+  }
+  .account-tags {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .account-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Cuentas · Colección Micológica</title>
+    <link rel="stylesheet" href="/src/css/app.css" />
+  </head>
+  <body class="is-loading">
+    <main class="page accounts-page">
+      <div class="page__head">
+        <h1 class="page__title">Cuentas</h1>
+        <button
+          class="btn btn--yellow"
+          type="button"
+          id="new-account"
+          aria-expanded="false"
+          aria-controls="account-card"
+          hidden
+        >
+          + Nueva cuenta
+        </button>
+      </div>
+
+      <!-- Cuentas que no son de administración: solo este aviso. La API
+           también lo rechaza. -->
+      <p class="alert alert--info" id="accounts-denied" hidden>
+        Solo la cuenta de administración puede gestionar cuentas.
+      </p>
+
+      <!-- Resultado de cada acción (role="status": el lector de pantalla
+           lo anuncia sin mover el foco) -->
+      <div class="alert" id="accounts-message" role="status" hidden></div>
+
+      <!-- Contraseña temporal. tabindex="-1": recibe el foco cuando
+           aparece, pero no se llega a ella con Tab. -->
+      <section
+        class="card account-password"
+        id="password-card"
+        aria-labelledby="password-title"
+        tabindex="-1"
+        hidden
+      >
+        <h2 class="card__title" id="password-title">Contraseña temporal</h2>
+        <p class="account-password__email" id="password-email"></p>
+        <div class="account-password__row">
+          <code class="account-password__value" id="password-value"></code>
+          <button class="btn btn--outline" type="button" id="password-copy">Copiar</button>
+        </div>
+        <p class="account-password__copied" id="password-copied" role="status"></p>
+        <p class="account-password__note">
+          Cópiela ahora: no se vuelve a mostrar. La persona tendrá que cambiarla al entrar.
+        </p>
+        <button class="btn" type="button" id="password-done">Listo</button>
+      </section>
+
+      <section class="card" id="account-card" aria-labelledby="account-title" hidden>
+        <h2 class="card__title" id="account-title">Nueva cuenta</h2>
+        <!-- novalidate: los errores se muestran junto a cada campo, en
+             español, y no en el globo del navegador. -->
+        <form id="account-form" autocomplete="off" novalidate>
+          <div class="grid grid--3">
+            <label class="field"
+              >Correo
+              <input
+                type="email"
+                name="email"
+                maxlength="254"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+              />
+            </label>
+            <label class="field"
+              >Nombre completo
+              <input type="text" name="full_name" maxlength="150" required />
+              <span class="field__hint">Como quiere que salga en el sistema</span>
+            </label>
+            <label class="field"
+              >Rol
+              <select name="role">
+                <option value="professor" selected>Profesor</option>
+                <option value="admin">Administración</option>
+              </select>
+            </label>
+          </div>
+          <div class="account-form__actions">
+            <button class="btn" type="submit">Crear cuenta</button>
+            <button class="btn btn--outline" type="button" id="account-cancel">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- La tabla la arma src/pages/cuentas.js -->
+      <div id="accounts-list"></div>
+    </main>
+
+    <script type="module" src="/src/pages/cuentas.js"></script>
+  </body>
+</html>
