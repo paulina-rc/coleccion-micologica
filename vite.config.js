@@ -58,9 +58,9 @@ const php = {
 export default defineConfig(({ mode }) => ({
   base,
   // Sitio de varias páginas: si una página no existe, el servidor de
-  // desarrollo responde 404. Con el valor por defecto ('spa') devolvía
-  // index.html, cuya redirección relativa (app/recolectas.html) apuntaba
-  // a app/app/recolectas.html, que tampoco existía: se recargaba sin fin.
+  // desarrollo responde 404, como el hosting. Con el valor por defecto
+  // ('spa') mostraría index.html, la portada pública, y un enlace mal
+  // escrito pasaría sin notarse.
   appType: 'mpa',
   // Solo con "npm run dev:phone": servidor local con HTTPS para probar en
   // el celular. El GPS del navegador exige HTTPS (o localhost); el
