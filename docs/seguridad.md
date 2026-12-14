@@ -2,32 +2,49 @@
 
 Cómo se protegen los datos del sistema.
 
-## Por qué la seguridad está en la base de datos
+## Dónde está la seguridad
 
-El sitio es estático: GitHub Pages solo entrega HTML, CSS y JavaScript, y no hay un servidor propio. El navegador habla directo con Supabase usando la clave pública de `src/config.js`, que cualquiera puede ver. Por eso la protección no puede depender del JavaScript: está en PostgreSQL, con políticas RLS, triggers y funciones.
+El navegador nunca habla con la base de datos: todo pasa por la API (`/api/v1`), que corre en el mismo servidor. Cada ruta revisa en el servidor quién hace la petición y qué rol tiene, y vuelve a validar los datos. Lo que hace el JavaScript, como ocultar un botón, es solo comodidad: la decisión la toma la API.
+
+La base solo acepta conexiones del propio servidor, con un usuario que puede leer y escribir datos, pero no crear ni cambiar tablas.
 
 ## Qué protege el sistema
 
-| Medida                    | Dónde                      | Qué hace                                                                                                                |
-| ------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| RLS en todas las tablas   | `01_schema.sql`            | Solo las cuentas con perfil activo leen y escriben                                                                      |
-| Roles                     | `02_security.sql`          | `admin` y `professor`. Algunas acciones son solo de administración, como la importación                                 |
-| Propietarios de fincas    | Tabla `site_owners`        | Solo la cuenta de administración la puede leer                                                                          |
-| Ficha pública del QR      | `public_specimen`          | Devuelve solo los campos permitidos, sin propietario ni coordenadas, y solo si la recolecta está publicada              |
-| Clave del QR              | `qr_token`                 | La dirección lleva código y clave: no basta con adivinar el código                                                      |
-| Código y clave fijos      | Trigger `protect_specimen` | Ni el código ni la clave se pueden cambiar después de creados, porque forman la URL impresa                             |
-| Validación en el servidor | `save_specimen`            | El guardado del formulario se valida en la base, en una sola transacción                                                |
-| Funciones públicas        | `03_public_functions.sql`  | Solo `public_specimen`, `public_selection` y `ping` están abiertas a visitantes sin cuenta                              |
-| Registro abierto          | Supabase Auth              | Desactivado: las cuentas las crea la administración                                                                     |
-| Contraseñas               | Supabase Auth              | Guardadas con hash. Mínimo de 10 caracteres, con letras y números [POR CONFIRMAR: que esté configurado así en Supabase] |
-| Fotos                     | Bucket `photos`            | Solo WebP o JPEG, máximo 2 MB. Al comprimirlas en el navegador se borran los metadatos EXIF                             |
-| Buscadores                | `public/robots.txt`        | `Disallow: /`: el sitio no se indexa                                                                                    |
-| Secretos                  | GitHub                     | La `service_role` key y la contraseña de la base nunca entran al repositorio                                            |
-| Repositorio               | GitHub                     | `main` protegida, push protection de secretos y alertas de Dependabot                                                   |
+| Medida                   | Dónde                                                   | Qué hace                                                                                                                                  |
+| ------------------------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Ingreso                  | `Routes/auth.php`                                       | El mensaje es el mismo si el correo no existe o si la contraseña está mal, para no revelar qué correos tienen cuenta                      |
+| Límite de intentos       | `Auth/RateLimiter.php`                                  | 5 intentos fallidos por correo e IP en 15 minutos. Después hay que esperar                                                                |
+| Contraseñas              | `password_hash()` de PHP                                | Nunca se guardan en texto. Mínimo 10 caracteres, con letras y números. La contraseña temporal se cambia en el primer ingreso              |
+| Registro abierto         | —                                                       | No existe: las cuentas las crea la administración en la página Cuentas                                                                    |
+| Sesión                   | `Auth/Session.php`                                      | Cookie `HttpOnly`, `Secure` y `SameSite=Lax`. Identificador nuevo al ingresar. Se cierra tras 8 horas sin uso                             |
+| Contraseña cambiada      | `Auth/Guard.php`                                        | Si la persona cambia su contraseña o la administración la reinicia, las demás sesiones de esa cuenta se cierran                           |
+| CSRF                     | `Auth/Csrf.php`                                         | Toda petición que cambia algo trae el token `X-CSRF-Token`, que solo conoce la página del sistema                                         |
+| Roles                    | `Auth/Guard.php`                                        | `admin` y `professor`; tabla completa en [api.md](api.md). Desactivar una cuenta o cambiarle el rol tiene efecto en su siguiente petición |
+| Consultas                | `Db/Database.php`                                       | Siempre preparadas, sin emulación: el texto que escribe la persona nunca forma parte del SQL                                              |
+| Propietarios de fincas   | `Routes/specimens.php`                                  | Solo la administración los recibe                                                                                                         |
+| Ficha pública y catálogo | `PublicSpecimenService.php`, `PublicCatalogService.php` | Lista blanca de campos y solo recolectas publicadas. Nunca coordenadas, localidad exacta, propietarios ni observaciones internas          |
+| Respuesta igual          | `Routes/public.php`                                     | Si la recolecta no está publicada, la clave no coincide o el código no existe, la respuesta es la misma, para no revelar qué códigos hay  |
+| Clave del QR             | `qr_token`                                              | La dirección lleva código y clave: no basta con adivinar el código                                                                        |
+| Código y clave fijos     | `SpecimenService.php`                                   | El guardado nunca cambia el código ni la clave, porque forman la dirección impresa en la etiqueta                                         |
+| Validación               | `SpecimenInput.php`, `SpecimenService.php`              | Todo se valida en la API, aunque la página ya lo haya revisado                                                                            |
+| Fotos subidas            | `PhotoService.php`                                      | Se revisa el tipo real por el contenido del archivo, máximo 2 MB. El nombre lo pone el servidor, nunca el del archivo subido              |
+| Metadatos de las fotos   | `src/photos/compress-photo.js`                          | La foto se vuelve a dibujar en el navegador antes de subirla: el archivo no lleva los datos EXIF, que en un celular incluyen el GPS       |
+| Carpeta de fotos         | `public/.htaccess`                                      | No se puede listar, y ningún archivo PHP de esa carpeta se ejecuta                                                                        |
+| Errores                  | `backend/bootstrap.php`                                 | La persona ve un mensaje en español; el detalle técnico queda solo en el registro del servidor                                            |
+| Configuración            | `backend/config.php`                                    | Fuera de la carpeta pública, con permisos `600`, y nunca en el repositorio                                                                |
+| Cabeceras                | `public/.htaccess`                                      | HTTPS obligatorio, HSTS, `nosniff`, `Referrer-Policy`, `frame-ancestors` y archivos ocultos bloqueados                                    |
+| Buscadores               | `public/robots.txt` y `noindex` en cada página          | El sitio no aparece en buscadores                                                                                                         |
+| Historial                | `Services/ChangeLog.php`                                | Cada cambio en una recolecta (datos, créditos y fotos) queda anotado: quién, qué, cuándo, antes y después                                 |
+| Repositorio              | GitHub                                                  | `main` protegida, protección contra secretos en los push y alertas de Dependabot                                                          |
+
+## Cookies
+
+El sistema usa una sola cookie, la de sesión, y solo después de ingresar. Es estrictamente necesaria para que el sistema funcione, así que no lleva banner de cookies. Las páginas públicas no crean ninguna.
 
 ## Al agregar algo nuevo
 
-- Toda tabla nueva lleva RLS y sus políticas en `02_security.sql`.
-- Toda función nueva se cierra a `anon` de forma explícita.
-- Ningún dato sensible se agrega a `public_specimen` ni a otra función pública.
-- Ningún dato real (Excel, fotos, respaldos) se sube al repositorio.
+- Toda ruta nueva empieza con `Guard::requireUser()` o `Guard::requireRole('admin')`. Las únicas sin sesión son las de `/public/…`, que son listas blancas.
+- Toda consulta va con `Database::run()` y parámetros.
+- Ningún dato sensible se agrega a una ruta pública.
+- Todo dato que llega de la API entra a la página con `textContent`.
+- Ningún dato real (Excel, fotos, volcados de la base) se sube al repositorio.
