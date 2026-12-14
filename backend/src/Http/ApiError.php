@@ -40,6 +40,12 @@ final class ApiError extends RuntimeException
         return new self(404, 'NOT_FOUND', $message);
     }
 
+    // El dato ya existe. $field: el campo del formulario que se repite.
+    public static function conflict(string $message, ?string $field = null): self
+    {
+        return new self(409, 'CONFLICT', $message, $field);
+    }
+
     public static function validation(string $message, ?string $field = null): self
     {
         return new self(422, 'VALIDATION', $message, $field);

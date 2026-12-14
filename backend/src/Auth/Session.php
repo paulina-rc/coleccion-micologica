@@ -7,7 +7,8 @@ namespace App\Auth;
 use App\Config;
 
 // Sesión de la persona: una cookie con un identificador al azar. Los datos
-// (quién es, último uso, token CSRF) quedan en el servidor.
+// (quién es, último uso, token CSRF, huella de la contraseña) quedan en el
+// servidor.
 final class Session
 {
     // Retoma la sesión si el navegador trajo la cookie. A una visita sin
@@ -28,7 +29,8 @@ final class Session
         $_SESSION['last_seen'] = time();
     }
 
-    public static function start(int $userId): void
+    // $passwordHash: el de la base, para reconocer después si cambió.
+    public static function start(int $userId, string $passwordHash): void
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {
             session_start();
@@ -40,6 +42,7 @@ final class Session
             'user_id' => $userId,
             'last_seen' => time(),
             'csrf_token' => bin2hex(random_bytes(32)),
+            'password_print' => self::fingerprint($passwordHash),
         ];
     }
 
@@ -48,9 +51,20 @@ final class Session
         return $_SESSION['user_id'] ?? null;
     }
 
-    public static function regenerate(): void
+    // ¿La contraseña sigue siendo la misma que cuando se abrió la sesión?
+    // Las sesiones anteriores a esta revisión no tienen huella: se toman
+    // como cambiadas y se cierran una sola vez.
+    public static function matchesPassword(string $passwordHash): bool
+    {
+        return hash_equals(self::fingerprint($passwordHash), $_SESSION['password_print'] ?? '');
+    }
+
+    // Quien acaba de cambiar su contraseña sigue dentro, con identificador
+    // nuevo. Sus otras sesiones conservan la huella vieja y Guard las cierra.
+    public static function passwordChanged(string $passwordHash): void
     {
         session_regenerate_id(true);
+        $_SESSION['password_print'] = self::fingerprint($passwordHash);
     }
 
     // Borra la sesión en el servidor y la cookie en el navegador.
@@ -62,6 +76,13 @@ final class Session
         $_SESSION = [];
         session_destroy();
         setcookie(session_name(), '', ['expires' => 1] + self::cookieOptions());
+    }
+
+    // Se guarda una huella y nunca el hash mismo: los archivos de sesión no
+    // deben servir para intentar adivinar la contraseña.
+    private static function fingerprint(string $passwordHash): string
+    {
+        return hash('sha256', $passwordHash);
     }
 
     private static function configure(): void

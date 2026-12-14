@@ -2,7 +2,7 @@
 
 Contrato entre el frontend (`src/api/`) y la API en PHP (`backend/`). Cada ruta se describe aquí **antes** de programarla. Decisión de arquitectura: [0001-hosting-propio-php-mariadb.md](decisiones/0001-hosting-propio-php-mariadb.md).
 
-**Estado:** versión 1 del contrato. Las rutas de sesión están completas; las demás se detallan cuando se programa su módulo.
+**Estado:** versión 1 del contrato. Las rutas de sesión y de cuentas están completas; las demás se detallan cuando se programa su módulo.
 
 ## Reglas generales
 
@@ -30,18 +30,18 @@ Todos los errores tienen la misma forma. `message` está en español y se puede 
 
 `field` solo aparece cuando el error es de un campo del formulario.
 
-| HTTP | `code`            | Cuándo                                                      |
-| ---- | ----------------- | ----------------------------------------------------------- |
-| 400  | `BAD_REQUEST`     | JSON mal formado o falta un dato obligatorio de la petición |
-| 401  | `UNAUTHENTICATED` | No hay sesión, venció o la cuenta está desactivada          |
-| 403  | `FORBIDDEN`       | La sesión es válida, pero el rol no tiene permiso           |
-| 403  | `CSRF`            | Falta el token CSRF o no coincide                           |
-| 403  | `PASSWORD_CHANGE` | La cuenta debe cambiar la contraseña temporal primero       |
-| 404  | `NOT_FOUND`       | El recurso no existe (o no se puede revelar que existe)     |
-| 409  | `CONFLICT`        | El dato ya existe (correo repetido, código ya importado)    |
-| 422  | `VALIDATION`      | Un dato no cumple una regla                                 |
-| 429  | `RATE_LIMITED`    | Demasiados intentos de ingreso                              |
-| 500  | `SERVER`          | Error inesperado                                            |
+| HTTP | `code`            | Cuándo                                                        |
+| ---- | ----------------- | ------------------------------------------------------------- |
+| 400  | `BAD_REQUEST`     | JSON mal formado o falta un dato obligatorio de la petición   |
+| 401  | `UNAUTHENTICATED` | No hay sesión, venció o la cuenta está desactivada            |
+| 403  | `FORBIDDEN`       | La sesión es válida, pero el rol no tiene permiso             |
+| 403  | `CSRF`            | Falta el token CSRF o no coincide                             |
+| 403  | `PASSWORD_CHANGE` | La cuenta debe cambiar la contraseña temporal primero         |
+| 404  | `NOT_FOUND`       | El recurso no existe (o no se puede revelar que existe)       |
+| 409  | `CONFLICT`        | El dato ya existe (correo de una cuenta, código ya importado) |
+| 422  | `VALIDATION`      | Un dato no cumple una regla                                   |
+| 429  | `RATE_LIMITED`    | Demasiados intentos de ingreso                                |
+| 500  | `SERVER`          | Error inesperado                                              |
 
 ## Roles y permisos
 
@@ -129,6 +129,87 @@ Errores `422 VALIDATION`:
 - La contraseña debe tener al menos 10 caracteres.
 - La contraseña debe tener letras y números.
 - La contraseña nueva debe ser distinta de la anterior.
+
+## Cuentas
+
+Quién: solo `admin`, en las cuatro rutas; otra cuenta recibe `403 FORBIDDEN`. No hay ruta para borrar una cuenta ni para cambiar su correo: si se escribió mal, se desactiva y se crea otra.
+
+Forma de una cuenta en las respuestas (nunca incluye la contraseña ni su hash):
+
+```json
+{
+  "id": 2,
+  "email": "persona@ejemplo.com",
+  "full_name": "Nombre Apellido",
+  "role": "professor",
+  "is_active": true,
+  "must_change_password": true,
+  "last_login_at": null,
+  "created_at": "2026-12-10T15:30:00Z"
+}
+```
+
+`last_login_at` es `null` si la persona nunca ha entrado.
+
+### `GET /users`
+
+Respuesta `200`: `{ "users": [ … ] }`. Primero las activas, luego por nombre.
+
+### `POST /users`
+
+Petición:
+
+```json
+{ "email": "persona@ejemplo.com", "full_name": "Nombre Apellido", "role": "professor" }
+```
+
+Reglas: el correo se guarda en minúsculas (máximo 254 caracteres), el nombre tiene de 1 a 150 caracteres y el rol es `admin` o `professor`. La cuenta queda activa y con `must_change_password = true`.
+
+Respuesta `201`: `{ "user": { … }, "temporary_password": "…" }`. La contraseña temporal solo viaja en esta respuesta: no se guarda en texto ni se puede volver a consultar.
+
+Errores:
+
+| HTTP | `code`       | `field`     | `message`                                       |
+| ---- | ------------ | ----------- | ----------------------------------------------- |
+| 409  | `CONFLICT`   | `email`     | Ya existe una cuenta con ese correo.            |
+| 422  | `VALIDATION` | `email`     | Escriba el correo.                              |
+| 422  | `VALIDATION` | `email`     | El correo no es válido.                         |
+| 422  | `VALIDATION` | `full_name` | Escriba el nombre completo.                     |
+| 422  | `VALIDATION` | `full_name` | El nombre no puede tener más de 150 caracteres. |
+| 422  | `VALIDATION` | `role`      | El rol debe ser Profesor o Administración.      |
+
+### `PATCH /users/{id}`
+
+Petición: uno o varios de `full_name`, `role` e `is_active`. Los demás campos se ignoran.
+
+```json
+{ "role": "admin", "is_active": true }
+```
+
+Respuesta `200`: `{ "user": { … } }`, con la cuenta ya cambiada. Tiene efecto desde la siguiente petición de esa persona: una cuenta desactivada queda fuera sin tener que cerrar su sesión.
+
+Errores, además de los `422` de `full_name` y `role` de arriba:
+
+| HTTP | `code`        | `field`     | `message`                                                           |
+| ---- | ------------- | ----------- | ------------------------------------------------------------------- |
+| 400  | `BAD_REQUEST` | —           | No hay ningún cambio que guardar.                                   |
+| 404  | `NOT_FOUND`   | —           | No se encontró la cuenta.                                           |
+| 422  | `VALIDATION`  | `is_active` | Indique si la cuenta está activa o desactivada.                     |
+| 422  | `VALIDATION`  | —           | No puede quitarse la administración ni desactivar su propia cuenta. |
+| 422  | `VALIDATION`  | —           | Debe quedar al menos una cuenta de administración activa.           |
+
+### `POST /users/{id}/reset-password`
+
+Sin cuerpo. Pone una contraseña temporal nueva, con `must_change_password = true`, y borra los intentos fallidos de ese correo para que la persona pueda entrar de inmediato.
+
+Respuesta `200`: `{ "temporary_password": "…" }`. Tampoco se vuelve a mostrar.
+
+Errores:
+
+| HTTP | `code`       | `message`                                         |
+| ---- | ------------ | ------------------------------------------------- |
+| 404  | `NOT_FOUND`  | No se encontró la cuenta.                         |
+| 422  | `VALIDATION` | Para su propia contraseña use Cambiar contraseña. |
 
 ## Rutas por módulo
 

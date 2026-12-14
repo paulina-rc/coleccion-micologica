@@ -2,7 +2,8 @@ name: CI
 
 # Revisa cada pull request antes de unirlo a main.
 # Si algo falla, el ruleset de main no deja hacer el merge,
-# así que nada roto llega a la página publicada.
+# así que main siempre queda en un estado que se puede compilar y subir al
+# hosting. Este flujo no publica nada.
 on:
   pull_request:
     branches: [main]
@@ -18,7 +19,6 @@ concurrency:
 
 jobs:
   # Este nombre ("checks") es el que se elige en el ruleset como revisión obligatoria.
-  # No se llama "build" para no confundirlo con el trabajo build de deploy.yml.
   checks:
     runs-on: ubuntu-latest
     steps:
@@ -39,3 +39,12 @@ jobs:
         run: npm run lint
       - name: Compilación (Vite)
         run: npm run build
+
+      # El runner de Ubuntu ya trae PHP; php -v deja en el registro cuál es,
+      # porque puede ser más nuevo que el del hosting. php -l solo revisa la
+      # sintaxis, no ejecuta nada. Con un error en cualquier archivo, xargs
+      # devuelve un código distinto de 0 y el paso falla.
+      - name: Sintaxis de PHP
+        run: |
+          php -v
+          find backend database -name '*.php' -print0 | xargs -0 -n 1 php -l

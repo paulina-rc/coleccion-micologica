@@ -1,0 +1,97 @@
+# Reglas de Apache para el hosting. Vite copia public/ a la raíz de dist/,
+# así que este archivo queda en public_html/. No afecta a npm run dev.
+#
+# Supone que el sitio vive en la raíz del dominio (compilado con base "/").
+# Lo que depende de un módulo va dentro de <IfModule>: si el servidor no lo
+# tiene, esa regla no se aplica, pero el sitio no se cae con un error 500.
+
+# ---------- Carpetas y página 404 ----------
+# Sin index, una carpeta no muestra la lista de sus archivos.
+Options -Indexes
+ErrorDocument 404 /404.html
+
+# ---------- HTTPS ----------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # api/ tiene su propio .htaccess con RewriteEngine, y eso anula las reglas
+  # de esta carpeta. InheritDownBefore las aplica también ahí, antes que las
+  # suyas: sin esto, la API seguiría respondiendo por HTTP.
+  # La opción existe desde Apache 2.4.8. En uno más viejo, o en LiteSpeed,
+  # una opción desconocida puede dar error 500 en todo el sitio: por eso se
+  # revisa la versión antes. Si no se cumple, el sitio funciona igual, pero
+  # la API no redirige por sí sola (las páginas, que ya van por HTTPS, sí la
+  # llaman por HTTPS).
+  <IfModule mod_version.c>
+    <IfVersion >= 2.4.8>
+      RewriteOptions InheritDownBefore
+    </IfVersion>
+  </IfModule>
+
+  RewriteCond %{HTTPS} !=on
+  # Si hay un proxy delante, la conexión al servidor puede llegar por HTTP
+  # aunque la persona use HTTPS: sin esto se redirigiría sin fin.
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  # AutoSSL visita esta ruta por HTTP para renovar el certificado.
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# ---------- Archivos que no se entregan ----------
+<IfModule mod_alias.c>
+  # Ocultos (.htaccess, .env, .git/…), en cualquier carpeta. Queda libre
+  # /.well-known/, que usa AutoSSL.
+  RedirectMatch 403 "/\.(?!well-known/)"
+
+  # En fotos/ solo hay fotos. Si alguna vez llega otro archivo, no se
+  # ejecuta. También cubre nombres como "foto.php.jpg", que algunos
+  # servidores ejecutan por la extensión de en medio.
+  RedirectMatch 403 "(?i)^/fotos/.*\.(php[0-9]*|phtml|phar)([./]|$)"
+</IfModule>
+
+# ---------- Cabeceras ----------
+# "always": también en las páginas de error y en las redirecciones.
+<IfModule mod_headers.c>
+  # El navegador no adivina el tipo de un archivo. La API ya manda esta
+  # cabecera: se quita la suya para que no salga repetida.
+  Header onsuccess unset X-Content-Type-Options
+  Header always set X-Content-Type-Options "nosniff"
+
+  # A otros sitios solo se les dice el dominio: la dirección de una ficha
+  # lleva la clave del QR.
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Otro sitio no puede mostrar este dentro de un marco para engañar a quien
+  # hace clic. X-Frame-Options es lo mismo, para navegadores viejos.
+  Header always set Content-Security-Policy "frame-ancestors 'self'"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  # Mejora futura: una Content-Security-Policy completa (script-src, img-src,
+  # connect-src…). Hay que probarla en el hosting: mal puesta, bloquea el
+  # mapa o las fotos.
+
+  # El navegador recuerda usar solo HTTPS durante este tiempo (un día).
+  # Subirlo a 31536000 (un año) cuando el HTTPS lleve una semana funcionando
+  # sin problemas: si está alto y el certificado falla, los navegadores no
+  # dejan entrar al sitio. Por HTTP los navegadores ignoran esta cabecera.
+  Header always set Strict-Transport-Security "max-age=86400"
+</IfModule>
+
+# ---------- Caché ----------
+# Sin "always": un error 404 no debe quedar guardado un año.
+<IfModule mod_headers.c>
+  # Páginas: el navegador pregunta cada vez si hay una versión nueva.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+
+  # Archivos de Vite: el nombre lleva un hash que cambia con el contenido,
+  # así que uno ya descargado nunca queda viejo.
+  <If "%{REQUEST_URI} =~ m#^/assets/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+
+  # Fotos: la dirección cambia con ?v= (photoUrls en photo-paths.js). Igual
+  # que en backend/dev-router.php.
+  <If "%{REQUEST_URI} =~ m#^/fotos/#">
+    Header set Cache-Control "public, max-age=31536000"
+  </If>
+</IfModule>

@@ -42,60 +42,70 @@ function findPages(dir) {
   return pages;
 }
 
-// Ruta donde vive el sitio. En GitHub Pages es /coleccion-micologica/.
-// Al migrar al hosting de la UNED se compila con BASE_PATH=/ (ver docs/migracion.md).
-const base = process.env.BASE_PATH ?? '/coleccion-micologica/';
+// Ruta donde vive el sitio: en el hosting, la raíz del dominio; en los demás
+// casos, /coleccion-micologica/. Va como modo (npm run build:hosting) porque
+// una variable se escribe distinto en PowerShell y en bash. Si BASE_PATH
+// está puesta, manda ella.
+function basePath(mode) {
+  return process.env.BASE_PATH ?? (mode === 'hosting' ? '/' : '/coleccion-micologica/');
+}
 
 // La API en PHP no sabe en qué ruta vive el sitio: se le quita la base
 // (/coleccion-micologica/fotos/x.webp → /fotos/x.webp).
-const php = {
-  target: 'http://localhost:8000',
-  rewrite: (path) => (path.startsWith(base) ? `/${path.slice(base.length)}` : path),
-};
+function phpProxy(base) {
+  return {
+    target: 'http://localhost:8000',
+    rewrite: (path) => (path.startsWith(base) ? `/${path.slice(base.length)}` : path),
+  };
+}
 
-// mode es 'development' con npm run dev, 'production' con npm run build
-// y 'phone' con npm run dev:phone.
-export default defineConfig(({ mode }) => ({
-  base,
-  // Sitio de varias páginas: si una página no existe, el servidor de
-  // desarrollo responde 404, como el hosting. Con el valor por defecto
-  // ('spa') mostraría index.html, la portada pública, y un enlace mal
-  // escrito pasaría sin notarse.
-  appType: 'mpa',
-  // Solo con "npm run dev:phone": servidor local con HTTPS para probar en
-  // el celular. El GPS del navegador exige HTTPS (o localhost); el
-  // certificado es de prueba, por eso el celular muestra una advertencia.
-  plugins: mode === 'phone' ? [basicSsl()] : [],
-  server: {
-    // La API corre aparte (npm run api). Con el proxy, el navegador ve un
-    // solo dominio, igual que en el hosting: la cookie de sesión funciona
-    // sin CORS, también desde el celular con dev:phone.
-    proxy: {
-      '/api': php,
-      '/fotos': php,
-      [`${base}api`]: php,
-      [`${base}fotos`]: php,
+// mode es 'development' con npm run dev, 'production' con npm run build,
+// 'hosting' con npm run build:hosting y 'phone' con npm run dev:phone.
+export default defineConfig(({ mode }) => {
+  const base = basePath(mode);
+  const php = phpProxy(base);
+  return {
+    base,
+    // Sitio de varias páginas: si una página no existe, el servidor de
+    // desarrollo responde 404, como el hosting. Con el valor por defecto
+    // ('spa') mostraría index.html, la portada pública, y un enlace mal
+    // escrito pasaría sin notarse.
+    appType: 'mpa',
+    // Solo con "npm run dev:phone": servidor local con HTTPS para probar en
+    // el celular. El GPS del navegador exige HTTPS (o localhost); el
+    // certificado es de prueba, por eso el celular muestra una advertencia.
+    plugins: mode === 'phone' ? [basicSsl()] : [],
+    server: {
+      // La API corre aparte (npm run api). Con el proxy, el navegador ve un
+      // solo dominio, igual que en el hosting: la cookie de sesión funciona
+      // sin CORS, también desde el celular con dev:phone.
+      proxy: {
+        '/api': php,
+        '/fotos': php,
+        [`${base}api`]: php,
+        [`${base}fotos`]: php,
+      },
+      // Vite entrega como texto los archivos del proyecto, y con dev:phone
+      // los ve toda la red: config.php lleva la contraseña de la base.
+      // Esta lista reemplaza la de Vite, por eso repite sus valores por defecto.
+      fs: {
+        deny: [
+          '.env',
+          '.env.*',
+          '*.{crt,pem,key,p12,pfx,cer,der}',
+          '.npmrc',
+          '.yarnrc.yml',
+          '**/.git/**',
+          '**/backend/config.php',
+        ],
+      },
     },
-    // Vite entrega como texto los archivos del proyecto, y con dev:phone
-    // los ve toda la red: config.php lleva la contraseña de la base.
-    // Esta lista reemplaza la de Vite, por eso repite sus valores por defecto.
-    fs: {
-      deny: [
-        '.env',
-        '.env.*',
-        '*.{crt,pem,key,p12,pfx,cer,der}',
-        '.npmrc',
-        '.yarnrc.yml',
-        '**/.git/**',
-        '**/backend/config.php',
-      ],
+    build: {
+      outDir: 'dist',
+      emptyOutDir: true,
+      rollupOptions: {
+        input: findPages(root),
+      },
     },
-  },
-  build: {
-    outDir: 'dist',
-    emptyOutDir: true,
-    rollupOptions: {
-      input: findPages(root),
-    },
-  },
-}));
+  };
+});

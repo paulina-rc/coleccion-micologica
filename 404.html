@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- La muestra Apache (ErrorDocument en public/.htaccess) en cualquier
+     dirección que no existe, por ejemplo /h/algo/. Por eso los enlaces no son
+     relativos como en las demás páginas: Vite cambia %BASE_URL% por la raíz
+     del sitio. Sin JavaScript. -->
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Página no encontrada · Colección Micológica</title>
+    <link rel="stylesheet" href="/src/css/app.css" />
+    <link rel="stylesheet" href="/src/css/catalog.css" />
+    <!-- Es lo único propio de esta página: no justifica otro archivo CSS. -->
+    <style>
+      .not-found {
+        padding-block: clamp(48px, 10vw, 120px);
+      }
+      .not-found__text {
+        max-width: 34em;
+        margin: 16px 0 28px;
+        line-height: 1.6;
+      }
+      .not-found__links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+    </style>
+  </head>
+  <body class="public-page">
+    <header class="public-top">
+      <div class="public-wrap public-top__inner">
+        <a
+          class="public-top__brand"
+          href="%BASE_URL%"
+          aria-label="Colección Micológica: inicio. UNED, ECEN y CITTED"
+        >
+          <img
+            src="/src/img/uned.png"
+            alt="UNED"
+            class="public-top__uned"
+            width="281"
+            height="103"
+          />
+          <img
+            src="/src/img/ecen.png"
+            alt="Escuela de Ciencias Exactas y Naturales"
+            width="123"
+            height="156"
+          />
+          <img src="/src/img/citted.png" alt="CITTED" width="147" height="135" />
+          <span class="public-top__name">Colección <i>Micológica</i></span>
+        </a>
+        <nav class="public-nav" aria-label="Principal">
+          <a class="public-nav__link" href="%BASE_URL%catalogo/">Catálogo</a>
+          <a class="btn btn--outline public-nav__team" href="%BASE_URL%app/ingresar.html"
+            >Ingreso del equipo</a
+          >
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="public-wrap">
+        <div class="not-found">
+          <h1 class="catalog-head__title">No encontramos esta página</h1>
+          <p class="not-found__text">
+            Puede que la dirección esté mal escrita o que la página ya no exista.
+          </p>
+          <div class="not-found__links">
+            <a class="btn" href="%BASE_URL%">Ir a la portada</a>
+            <a class="btn btn--outline" href="%BASE_URL%catalogo/">Ver el catálogo</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="public-foot">
+      <div class="public-wrap public-foot__inner">
+        <p class="public-foot__warning">
+          Esta colección es material de estudio. No use esta información para decidir si un hongo es
+          comestible.
+        </p>
+        <ul class="public-foot__list">
+          <li>Universidad Estatal a Distancia (UNED)</li>
+          <li>Escuela de Ciencias Exactas y Naturales (ECEN)</li>
+          <li>Cátedra de Ciencias Biológicas</li>
+          <!-- [POR CONFIRMAR: nombre completo del CITTED] -->
+          <li>CITTED</li>
+        </ul>
+        <nav class="public-foot__links" aria-label="Pie de página">
+          <a href="%BASE_URL%catalogo/">Catálogo</a>
+          <a href="%BASE_URL%app/ingresar.html">Ingreso del equipo</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

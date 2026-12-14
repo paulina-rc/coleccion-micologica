@@ -15,7 +15,7 @@ $request = new Request();
 $router = new Router();
 
 // Cada módulo tiene su archivo en src/Routes y agrega sus rutas.
-foreach (['auth', 'catalogs', 'specimens', 'photos', 'imports', 'public'] as $module) {
+foreach (['auth', 'catalogs', 'specimens', 'photos', 'imports', 'users', 'public'] as $module) {
     (require dirname(__DIR__) . "/src/Routes/$module.php")($router);
 }
 
