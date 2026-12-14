@@ -33,6 +33,9 @@ return function (Router $router): void {
     // multipart/form-data: kind (field, lab o detail), full y thumb.
     $router->add('POST', '/specimens/{code}/photos', function (Request $request, array $params) use ($validCode): Response {
         $user = Guard::requireUser();
+        if ($request->exceedsPostMaxSize()) {
+            throw new ApiError(413, 'TOO_LARGE', 'La foto es más grande de lo que acepta el servidor. Avise a la administración.');
+        }
         $photo = PhotoService::upload(
             $validCode($params['code']),
             $request->form('kind'),

@@ -135,8 +135,11 @@ export function createPhotoGallery(section) {
         render(); // cada foto aparece apenas sube, no al final de todas
       } catch (error) {
         if (!(error instanceof PhotoError)) console.error(error);
+        // Con code viene de apiFetch: su mensaje dice la causa real, que no siempre es la conexión.
         const reason =
-          error instanceof PhotoError ? error.message : 'No se pudo subir. Revise su conexión.';
+          error instanceof PhotoError || error.code
+            ? error.message
+            : 'No se pudo subir. Revise su conexión.';
         failed.push(`${file.name}: ${reason}`);
       }
     }
@@ -172,7 +175,12 @@ export function createPhotoGallery(section) {
     } catch (error) {
       console.error(error);
       button.disabled = false;
-      showMessage(message, 'No se pudo quitar la foto. Revise su conexión e intente de nuevo.');
+      showMessage(
+        message,
+        error.code
+          ? error.message
+          : 'No se pudo quitar la foto. Revise su conexión e intente de nuevo.'
+      );
     }
   }
 
@@ -203,7 +211,9 @@ export function createPhotoGallery(section) {
       console.error(error);
       showMessage(
         message,
-        'No se pudieron cargar las fotografías. Revise su conexión y recargue la página.'
+        error.code
+          ? `No se pudieron cargar las fotografías. ${error.message}`
+          : 'No se pudieron cargar las fotografías. Revise su conexión y recargue la página.'
       );
     } finally {
       status.textContent = '';

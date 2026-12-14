@@ -39,6 +39,7 @@ Todos los errores tienen la misma forma. `message` está en español y se puede 
 | 403  | `PASSWORD_CHANGE` | La cuenta debe cambiar la contraseña temporal primero                    |
 | 404  | `NOT_FOUND`       | El recurso no existe (o no se puede revelar que existe)                  |
 | 409  | `CONFLICT`        | El dato ya existe (correo de una cuenta, código ya importado)            |
+| 413  | `TOO_LARGE`       | La petición pasa del límite del servidor (`post_max_size`)               |
 | 422  | `VALIDATION`      | Un dato no cumple una regla                                              |
 | 429  | `RATE_LIMITED`    | Demasiados intentos de ingreso                                           |
 | 500  | `SERVER`          | Error inesperado                                                         |

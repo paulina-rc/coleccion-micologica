@@ -63,6 +63,22 @@ final class Request
         return $file !== null && is_string($file['tmp_name']) ? $file : null;
     }
 
+    // Si la petición pasa de post_max_size, PHP no da error: entrega $_POST
+    // y $_FILES vacíos. Sin revisar el tamaño, parecería que la persona no
+    // llenó el formulario.
+    public function exceedsPostMaxSize(): bool
+    {
+        $setting = trim((string) ini_get('post_max_size'));
+        $limit = (int) $setting * match (strtoupper(substr($setting, -1))) {
+            'G' => 1024 ** 3,
+            'M' => 1024 ** 2,
+            'K' => 1024,
+            default => 1,
+        };
+        // "0" o vacío: sin límite.
+        return $limit > 0 && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > $limit;
+    }
+
     // header('X-CSRF-Token') → $_SERVER['HTTP_X_CSRF_TOKEN']
     public function header(string $name): ?string
     {
