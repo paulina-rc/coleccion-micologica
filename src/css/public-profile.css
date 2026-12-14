@@ -888,7 +888,7 @@ body.is-unavailable {
   }
   .gallery__thumbs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px;
     padding-inline: 0;
     overflow: visible;
@@ -926,15 +926,33 @@ body.is-unavailable {
     stroke: var(--green);
   }
 
+  /* Más compacto que en pantalla: con un equipo de cinco personas, el aviso
+     y la dirección quedaban solos en una página más. */
+  .profile-info .profile-section {
+    padding-block: 14px 0;
+  }
+  .profile-team .credits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .profile-info .profile-warning {
+    margin-top: 16px;
+  }
+
+  /* Solo las piezas pequeñas se mantienen enteras. Una sección completa sí
+     se puede partir: si no, la que no cabe pasa entera a la otra página y
+     deja media hoja en blanco. */
   .gallery__main,
   .gallery__thumbs li,
   .profile-qr,
   .profile-title,
-  .profile-facts,
-  .profile-section,
+  .profile-trait,
+  .profile-list > div,
+  .profile-team,
   .profile-warning {
     break-inside: avoid;
   }
+  /* Un título no queda solo al final de una página. */
   .profile-section__title {
     break-after: avoid;
   }
