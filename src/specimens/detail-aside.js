@@ -1,5 +1,5 @@
-// Columna derecha del detalle: la etiqueta "Determinavit" (taxonomía,
-// como las etiquetas de herbario) y la autoría. Los científicos exigen
+// Columna derecha del detalle: la tarjeta "Taxonomía" (con el formato de
+// las etiquetas de herbario) y la autoría. Los científicos exigen
 // que se vea quién colectó, identificó, describió y fotografió
 // (contexto-diseno.md, 3b).
 //
@@ -15,7 +15,7 @@ function el(tag, className, text) {
   return node;
 }
 
-// ---------- Determinavit ----------
+// ---------- Taxonomía ----------
 
 function taxonRow(label, value, science = false) {
   const dd = el('dd', science ? 'determinavit__science' : '', value || '—');
@@ -26,11 +26,11 @@ function taxonRow(label, value, science = false) {
 export function determinavitCard(specimen, identifiers = []) {
   const { taxon, identification_status, identification_text, identified_on } = specimen;
   const section = el('section', 'determinavit');
-  section.setAttribute('aria-label', 'Determinavit: identificación');
+  section.setAttribute('aria-label', 'Taxonomía e identificación');
 
   const head = el('div', 'determinavit__head');
   head.append(
-    el('span', '', 'Determinavit'),
+    el('span', '', 'Taxonomía'),
     el(
       'span',
       `ident ident--${identification_status}`,
