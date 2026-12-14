@@ -34,10 +34,16 @@
             >Correo
             <input type="email" name="email" autocomplete="username" required />
           </label>
-          <label class="field"
-            >Contraseña
-            <input type="password" name="password" autocomplete="current-password" required />
-          </label>
+          <div class="field">
+            <label for="password">Contraseña</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
 
           <button type="submit" class="btn btn--block">Iniciar sesión</button>
 

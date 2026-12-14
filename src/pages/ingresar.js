@@ -3,11 +3,14 @@ import { signIn, signOut } from '../api/auth.js';
 import { loadProfile } from '../core/auth-guard.js';
 import { PAGES, go, safeNext } from '../core/paths.js';
 import { showMessage, hideMessage } from '../core/messages.js';
+import { addPasswordToggle } from '../forms/password-toggle.js';
 
 const form = document.querySelector('#login-form');
 const message = document.querySelector('#form-message');
 const button = form.querySelector('button[type="submit"]');
 const params = new URLSearchParams(window.location.search);
+
+addPasswordToggle(form.password);
 
 // Después de entrar se vuelve a la página que se quería abrir
 // (p. ej. un enlace a una recolecta), si es una página de app/.

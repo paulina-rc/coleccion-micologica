@@ -7,6 +7,7 @@ import { requireSession, signOut } from '../core/auth-guard.js';
 import { changePassword, markPasswordChanged } from '../api/auth.js';
 import { PAGES, go, url } from '../core/paths.js';
 import { showMessage, hideMessage } from '../core/messages.js';
+import { addPasswordToggle } from '../forms/password-toggle.js';
 
 // Debe coincidir con la regla de POST /auth/password
 // (backend/src/Routes/auth.php). Esa es la validación real (en el
@@ -20,6 +21,9 @@ const form = document.querySelector('#password-form');
 const message = document.querySelector('#form-message');
 const button = form.querySelector('button[type="submit"]');
 const secondary = document.querySelector('#secondary-link');
+
+addPasswordToggle(form.password);
+addPasswordToggle(form.confirm);
 
 form.email.value = user.email;
 document.querySelector('#password-hint').textContent =
