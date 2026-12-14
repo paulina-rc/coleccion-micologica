@@ -29,9 +29,6 @@ return [
         // 'local' agrega el detalle técnico a los errores 500.
         // Hosting: SIEMPRE 'production'.
         'env' => 'local',
-        // Dirección del sitio, sin "/" al final. Hoy ningún archivo la lee:
-        // no hace falta cambiarla en el hosting.
-        'base_url' => 'http://localhost:5173',
     ],
 
     'session' => [
