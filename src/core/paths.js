@@ -13,6 +13,7 @@ export const PAGES = {
   specimenEdit: 'app/recolecta-editar.html',
   labels: 'app/etiquetas.html',
   import: 'app/importar.html',
+  accounts: 'app/cuentas.html',
   // Catálogo público, sin cuenta.
   catalog: 'catalogo/',
   // Ficha pública del QR. Termina en "/": la dirección impresa es

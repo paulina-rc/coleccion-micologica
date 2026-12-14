@@ -16,6 +16,7 @@ const NAV = [
   { id: 'recolectas', label: 'Recolectas', page: PAGES.home },
   { id: 'etiquetas', label: 'Etiquetas', page: PAGES.labels },
   { id: 'importar', label: 'Importar', page: PAGES.import, adminOnly: true },
+  { id: 'cuentas', label: 'Cuentas', page: PAGES.accounts, adminOnly: true },
 ];
 
 // Iniciales para el círculo del usuario: "Paulina Rojas Carrillo" → "PR".
