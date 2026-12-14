@@ -77,8 +77,8 @@
 }
 
 /* ---------- Columnas ---------- */
-/* Datos a la izquierda, determinavit y autoría a la derecha. Con flex-wrap
-   la columna derecha baja sola debajo en pantallas angostas. */
+/* Datos a la izquierda, la tarjeta de taxonomía y autoría a la derecha. Con
+   flex-wrap la columna derecha baja sola debajo en pantallas angostas. */
 .detail-layout {
   display: flex;
   flex-wrap: wrap;
@@ -363,7 +363,9 @@
   color: var(--text-muted);
 }
 
-/* ---------- Determinavit (etiqueta de herbario) ---------- */
+/* ---------- Tarjeta de taxonomía ---------- */
+/* Las clases conservan el nombre .determinavit, el término de las etiquetas
+   de herbario. */
 .determinavit {
   padding: 18px 20px;
   border: 1px solid var(--line);
