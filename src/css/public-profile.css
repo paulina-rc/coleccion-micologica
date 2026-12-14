@@ -1,10 +1,11 @@
 /* Ficha pública del QR (h/index.html), con el diseño del prototipo
    (qr-profile.html y record-not-available.html).
    Primero celular: se escanea desde la caja y se lee con una mano.
-   En pantallas grandes la ficha queda en una columna centrada.
+   Desde 900 px, dos columnas: fotos a la izquierda y datos a la derecha.
    Usa las variables y .btn de app.css y la lista .credits de credits.css.
    No carga specimens.css ni specimen-detail.css: son de las páginas
-   internas y la ficha tiene que pesar poco. */
+   internas y la ficha tiene que pesar poco. Tampoco catalog.css: por eso
+   el encabezado se repite aquí con sus propias clases. */
 
 /* ---------- Encabezado ---------- */
 .profile-top {
@@ -16,9 +17,9 @@
 }
 
 .profile-top__inner {
-  max-width: 600px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 12px 18px;
+  padding: 8px clamp(18px, 4vw, 56px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -26,27 +27,64 @@
 }
 
 .profile-logos {
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 12px;
+  text-decoration: none;
 }
 
 /* height fija + width auto: el width y height del HTML solo reservan la
    proporción, así la página no salta cuando cargan los logos. */
 .profile-logos img {
-  height: 28px;
+  height: 30px;
   width: auto;
 }
 .profile-logos .profile-logos__uned {
-  height: 20px;
+  height: 22px;
 }
 
+/* En el celular no cabe junto a los tres logos. */
 .profile-top__name {
-  font: 500 10px/1.3 var(--font-code);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-align: right;
-  color: var(--blue);
+  display: none;
+}
+
+.profile-top__link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.profile-top__link:hover {
+  text-decoration: underline;
+}
+/* El amarillo de app.css casi no se ve sobre blanco; el azul sí. */
+.profile-top a:focus-visible {
+  outline-color: var(--blue);
+}
+
+@media (min-width: 700px) {
+  .profile-top__inner {
+    padding-block: 12px;
+  }
+  .profile-logos {
+    gap: 16px;
+  }
+  .profile-logos img {
+    height: 38px;
+  }
+  .profile-logos .profile-logos__uned {
+    height: 28px;
+  }
+  .profile-top__name {
+    display: block;
+    padding-left: 16px;
+    border-left: 1px solid var(--gray);
+    font: 600 19px/1.8 var(--font-title);
+    color: var(--navy);
+  }
 }
 
 /* ---------- Columna ---------- */
@@ -56,47 +94,209 @@
   padding-bottom: 8px;
 }
 
-/* ---------- Foto principal ---------- */
-.profile-hero {
-  position: relative;
+.profile--wide {
+  max-width: 640px;
+}
+
+@media (min-width: 900px) {
+  .profile--wide {
+    max-width: 1600px;
+    padding: 32px clamp(18px, 4vw, 56px) 16px;
+  }
+  .profile-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(28px, 3.5vw, 56px);
+    align-items: start;
+  }
+  /* Las fotos quedan a la vista mientras se leen los datos. */
+  .profile-media {
+    position: sticky;
+    top: 24px;
+  }
+  /* El margen de los lados ya lo pone .profile--wide. */
+  .profile-info .profile-title,
+  .profile-info .profile-facts,
+  .profile-info .profile-actions,
+  .profile-info .profile-section {
+    padding-inline: 0;
+  }
+  .profile-info .profile-title {
+    padding-top: 0;
+  }
+  .profile-info .profile-warning {
+    margin-inline: 0;
+  }
+}
+
+/* ---------- Galería ---------- */
+.gallery__main {
   margin: 0;
-  /* Rayado del prototipo: se ve mientras carga la foto o si no hay. */
-  background: repeating-linear-gradient(135deg, #d3dccb 0 2px, #e3e9dc 2px 14px);
 }
 
-.profile-hero__link {
-  display: block;
+.gallery__stage {
+  position: relative;
 }
 
-.profile-hero img {
+/* La proporción va en el enlace y no en la foto: el espacio queda reservado
+   antes de que llegue (sin saltos, CLS) y también si no carga. max-height:
+   en un celular acostado la foto no ocupa toda la pantalla. */
+.gallery__link {
   display: block;
-  width: 100%;
-  /* Proporción fija: el espacio queda reservado antes de que llegue la
-     foto (sin saltos, CLS). max-height: en un celular acostado o en una
-     computadora la foto no ocupa toda la pantalla. */
   aspect-ratio: 4 / 5;
   max-height: 70vh;
+  /* Rayado del prototipo: se ve mientras carga la foto. */
+  background: repeating-linear-gradient(135deg, #d3dccb 0 2px, #e3e9dc 2px 14px);
+}
+.gallery__link img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.15s;
+}
+.gallery__link.is-loading img {
+  opacity: 0.35;
+}
+
+.gallery__nav {
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--blue);
+  box-shadow: 0 2px 8px rgba(2, 17, 53, 0.3);
+  cursor: pointer;
+}
+.gallery__nav--prev {
+  left: 12px;
+}
+.gallery__nav--next {
+  right: 12px;
+}
+.gallery__nav:hover {
+  background: var(--blue);
+  color: var(--white);
+}
+.gallery__nav:focus-visible,
+.gallery__thumb:focus-visible,
+.gallery__link:focus-visible {
+  outline-color: var(--blue);
+}
+
+.gallery__caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 18px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.gallery__counter {
+  flex: none;
+  font-family: var(--font-code);
+  font-weight: 500;
+}
+
+/* Celular: una tira que se desliza de lado. El padding de arriba y abajo
+   deja sitio al contorno del foco, que si no quedaría cortado. */
+.gallery__thumbs {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 18px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 18px;
+  list-style: none;
+}
+.gallery__thumbs li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.gallery__thumb {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  display: block;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background: repeating-linear-gradient(135deg, #d3dccb 0 2px, #e3e9dc 2px 14px) padding-box;
+  cursor: pointer;
+}
+.gallery__thumb[aria-current='true'] {
+  border-color: var(--blue);
+}
+.gallery__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
   object-fit: cover;
 }
 
-.profile-hero--empty {
+.gallery__missing {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  text-align: center;
+  font-size: 13px;
+  color: #4a3626;
+}
+.gallery__thumb .gallery__missing {
+  padding: 0;
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+.gallery__empty {
+  position: relative;
   height: 200px;
   display: grid;
   place-items: center;
+  background: repeating-linear-gradient(135deg, #d3dccb 0 2px, #e3e9dc 2px 14px);
   color: #4a3626;
   font-size: 13px;
 }
 
-.profile-hero__credit {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  max-width: calc(100% - 28px);
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.85);
-  color: #4a3626;
-  font-size: 11px;
+@media (min-width: 900px) {
+  /* contain: aquí sobra espacio y la foto se ve completa, también las
+     verticales del celular. */
+  .gallery__link {
+    aspect-ratio: 4 / 3;
+    max-height: none;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--blue-soft);
+  }
+  .gallery__link img {
+    object-fit: contain;
+  }
+  .gallery__empty {
+    border-radius: 10px;
+  }
+  .gallery__caption {
+    padding-inline: 0;
+  }
+  .gallery__thumbs {
+    flex-wrap: wrap;
+    padding-inline: 0;
+    overflow: visible;
+  }
+  .gallery__thumb {
+    width: 92px;
+    height: 92px;
+  }
 }
 
 /* Etiqueta amarilla con el código, como si colgara de la foto. */
@@ -229,6 +429,75 @@
   overflow-wrap: anywhere;
 }
 
+/* ---------- Botones ---------- */
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 16px 18px 0;
+}
+/* En app.css el botón de borde es verde; aquí es azul, como en la portada. */
+.profile-actions .btn--outline {
+  height: 44px;
+  border-color: var(--blue);
+  border-radius: 6px;
+  color: var(--blue);
+}
+.profile-actions .btn--outline:hover {
+  background: var(--blue);
+  color: var(--white);
+}
+.profile-actions__link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+.profile-actions :focus-visible {
+  outline-color: var(--blue);
+}
+
+/* ---------- QR (solo en computadora, ver ficha.js) ---------- */
+.profile-qr {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.profile-qr__image {
+  flex: none;
+  border: 1px solid var(--gray);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--white);
+}
+.profile-qr__image svg {
+  display: block;
+  width: 132px;
+  height: 132px;
+}
+.profile-qr__title {
+  margin: 0 0 8px;
+  font: 600 19px/1.25 var(--font-title);
+  color: var(--blue);
+}
+.profile-qr__code {
+  display: inline-block;
+  padding: 3px 7px;
+  background: var(--yellow);
+  color: var(--navy);
+  font: 600 12px/1.3 var(--font-code);
+}
+.profile-qr__text {
+  max-width: 34em;
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
 /* ---------- Secciones ---------- */
 .profile-section {
   padding: 22px 18px 4px;
@@ -250,6 +519,12 @@
 @media (min-width: 520px) {
   .profile-traits {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Con la ficha en dos columnas, la de los datos es angosta hasta 1400 px. */
+@media (min-width: 900px) and (max-width: 1399px) {
+  .profile-traits {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -318,66 +593,6 @@
   margin: 0;
 }
 
-/* ---------- Fotos ---------- */
-.profile-photos {
-  display: flex;
-  gap: 10px;
-  margin: 0 -18px;
-  padding: 0 18px 6px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  list-style: none;
-}
-
-.profile-photo {
-  position: relative;
-  flex: 0 0 150px;
-  height: 150px;
-  border-radius: 14px;
-  overflow: hidden;
-  scroll-snap-align: start;
-  background: repeating-linear-gradient(135deg, #d3dccb 0 2px, #e3e9dc 2px 14px);
-}
-
-.profile-photo a {
-  display: block;
-  height: 100%;
-}
-
-.profile-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.profile-photo__kind {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  padding: 2px 8px;
-  border-radius: var(--pill);
-  background: var(--white);
-  color: var(--navy);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.profile-photo__missing {
-  height: 100%;
-  display: grid;
-  place-items: center;
-  padding: 10px;
-  text-align: center;
-  font-size: 12px;
-  color: #4a3626;
-}
-
-.profile-note {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
 /* ---------- Equipo ---------- */
 .profile-team {
   padding: 14px;
@@ -428,6 +643,11 @@
   display: block;
   margin-bottom: 2px;
   color: var(--navy);
+}
+
+/* Solo se ve en el PDF (@media print, al final). */
+.profile-print-foot {
+  display: none;
 }
 
 /* ---------- Pie ---------- */
@@ -591,4 +811,158 @@ body.is-unavailable {
 }
 .profile-off__link:hover {
   color: var(--yellow);
+}
+
+/* ---------- PDF ("Descargar PDF" o imprimir) ---------- */
+@page {
+  margin: 1.5cm;
+}
+
+@media print {
+  body {
+    background: var(--white);
+  }
+
+  .profile-top__link,
+  .profile-actions,
+  .gallery__nav,
+  .gallery__counter,
+  .profile-foot {
+    display: none;
+  }
+
+  /* Los navegadores no imprimen los fondos; estos sí hacen falta. */
+  .profile-top,
+  .profile-code,
+  .profile-code::before,
+  .profile-ident::before,
+  .profile-qr__code,
+  .credits__avatar {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .profile-top__inner {
+    padding: 0 0 8px;
+  }
+  .profile-top__name {
+    display: block;
+    font: 600 14pt var(--font-title);
+    color: var(--navy);
+  }
+
+  /* Una columna, al ancho de la hoja. */
+  .profile--wide {
+    max-width: none;
+    padding: 0;
+  }
+  .profile-layout {
+    display: block;
+  }
+  .profile-media {
+    position: static;
+    padding-top: 16px;
+  }
+  .profile-info .profile-title,
+  .profile-info .profile-facts,
+  .profile-info .profile-section {
+    padding-inline: 0;
+  }
+  .profile-info .profile-warning {
+    margin-inline: 0;
+  }
+
+  /* La foto completa; debajo, todas las miniaturas. */
+  .gallery__link {
+    height: 9cm;
+    aspect-ratio: auto;
+    max-height: 9cm;
+    background: none;
+  }
+  .gallery__link img {
+    object-fit: contain;
+    opacity: 1;
+  }
+  .gallery__caption {
+    padding-inline: 0;
+  }
+  .gallery__thumbs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    padding-inline: 0;
+    overflow: visible;
+  }
+  .gallery__thumb,
+  .gallery__thumb[aria-current='true'] {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border: 0;
+  }
+
+  .profile-qr__image svg {
+    width: 3cm;
+    height: 3cm;
+  }
+
+  /* Sin fondo de color, un borde separa los recuadros; y el sitio
+     colaborador no puede quedar en letra blanca sobre blanco. */
+  .profile-fact,
+  .profile-trait,
+  .profile-list,
+  .profile-team,
+  .profile-site {
+    border: 1px solid var(--gray);
+  }
+  .profile-site {
+    background: none;
+    color: var(--navy);
+  }
+  .profile-site span {
+    color: var(--text-muted);
+  }
+  .profile-site svg {
+    stroke: var(--green);
+  }
+
+  /* Más compacto que en pantalla: con un equipo de cinco personas, el aviso
+     y la dirección quedaban solos en una página más. */
+  .profile-info .profile-section {
+    padding-block: 14px 0;
+  }
+  .profile-team .credits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .profile-info .profile-warning {
+    margin-top: 16px;
+  }
+
+  /* Solo las piezas pequeñas se mantienen enteras. Una sección completa sí
+     se puede partir: si no, la que no cabe pasa entera a la otra página y
+     deja media hoja en blanco. */
+  .gallery__main,
+  .gallery__thumbs li,
+  .profile-qr,
+  .profile-title,
+  .profile-trait,
+  .profile-list > div,
+  .profile-team,
+  .profile-warning {
+    break-inside: avoid;
+  }
+  /* Un título no queda solo al final de una página. */
+  .profile-section__title {
+    break-after: avoid;
+  }
+
+  .profile-print-foot {
+    display: block;
+    margin: 18px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--gray);
+    font: 500 9pt/1.5 var(--font-code);
+    overflow-wrap: anywhere;
+  }
 }

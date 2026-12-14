@@ -12,7 +12,7 @@
   </head>
   <body class="public-page">
     <header class="public-top">
-      <div class="public-top__inner">
+      <div class="public-wrap public-top__inner">
         <a
           class="public-top__brand"
           href="./"
@@ -34,87 +34,221 @@
           <img src="/src/img/citted.png" alt="CITTED" width="147" height="135" />
           <span class="public-top__name">Colección <i>Micológica</i></span>
         </a>
-        <a class="public-top__link" href="catalogo/">Catálogo</a>
+        <nav class="public-nav" aria-label="Principal">
+          <a class="public-nav__link" href="catalogo/">Catálogo</a>
+          <a class="btn btn--outline public-nav__team" href="app/ingresar.html"
+            >Ingreso del equipo</a
+          >
+        </nav>
       </div>
     </header>
 
     <main>
       <section class="home-hero">
-        <div class="home-hero__text">
-          <h1 class="home-hero__title">Colección <i>Micológica</i></h1>
-          <p class="home-hero__lead">
-            Colección de referencia del proyecto de investigación «Diversidad de Macrohongos de la
-            Región Huetar Norte», de la Universidad Estatal a Distancia (UNED).
-          </p>
-          <!-- [POR CONFIRMAR: objetivo de la colección y lugar donde se conserva] -->
-          <div class="home-hero__actions">
-            <a class="btn" href="catalogo/">Ver catálogo</a>
-            <a class="home-hero__team" href="app/ingresar.html">Ingreso del equipo</a>
+        <div class="public-wrap home-hero__inner">
+          <div>
+            <p class="home-eyebrow">Región Huetar Norte · Costa Rica</p>
+            <h1 class="home-hero__title">Colección<br /><i>Micológica</i></h1>
+            <p class="home-hero__lead">
+              Colección de referencia del proyecto de investigación «Diversidad de Macrohongos de la
+              Región Huetar Norte», de la Universidad Estatal a Distancia (UNED).
+            </p>
+            <!-- [POR CONFIRMAR: objetivo de la colección y lugar donde se conserva] -->
+            <div class="home-hero__actions">
+              <a class="btn" href="catalogo/">Ver el catálogo</a>
+              <a class="btn btn--outline" href="#proyecto">Conocer el proyecto</a>
+            </div>
+          </div>
+          <!-- Los 4 cuadros reservan el espacio: las fotos llegan sin mover
+               nada. El fondo azul se ve mientras cargan, y se queda si no hay
+               fotos o si la API no responde. Los llena portada.js. -->
+          <div class="home-mosaic" id="home-mosaic" aria-busy="true">
+            <div class="home-mosaic__cell"></div>
+            <div class="home-mosaic__cell"></div>
+            <div class="home-mosaic__cell"></div>
+            <div class="home-mosaic__cell"></div>
           </div>
         </div>
-        <!-- El fondo azul se ve mientras llega la foto, y se queda si no hay
-             ninguna o si la API no responde. La foto la pone portada.js. -->
-        <div class="home-hero__photo" id="home-photo"></div>
       </section>
 
-      <!-- Cifras de la API. Si no responde, portada.js quita la fila: nunca
+      <!-- Cifras de la API. Si no responde, portada.js quita la franja: nunca
            se muestra un número que no sea real. -->
-      <dl class="home-figures" id="home-figures" aria-busy="true">
-        <div>
-          <dt>Recolectas publicadas</dt>
-          <dd data-figure="specimens"></dd>
+      <div class="home-figures" id="home-figures" aria-busy="true">
+        <dl class="public-wrap home-figures__list">
+          <div>
+            <dt>Recolectas publicadas</dt>
+            <dd data-figure="specimens"></dd>
+          </div>
+          <div>
+            <dt>Órdenes</dt>
+            <dd data-figure="orders"></dd>
+          </div>
+          <div>
+            <dt>Giras de campo</dt>
+            <dd data-figure="trips"></dd>
+          </div>
+          <div>
+            <dt>Recolectas con fotografía</dt>
+            <dd data-figure="photos"></dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- [POR CONFIRMAR con Stephanie] Resumen del formulario del proyecto (Rev. 3, 12-05-2026): objetivo general, objetivos específicos y fechas. -->
+      <section class="home-section" id="proyecto" aria-labelledby="proyecto-title">
+        <div class="public-wrap home-columns">
+          <div>
+            <p class="home-eyebrow">El proyecto</p>
+            <h2 class="home-title" id="proyecto-title">
+              Diversidad de Macrohongos de la Región Huetar Norte
+            </h2>
+            <p class="home-project__text">
+              Busca fortalecer el conocimiento científico sobre la biodiversidad de los macrohongos
+              de la región mediante la recolección, la preservación, la colección y la capacitación.
+            </p>
+            <p class="home-project__meta">
+              Cátedra de Ciencias Biológicas (ECEN) y CITTED · febrero 2026 – febrero 2028
+            </p>
+          </div>
+          <ol class="home-goals">
+            <li>
+              <span class="home-goals__number" aria-hidden="true">01</span>
+              <div>
+                <h3>Colección de referencia</h3>
+                <p>
+                  Identificar las especies de la región y conservar las muestras en una colección en
+                  el CITTED.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="home-goals__number" aria-hidden="true">02</span>
+              <div>
+                <h3>Divulgación</h3>
+                <p>
+                  Talleres sobre el estudio de los macrohongos para personas egresadas y la
+                  comunidad cercana al CITTED.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="home-goals__number" aria-hidden="true">03</span>
+              <div>
+                <h3>Docencia</h3>
+                <p>
+                  Usar la colección y sus fichas como recurso didáctico en clases de teoría y
+                  laboratorio.
+                </p>
+              </div>
+            </li>
+          </ol>
         </div>
-        <div>
-          <dt>Órdenes</dt>
-          <dd data-figure="orders"></dd>
-        </div>
-        <div>
-          <dt>Giras de campo</dt>
-          <dd data-figure="trips"></dd>
-        </div>
-      </dl>
+      </section>
 
       <section
-        class="home-sample"
-        id="home-sample"
-        aria-labelledby="home-sample-title"
+        class="home-section home-section--white"
+        id="home-recent"
+        aria-labelledby="home-recent-title"
         aria-busy="true"
       >
-        <div class="home-sample__head">
-          <h2 class="home-sample__title" id="home-sample-title">Recolectas</h2>
-          <a class="home-sample__all" href="catalogo/">Ver todas</a>
+        <div class="public-wrap">
+          <div class="home-recent__head">
+            <h2 class="home-title" id="home-recent-title">Recolectas recientes</h2>
+            <!-- portada.js agrega cuántas son -->
+            <a class="home-recent__all" href="catalogo/"
+              ><span id="home-recent-all">Ver el catálogo</span>
+              <span aria-hidden="true">→</span></a
+            >
+          </div>
+          <ul class="catalog-grid" id="home-recent-grid">
+            <li class="catalog-card catalog-card--skeleton">
+              <div class="catalog-card__media"></div>
+              <div class="catalog-card__body"></div>
+            </li>
+            <li class="catalog-card catalog-card--skeleton">
+              <div class="catalog-card__media"></div>
+              <div class="catalog-card__body"></div>
+            </li>
+            <li class="catalog-card catalog-card--skeleton">
+              <div class="catalog-card__media"></div>
+              <div class="catalog-card__body"></div>
+            </li>
+            <li class="catalog-card catalog-card--skeleton">
+              <div class="catalog-card__media"></div>
+              <div class="catalog-card__body"></div>
+            </li>
+            <li class="catalog-card catalog-card--skeleton">
+              <div class="catalog-card__media"></div>
+              <div class="catalog-card__body"></div>
+            </li>
+            <li class="catalog-card catalog-card--skeleton">
+              <div class="catalog-card__media"></div>
+              <div class="catalog-card__body"></div>
+            </li>
+          </ul>
         </div>
-        <ul class="catalog-grid" id="home-grid">
-          <li class="catalog-card catalog-card--skeleton">
-            <div class="catalog-card__media"></div>
-            <div class="catalog-card__body"></div>
-          </li>
-          <li class="catalog-card catalog-card--skeleton">
-            <div class="catalog-card__media"></div>
-            <div class="catalog-card__body"></div>
-          </li>
-          <li class="catalog-card catalog-card--skeleton">
-            <div class="catalog-card__media"></div>
-            <div class="catalog-card__body"></div>
-          </li>
-          <li class="catalog-card catalog-card--skeleton">
-            <div class="catalog-card__media"></div>
-            <div class="catalog-card__body"></div>
-          </li>
-          <li class="catalog-card catalog-card--skeleton">
-            <div class="catalog-card__media"></div>
-            <div class="catalog-card__body"></div>
-          </li>
-          <li class="catalog-card catalog-card--skeleton">
-            <div class="catalog-card__media"></div>
-            <div class="catalog-card__body"></div>
-          </li>
-        </ul>
+      </section>
+
+      <section
+        class="home-section"
+        id="home-numbers"
+        aria-label="La colección en números"
+        aria-busy="true"
+      >
+        <div class="public-wrap">
+          <div class="home-columns">
+            <div>
+              <h2 class="home-title">La colección por orden</h2>
+              <ul class="home-orders" id="home-orders"></ul>
+            </div>
+            <div>
+              <h2 class="home-title">Estado de identificación</h2>
+              <div class="home-status__bar" id="home-status-bar" aria-hidden="true"></div>
+              <ul class="home-status__legend" id="home-status-legend"></ul>
+            </div>
+          </div>
+          <p class="home-numbers__note">Calculado con las recolectas publicadas.</p>
+        </div>
+      </section>
+
+      <!-- [POR CONFIRMAR con Stephanie] Pasos tomados del documento para colaboradores y de la forma de trabajo de las giras. -->
+      <section class="home-section home-section--navy" aria-labelledby="home-steps-title">
+        <div class="public-wrap">
+          <p class="home-eyebrow home-eyebrow--yellow">Cómo funciona</p>
+          <h2 class="home-title" id="home-steps-title">Del campo a la ficha</h2>
+          <ol class="home-steps">
+            <li>
+              <p class="home-steps__label">1 · GIRA</p>
+              <h3>Recolecta en el campo</h3>
+              <p>
+                El equipo recorre senderos existentes y registra fecha, sitio y altitud de cada
+                hongo.
+              </p>
+            </li>
+            <li>
+              <p class="home-steps__label">2 · LABORATORIO</p>
+              <h3>Descripción en el CITTED</h3>
+              <p>Al día siguiente se describe y se preserva cada recolecta.</p>
+            </li>
+            <li>
+              <p class="home-steps__label">3 · CÓDIGO</p>
+              <h3>Etiqueta con QR</h3>
+              <p>Cada recolecta recibe su código y una etiqueta con QR en su caja.</p>
+            </li>
+            <li>
+              <p class="home-steps__label">4 · FICHA</p>
+              <h3>Ficha pública</h3>
+              <p>
+                Al escanear el QR se abre su ficha: fotos, características y créditos del equipo.
+              </p>
+            </li>
+          </ol>
+        </div>
       </section>
     </main>
 
     <footer class="public-foot">
-      <div class="public-foot__inner">
+      <div class="public-wrap public-foot__inner">
         <p class="public-foot__warning">
           Esta colección es material de estudio. No use esta información para decidir si un hongo es
           comestible.
@@ -126,6 +260,10 @@
           <!-- [POR CONFIRMAR: nombre completo del CITTED] -->
           <li>CITTED</li>
         </ul>
+        <nav class="public-foot__links" aria-label="Pie de página">
+          <a href="catalogo/">Catálogo</a>
+          <a href="app/ingresar.html">Ingreso del equipo</a>
+        </nav>
       </div>
     </footer>
 

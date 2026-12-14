@@ -32,6 +32,14 @@ export function qrSvg(text) {
   return QRCode.toString(text, { ...QR_OPTIONS, type: 'svg' });
 }
 
+// El SVG se convierte en elemento con DOMParser y no con innerHTML: así
+// ningún texto se interpreta como HTML. Además el texto viene de la
+// librería, no de datos que escribió alguien.
+export function svgElement(svgText) {
+  const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+  return document.importNode(doc.documentElement, true);
+}
+
 // QR como PNG (data URL) para descargar. 1024 px alcanzan para imprimirlo
 // nítido a unos 4 cm y para pegarlo en Word, que no siempre acepta SVG.
 export function qrPngDataUrl(text) {

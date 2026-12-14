@@ -3,6 +3,8 @@
    Primero celular. Usa las variables, .btn y .field de app.css. */
 
 .public-page {
+  --public-max: 1600px;
+  --public-pad: clamp(18px, 4vw, 56px);
   /* Fondo frío de la paleta UNED; el crema es de las páginas internas. */
   background: #f5f7fb;
   display: flex;
@@ -13,8 +15,28 @@
   flex: 1;
 }
 
+/* Mismo margen a los lados en la barra, las secciones y el pie. Las franjas
+   de color van de borde a borde, con esta clase adentro. */
+.public-wrap {
+  width: 100%;
+  max-width: var(--public-max);
+  margin-inline: auto;
+  padding-inline: var(--public-pad);
+}
+
 .public-page .btn {
   border-radius: 6px;
+}
+/* En app.css el botón de borde es verde y más bajo; aquí acompaña al azul. */
+.public-page .btn--outline {
+  height: 50px;
+  border-color: var(--blue);
+  color: var(--blue);
+  font-size: 15px;
+}
+.public-page .btn--outline:hover {
+  background: var(--blue);
+  color: var(--white);
 }
 
 /* El amarillo de app.css casi no se ve sobre blanco; el azul sí. */
@@ -32,13 +54,13 @@
 }
 
 .public-top__inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 8px 18px;
+  padding-block: 8px;
+  /* Si los enlaces no caben junto a los logos, bajan de línea. */
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 4px 16px;
 }
 
 .public-top__brand {
@@ -64,17 +86,35 @@
   display: none;
 }
 
-.public-top__link {
+.public-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+.public-nav__link {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
   font-size: 15px;
   font-weight: 600;
+  text-decoration: none;
+}
+.public-nav__link:hover {
+  text-decoration: underline;
+}
+/* Página actual: el texto sigue azul; el amarillo solo subraya. */
+.public-nav__link[aria-current='page'] {
+  box-shadow: inset 0 -4px 0 var(--yellow);
+}
+.public-page .public-nav__team {
+  height: 44px;
+  font-size: 14px;
 }
 
 @media (min-width: 700px) {
   .public-top__inner {
-    padding: 12px 24px;
+    padding-block: 12px;
   }
   .public-top__brand {
     gap: 16px;
@@ -94,21 +134,27 @@
   }
 }
 
-/* ---------- Nombre y código ---------- */
-/* Sin taxón confirmado es texto de campo, no un nombre científico: va en
-   Open Sans. En los demás la cursiva la pone el <i>; "sp." queda derecho. */
+/* ---------- Nombre, estado y código ---------- */
+/* La cursiva la pone el <i>; "sp." queda derecho. */
 .catalog-name {
   margin: 0;
-  font: 600 15px/1.35 var(--font-text);
+  font: 400 16px/1.35 var(--font-science);
   color: var(--navy);
   overflow-wrap: anywhere;
 }
-.catalog-name--scientific {
-  font: 400 16px/1.35 var(--font-science);
+
+/* Sin taxón confirmado: el estado en lugar del nombre. */
+.catalog-pill {
+  align-self: flex-start;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: var(--pill);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font: 600 13px/1.4 var(--font-text);
 }
 
 .catalog-code {
-  align-self: flex-start;
   padding: 3px 7px;
   background: var(--yellow);
   color: var(--navy);
@@ -118,9 +164,9 @@
 /* ---------- Tarjetas ---------- */
 .catalog-grid {
   display: grid;
-  /* 140 px: dos por fila desde un celular de 320 px */
-  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
-  gap: 14px 12px;
+  /* 136 px: dos por fila desde un celular de 320 px */
+  grid-template-columns: repeat(auto-fill, minmax(min(136px, 100%), 1fr));
+  gap: 24px 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -132,25 +178,17 @@
 
 @media (min-width: 700px) {
   .catalog-grid {
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 32px 20px;
   }
 }
 
-/* La tarjeta entera es el enlace a la ficha. */
+/* La tarjeta entera es el enlace a la ficha. Sin fondo ni borde: la foto
+   es la que marca el espacio. */
 .catalog-card {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--gray);
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--white);
+  display: block;
   color: var(--navy);
   text-decoration: none;
-}
-a.catalog-card:hover {
-  border-color: var(--blue);
 }
 a.catalog-card:hover .catalog-name {
   color: var(--blue);
@@ -160,8 +198,16 @@ a.catalog-card:hover .catalog-name {
    en absolute para que una vertical del celular no estire la caja. */
 .catalog-card__media {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 6px;
   background: var(--blue-soft);
+}
+.catalog-card__media .catalog-code {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 0 0 6px 0;
 }
 .catalog-card__media img {
   position: absolute;
@@ -169,6 +215,15 @@ a.catalog-card:hover .catalog-name {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* El zoom es solo para quien no pidió menos movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-card__media img {
+    transition: transform 0.3s ease;
+  }
+  a.catalog-card:hover .catalog-card__media img {
+    transform: scale(1.04);
+  }
 }
 .catalog-card__no-photo {
   position: absolute;
@@ -180,11 +235,10 @@ a.catalog-card:hover .catalog-name {
 }
 
 .catalog-card__body {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px;
+  gap: 4px;
+  padding-top: 10px;
 }
 .catalog-card__meta {
   margin: 0;
@@ -197,7 +251,7 @@ a.catalog-card:hover .catalog-name {
   animation: catalog-pulse 1.4s ease-in-out infinite;
 }
 .catalog-card--skeleton .catalog-card__body {
-  min-height: 104px;
+  min-height: 60px;
 }
 @keyframes catalog-pulse {
   50% {
@@ -217,17 +271,19 @@ a.catalog-card:hover .catalog-name {
   border-top: 1px solid var(--gray);
 }
 .public-foot__inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 28px 18px 32px;
+  padding-block: 28px 32px;
   display: grid;
   gap: 20px;
+  align-items: start;
   font-size: 14px;
   line-height: 1.6;
 }
 .public-foot__warning {
   margin: 0;
-  max-width: 520px;
+  padding: 14px 16px;
+  border: 1px solid var(--yellow);
+  border-radius: 6px;
+  background: #fff6e0;
   font-weight: 600;
 }
 .public-foot__list {
@@ -236,36 +292,67 @@ a.catalog-card:hover .catalog-name {
   list-style: none;
   color: var(--text-muted);
 }
+.public-foot__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.public-foot__links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+}
 @media (min-width: 900px) {
   .public-foot__inner {
-    padding: 36px 24px;
-    grid-template-columns: 1fr auto;
-    gap: 48px;
+    padding-block: 40px;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    gap: clamp(32px, 5vw, 80px);
   }
 }
 
 /* ---------- Catálogo ---------- */
-.catalog {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 32px 18px 64px;
+.catalog-head {
+  padding-block: 28px 24px;
+  background: var(--white);
+  border-bottom: 1px solid var(--gray);
 }
-
-.catalog__title {
-  margin: 0 0 20px;
+.catalog-head__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  margin-bottom: 18px;
+}
+.catalog-head__title {
+  margin: 0;
   font: 700 38px/1.1 var(--font-title);
   color: var(--blue);
 }
+.catalog-head__count {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-muted);
+}
 
 .catalog-filters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 14px 12px;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
+}
+/* 140 px: en el celular los dos filtros van en una misma línea y las
+   tarjetas quedan más arriba. */
+.catalog-filters .field {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+.catalog-filters .catalog-filters__search {
+  flex: 2 1 340px;
 }
 .catalog-filters .field input,
 .catalog-filters .field select {
@@ -273,19 +360,13 @@ a.catalog-card:hover .catalog-name {
   border-color: #7d8699; /* 3:1 sobre blanco: el borde dice dónde se escribe */
   border-radius: 6px;
 }
-.catalog-filters__search {
-  grid-column: 1 / -1;
-}
 
-.catalog__count {
-  min-height: 1.5em;
-  margin: 18px 0 14px;
-  font-size: 14px;
-  color: var(--text-muted);
+.catalog-results {
+  padding-block: 24px 64px;
 }
 
 .catalog-notice {
-  padding: 48px 18px;
+  padding: 48px 0;
   text-align: center;
 }
 .catalog-notice p {
@@ -293,16 +374,19 @@ a.catalog-card:hover .catalog-name {
 }
 
 @media (min-width: 700px) {
-  .catalog {
-    padding: 48px 24px 88px;
+  .catalog-head {
+    padding-block: 40px 32px;
   }
-  .catalog__title {
+  .catalog-head__title {
     font-size: 50px;
   }
   .catalog-filters {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px 20px;
   }
-  .catalog-filters__search {
-    grid-column: auto;
+  .catalog-filters .field {
+    flex-basis: 200px;
+  }
+  .catalog-results {
+    padding-block: 36px 88px;
   }
 }
