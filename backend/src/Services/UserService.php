@@ -13,10 +13,11 @@ use PDOException;
 
 // Cuentas del sistema. Contrato: docs/api.md, sección "Cuentas".
 //
-// Desactivar o reiniciar una cuenta no cierra sus sesiones, porque no hace
-// falta: Guard lee la cuenta de la base en cada petición. Una cuenta
-// desactivada queda fuera en su siguiente clic, y una con la contraseña
-// reiniciada solo puede ir a cambiarla.
+// Desactivar o reiniciar una cuenta cierra sus sesiones abiertas sin tener
+// que buscarlas: Guard lee la cuenta de la base en cada petición. Una cuenta
+// desactivada queda fuera en su siguiente clic. Una con la contraseña
+// reiniciada también: la huella que guarda la sesión ya no coincide con el
+// hash de la base (Session::matchesPassword) y hay que entrar con la temporal.
 final class UserService
 {
     // Sin password_hash: ninguna respuesta lo debe llevar.

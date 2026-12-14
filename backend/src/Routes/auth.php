@@ -63,7 +63,7 @@ return function (Router $router): void {
 
         RateLimiter::clear($email);
         Database::run('UPDATE users SET last_login_at = ? WHERE id = ?', [gmdate('Y-m-d H:i:s'), $user['id']]);
-        Session::start($user['id']);
+        Session::start($user['id'], $user['password_hash']);
         return $account($user);
     });
 
@@ -94,12 +94,14 @@ return function (Router $router): void {
             throw ApiError::validation('La contraseña nueva debe ser distinta de la anterior.', 'password');
         }
 
+        $newHash = password_hash($password, PASSWORD_DEFAULT);
         // Un solo UPDATE: no puede quedar la contraseña cambiada y la marca sin quitar.
         Database::run(
             'UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?',
-            [password_hash($password, PASSWORD_DEFAULT), $user['id']]
+            [$newHash, $user['id']]
         );
-        Session::regenerate();
+        // Esta sesión sigue; las demás de la misma cuenta se cierran.
+        Session::passwordChanged($newHash);
         return Response::noContent();
     });
 };
