@@ -11,7 +11,7 @@
   </head>
   <body class="public-page">
     <header class="public-top">
-      <div class="public-top__inner">
+      <div class="public-wrap public-top__inner">
         <a
           class="public-top__brand"
           href="../"
@@ -33,83 +33,111 @@
           <img src="/src/img/citted.png" alt="CITTED" width="147" height="135" />
           <span class="public-top__name">Colección <i>Micológica</i></span>
         </a>
-        <a class="public-top__link" href="../">Inicio</a>
+        <nav class="public-nav" aria-label="Principal">
+          <a class="public-nav__link" href="./" aria-current="page">Catálogo</a>
+          <a class="btn btn--outline public-nav__team" href="../app/ingresar.html"
+            >Ingreso del equipo</a
+          >
+        </nav>
       </div>
     </header>
 
-    <main class="catalog">
-      <h1 class="catalog__title">Catálogo</h1>
+    <main>
+      <div class="catalog-head">
+        <div class="public-wrap">
+          <div class="catalog-head__row">
+            <h1 class="catalog-head__title">Catálogo</h1>
+            <p class="catalog-head__count" id="catalog-count" role="status">Cargando recolectas…</p>
+          </div>
 
-      <!-- Deshabilitado hasta que haya recolectas en las que buscar. -->
-      <fieldset class="catalog-filters" id="catalog-filters" disabled>
-        <legend class="visually-hidden">Buscar y filtrar recolectas</legend>
-        <label class="field catalog-filters__search"
-          >Buscar
-          <input
-            type="search"
-            id="catalog-search"
-            placeholder="Nombre, género, orden o código"
-            autocomplete="off"
-          />
-        </label>
-        <label class="field"
-          >Orden
-          <select id="catalog-order">
-            <option value="">Todos</option>
-          </select>
-        </label>
-        <label class="field"
-          >Identificación
-          <select id="catalog-status">
-            <option value="">Todas</option>
-          </select>
-        </label>
-      </fieldset>
+          <!-- Deshabilitado hasta que haya recolectas en las que buscar. -->
+          <fieldset class="catalog-filters" id="catalog-filters" disabled>
+            <legend class="visually-hidden">Buscar y filtrar recolectas</legend>
+            <label class="field catalog-filters__search"
+              >Buscar
+              <input
+                type="search"
+                id="catalog-search"
+                placeholder="Nombre, género, orden o código"
+                autocomplete="off"
+              />
+            </label>
+            <label class="field"
+              >Orden
+              <select id="catalog-order">
+                <option value="">Todos</option>
+              </select>
+            </label>
+            <label class="field"
+              >Identificación
+              <select id="catalog-status">
+                <option value="">Todas</option>
+              </select>
+            </label>
+          </fieldset>
+        </div>
+      </div>
 
-      <p class="catalog__count" id="catalog-count" role="status">Cargando recolectas…</p>
+      <div class="public-wrap catalog-results">
+        <!-- Error, catálogo vacío o búsqueda sin resultados. Lo llena catalogo.js. -->
+        <div class="catalog-notice" id="catalog-notice" role="alert" hidden></div>
 
-      <!-- Error, catálogo vacío o búsqueda sin resultados. Lo llena catalogo.js. -->
-      <div class="catalog-notice" id="catalog-notice" role="alert" hidden></div>
-
-      <!-- El esqueleto ya está en el HTML: se ve antes de que llegue el JavaScript. -->
-      <ul class="catalog-grid" id="catalog-grid" aria-busy="true">
-        <li class="catalog-card catalog-card--skeleton">
-          <div class="catalog-card__media"></div>
-          <div class="catalog-card__body"></div>
-        </li>
-        <li class="catalog-card catalog-card--skeleton">
-          <div class="catalog-card__media"></div>
-          <div class="catalog-card__body"></div>
-        </li>
-        <li class="catalog-card catalog-card--skeleton">
-          <div class="catalog-card__media"></div>
-          <div class="catalog-card__body"></div>
-        </li>
-        <li class="catalog-card catalog-card--skeleton">
-          <div class="catalog-card__media"></div>
-          <div class="catalog-card__body"></div>
-        </li>
-        <li class="catalog-card catalog-card--skeleton">
-          <div class="catalog-card__media"></div>
-          <div class="catalog-card__body"></div>
-        </li>
-        <li class="catalog-card catalog-card--skeleton">
-          <div class="catalog-card__media"></div>
-          <div class="catalog-card__body"></div>
-        </li>
-        <li class="catalog-card catalog-card--skeleton">
-          <div class="catalog-card__media"></div>
-          <div class="catalog-card__body"></div>
-        </li>
-        <li class="catalog-card catalog-card--skeleton">
-          <div class="catalog-card__media"></div>
-          <div class="catalog-card__body"></div>
-        </li>
-      </ul>
+        <!-- El esqueleto ya está en el HTML: se ve antes de que llegue el JavaScript. -->
+        <ul class="catalog-grid" id="catalog-grid" aria-busy="true">
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+          <li class="catalog-card catalog-card--skeleton">
+            <div class="catalog-card__media"></div>
+            <div class="catalog-card__body"></div>
+          </li>
+        </ul>
+      </div>
     </main>
 
     <footer class="public-foot">
-      <div class="public-foot__inner">
+      <div class="public-wrap public-foot__inner">
         <p class="public-foot__warning">
           Esta colección es material de estudio. No use esta información para decidir si un hongo es
           comestible.
@@ -121,6 +149,10 @@
           <!-- [POR CONFIRMAR: nombre completo del CITTED] -->
           <li>CITTED</li>
         </ul>
+        <nav class="public-foot__links" aria-label="Pie de página">
+          <a href="./">Catálogo</a>
+          <a href="../app/ingresar.html">Ingreso del equipo</a>
+        </nav>
       </div>
     </footer>
 
