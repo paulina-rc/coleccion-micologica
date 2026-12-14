@@ -14,6 +14,7 @@ export const PAGES = {
   specimenEdit: 'app/recolecta-editar.html',
   tripsSites: 'app/giras.html',
   labels: 'app/etiquetas.html',
+  reports: 'app/reportes.html',
   import: 'app/importar.html',
   accounts: 'app/cuentas.html',
   // Catálogo público, sin cuenta.
