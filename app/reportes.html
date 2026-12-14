@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- El navegador propone este título como nombre del PDF. -->
+    <title>Reporte de recolectas · Colección Micológica</title>
+    <link rel="stylesheet" href="/src/css/app.css" />
+  </head>
+  <body class="is-loading">
+    <main class="page report-page">
+      <div class="page__head">
+        <h1 class="page__title">Reporte de recolectas</h1>
+        <button type="button" class="btn btn--yellow" id="print" disabled>Descargar PDF</button>
+      </div>
+
+      <section class="card report-filters" aria-labelledby="filters-title">
+        <h2 class="card__title" id="filters-title">Filtros</h2>
+        <!-- fieldset: se activa completo cuando llegan las recolectas.
+             Las listas las llena reportes.js. -->
+        <fieldset class="report-filters__fields" id="filters" disabled>
+          <legend class="visually-hidden">Recolectas que entran en el reporte</legend>
+          <div class="field">
+            <label for="filter-trip">Gira</label>
+            <select id="filter-trip"></select>
+          </div>
+          <div class="field">
+            <label for="filter-site">Sitio</label>
+            <select id="filter-site"></select>
+          </div>
+          <div class="field">
+            <label for="filter-order">Orden</label>
+            <select id="filter-order"></select>
+          </div>
+          <div class="field">
+            <label for="filter-family">Familia</label>
+            <select id="filter-family"></select>
+          </div>
+          <div class="field">
+            <label for="filter-identification">Estado de identificación</label>
+            <select id="filter-identification"></select>
+          </div>
+          <div class="field">
+            <label for="filter-publication">Publicación</label>
+            <select id="filter-publication"></select>
+          </div>
+          <div class="field">
+            <label for="filter-from">Fecha desde</label>
+            <input type="text" id="filter-from" placeholder="Sin límite" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="filter-to">Fecha hasta</label>
+            <input type="text" id="filter-to" placeholder="Sin límite" autocomplete="off" />
+          </div>
+        </fieldset>
+        <button type="button" class="btn btn--outline" id="clear-filters" hidden>
+          Quitar filtros
+        </button>
+      </section>
+
+      <!-- Cargando, sin resultados o error. role="status": el lector de
+           pantalla lo anuncia apenas aparece. -->
+      <p id="report-message" role="status" hidden></p>
+
+      <!-- El reporte: lo único que sale en el PDF (ver reports.css) -->
+      <article class="card report" id="report" aria-labelledby="report-title" hidden>
+        <header class="report__head">
+          <h2 class="report__title" id="report-title">
+            Reporte de recolectas · Colección Micológica
+          </h2>
+          <p class="report__filters" id="report-filters"></p>
+          <p class="report__date" id="report-date"></p>
+        </header>
+
+        <dl class="report__summary" id="report-summary"></dl>
+
+        <!-- tabindex: en celular la tabla se desplaza hacia los lados y
+             también se tiene que poder con el teclado. -->
+        <div
+          class="report__table-wrap"
+          id="report-table-wrap"
+          role="region"
+          aria-labelledby="report-title"
+          tabindex="0"
+        >
+          <table class="report__table">
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Gira</th>
+                <th scope="col">Sitio</th>
+                <th scope="col">Identificación</th>
+                <th scope="col">Estado de identificación</th>
+                <th scope="col">Publicación</th>
+              </tr>
+            </thead>
+            <tbody id="report-rows"></tbody>
+          </table>
+        </div>
+      </article>
+    </main>
+
+    <script type="module" src="/src/pages/reportes.js"></script>
+  </body>
+</html>
