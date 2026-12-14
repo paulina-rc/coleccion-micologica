@@ -7,17 +7,18 @@
 //
 // Esta página no importa supabase-js ni auth-guard: carga lo mínimo
 // (src/api/public.js). Las piezas de la ficha están en
-// src/specimens/profile-sections.js; esta página solo las ordena.
+// src/specimens/profile-sections.js y las fotos en profile-gallery.js;
+// esta página solo las ordena.
 import '../css/public-profile.css';
 import { PAGES, PUBLIC_KEY, url } from '../core/paths.js';
 import { getPublicSpecimen } from '../api/public.js';
+import { profileGallery } from '../specimens/profile-gallery.js';
 import {
-  profileHero,
   profileTitle,
   profileFacts,
+  profileActions,
   traitsSection,
   fieldSection,
-  photosSection,
   teamSection,
   profileWarning,
 } from '../specimens/profile-sections.js';
@@ -106,21 +107,80 @@ function groupByRole(people) {
   return byRole;
 }
 
+// El mismo QR de la etiqueta, para pasar la ficha al celular. Solo en
+// computadora: en el celular la persona llegó escaneándolo, así que no le
+// sirve. Por eso qr.js se importa aquí y no arriba: el celular no descarga
+// la librería qrcode.
+async function addQrCard(media) {
+  if (!window.matchMedia('(min-width: 900px)').matches) return;
+  try {
+    const { profileUrl, qrSvg, svgElement } = await import('../qr/qr.js');
+    // La clave es lo que sigue al código en ?c=. Con los mismos datos y la
+    // misma función, el QR sale idéntico al de la etiqueta impresa.
+    const token = key.slice(code.length + 1);
+    const svg = svgElement(await qrSvg(profileUrl(code, token)));
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `Código QR de la ficha de ${code}`);
+
+    const image = el('div', 'profile-qr__image');
+    image.append(svg);
+
+    const title = el('h2', 'profile-qr__title', 'Código QR de esta recolecta');
+    title.id = 'profile-qr-title';
+    const text = el('div');
+    text.append(
+      title,
+      el('span', 'profile-qr__code', code),
+      el(
+        'p',
+        'profile-qr__text',
+        'Es el mismo de la etiqueta de la caja. Escanéelo con el celular para abrir esta ficha.'
+      )
+    );
+
+    const card = el('aside', 'profile-qr');
+    card.setAttribute('aria-labelledby', title.id);
+    card.append(image, text);
+    media.append(card);
+  } catch (error) {
+    // Es un extra: sin él, la ficha sigue completa.
+    console.error('No se pudo mostrar el código QR', error);
+  }
+}
+
+// Solo sale en el PDF: en papel, quien lo lee necesita saber de dónde salió.
+function printFoot() {
+  const address = new URL(url(PAGES.profile, { c: key }), window.location.origin).href;
+  return el('p', 'profile-print-foot', `${code} · ${address}`);
+}
+
 function showProfile(specimen) {
   const people = groupByRole(specimen.people);
   const { section: title, name } = profileTitle(specimen);
   document.title = `${specimen.code} · ${name} · Colección Micológica`;
 
-  done(
-    profileHero(specimen, name, people.photographer ?? []),
-    title,
-    profileFacts(specimen),
-    traitsSection(specimen),
-    fieldSection(specimen),
-    photosSection(specimen.photos, name),
-    teamSection(people, specimen.site),
-    profileWarning()
+  const media = el('div', 'profile-media');
+  media.append(profileGallery(specimen, name, people.photographer ?? []));
+
+  const info = el('div', 'profile-info');
+  info.append(
+    ...[
+      title,
+      profileFacts(specimen),
+      profileActions(),
+      traitsSection(specimen),
+      fieldSection(specimen),
+      teamSection(people, specimen.site),
+      profileWarning(),
+    ].filter(Boolean)
   );
+
+  const layout = el('div', 'profile-layout');
+  layout.append(media, info);
+  // Solo la ficha usa el ancho: el error y "no disponible" siguen angostos.
+  main.classList.add('profile--wide');
+  done(layout, printFoot());
+  addQrCard(media);
 
   document.querySelector('#team-link').href = teamUrl();
   document.querySelector('#profile-foot').hidden = false;

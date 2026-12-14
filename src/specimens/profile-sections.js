@@ -1,6 +1,6 @@
 // Partes de la ficha pública del QR (h/), en el orden del prototipo:
-// foto principal, nombre, datos rápidos, "Cómo reconocerlo", "En el
-// campo", fotos, equipo y el aviso de no consumo.
+// nombre, datos rápidos, botones, "Cómo reconocerlo", "En el campo",
+// equipo y el aviso de no consumo. Las fotos están en profile-gallery.js.
 //
 // Reciben lo que devuelve public_specimen (03_public_functions.sql), que
 // ya viene sin coordenadas, sin propietario, sin localidad exacta y sin
@@ -16,7 +16,7 @@ import { formatDate, IDENTIFICATION_STATUS } from '../core/labels.js';
 import { fillSpecimenName } from './specimen-name.js';
 import { altitudeText } from './detail-sections.js';
 import { createCreditsList } from './detail-aside.js';
-import { photoUrls, PHOTO_KINDS } from '../photos/photo-paths.js';
+import { PAGES, url } from '../core/paths.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -91,51 +91,6 @@ export function profileTitle(specimen) {
   return { section, name: name.textContent };
 }
 
-// ---------- Foto principal ----------
-
-function hideBrokenImage(img, text) {
-  img.addEventListener('error', () => img.replaceWith(el('span', 'profile-photo__missing', text)));
-}
-
-export function profileHero({ code, photos }, name, photographers) {
-  const hero = el('figure', 'profile-hero');
-  const photo = photos[0];
-
-  if (!photo) {
-    hero.classList.add('profile-hero--empty');
-    hero.append(el('span', '', 'Esta recolecta todavía no tiene fotos.'));
-  } else {
-    const urls = photoUrls(photo);
-    const link = el('a', 'profile-hero__link');
-    link.href = urls.full;
-    link.target = '_blank';
-    link.rel = 'noopener';
-
-    const img = el('img');
-    // Es lo primero que se ve (LCP): se pide antes que todo lo demás.
-    // srcset: en pantallas sencillas basta la miniatura de 480 px; en los
-    // celulares de alta densidad el navegador elige la grande.
-    img.src = urls.full;
-    img.srcset = `${urls.thumb} 480w, ${urls.full} 1600w`;
-    img.sizes = '(min-width: 600px) 600px, 100vw';
-    img.width = 800;
-    img.height = 1000;
-    img.alt = `Foto de ${name} (${PHOTO_KINDS[photo.kind].toLowerCase()})`;
-    img.fetchPriority = 'high';
-    img.decoding = 'async';
-    hideBrokenImage(img, 'Foto no disponible');
-    link.append(img);
-    hero.append(link);
-
-    // Crédito de la foto: su autor, o las personas con rol de fotografía.
-    const author = photo.author || photographers.join(', ');
-    if (author) hero.append(el('figcaption', 'profile-hero__credit', `Foto: ${author}`));
-  }
-
-  hero.append(el('span', 'profile-code', code));
-  return hero;
-}
-
 // ---------- Datos rápidos ----------
 
 function fact(iconName, label, value) {
@@ -154,6 +109,40 @@ export function profileFacts(specimen) {
   if (place) facts.append(fact('place', 'Lugar', place));
   if (altitude) facts.append(fact('altitude', 'Altitud', altitude));
   return facts.children.length ? facts : null;
+}
+
+// ---------- Botones ----------
+
+const DOWNLOAD_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" ${LINE}><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>`;
+
+// Las miniaturas que no se han visto todavía no se descargaron (loading
+// lazy) y saldrían en blanco en el PDF: se piden y se esperan antes de
+// imprimir. Con mala señal no se espera más de 3 segundos.
+async function printProfile() {
+  const pending = [...document.querySelectorAll('img[loading="lazy"]')];
+  for (const img of pending) img.loading = 'eager';
+  await Promise.race([
+    Promise.allSettled(pending.map((img) => img.decode())),
+    new Promise((resolve) => setTimeout(resolve, 3000)),
+  ]);
+  window.print();
+}
+
+// "Descargar PDF" abre la ventana de imprimir, que en computadoras y
+// celulares permite guardar como PDF: no hace falta ninguna librería.
+// Lo que sale en el papel está en @media print, en public-profile.css.
+export function profileActions() {
+  const pdf = el('button', 'btn btn--outline');
+  pdf.type = 'button';
+  pdf.append(icon(DOWNLOAD_ICON), 'Descargar PDF');
+  pdf.addEventListener('click', printProfile);
+
+  const catalog = el('a', 'profile-actions__link', 'Ver catálogo');
+  catalog.href = url(PAGES.catalog);
+
+  const actions = el('div', 'profile-actions');
+  actions.append(pdf, catalog);
+  return actions;
 }
 
 // ---------- Secciones con título ----------
@@ -218,41 +207,6 @@ export function fieldSection({ field, substrate, environmental_conditions }) {
     list.append(row);
   }
   return section('En el campo', list);
-}
-
-// Todas las fotos en una tira que se desliza de lado. Cada una abre la
-// foto grande en otra pestaña (se puede ampliar con los dedos y guardar).
-// Con una sola foto no aparece: ya está arriba.
-export function photosSection(photos, name) {
-  if (photos.length < 2) return null;
-
-  const list = el('ul', 'profile-photos');
-  photos.forEach((photo, index) => {
-    const urls = photoUrls(photo);
-    const kind = PHOTO_KINDS[photo.kind];
-    const link = el('a');
-    link.href = urls.full;
-    link.target = '_blank';
-    link.rel = 'noopener';
-
-    const img = el('img');
-    img.src = urls.thumb;
-    img.width = 150;
-    img.height = 150;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    img.alt = `Foto ${index + 1} de ${photos.length} de ${name} (${kind.toLowerCase()})${
-      photo.author ? `, por ${photo.author}` : ''
-    }`;
-    hideBrokenImage(img, 'Foto no disponible');
-
-    link.append(img);
-    const item = el('li', 'profile-photo');
-    item.append(link, el('span', 'profile-photo__kind', kind));
-    list.append(item);
-  });
-
-  return section('Fotos', list, el('p', 'profile-note', 'Toque una foto para verla completa.'));
 }
 
 // Equipo: quién colectó, identificó, describió y fotografió (los
