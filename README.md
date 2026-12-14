@@ -21,6 +21,7 @@ El equipo del CITTED y de la Cátedra de Ciencias Biológicas llevaba el registr
 | Giras y sitios       | Equipo            | Registrar giras; la administración crea y completa los sitios                                    |
 | Fotografías          | Equipo            | Fotos comprimidas en el navegador, guardadas en el servidor y nombradas por código de espécimen  |
 | QR y etiquetas       | Equipo            | QR en SVG o PNG y etiquetas para imprimir de uno o varios especímenes                            |
+| Reportes             | Equipo            | Listado filtrado de recolectas, listo para guardar en PDF                                        |
 | Importación          | Administración    | Carga de las recolectas del Excel del equipo, con vista previa                                   |
 | Cuentas              | Administración    | Crear cuentas, cambiar el rol, desactivarlas y reiniciar contraseñas                             |
 

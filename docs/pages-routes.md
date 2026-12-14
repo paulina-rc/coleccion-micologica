@@ -19,22 +19,23 @@ Mientras no se retire, `https://paulina-rc.github.io/coleccion-micologica/` sigu
 
 ## Páginas
 
-| Ruta                                      | Página               | ¿Pide sesión?       | Qué hace                                                                                                                                          |
-| ----------------------------------------- | -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                       | Portada              | No                  | Presentación del proyecto, cifras reales de la colección y recolectas recientes. Ver "Portada y catálogo" abajo                                   |
-| `catalogo/`                               | Catálogo             | No                  | Todas las recolectas publicadas, con buscador y filtros. Cada tarjeta abre su ficha pública                                                       |
-| `h/?c=CITTED-0077-k7f3q9`                 | Ficha pública del QR | No                  | Lo que se abre al escanear la etiqueta. Solo recolectas publicadas y sin datos sensibles. Ver "Ficha pública del QR" abajo                        |
-| `404.html`                                | No encontrada        | No                  | La muestra el hosting cuando una dirección no existe (`ErrorDocument` en `public/.htaccess`)                                                      |
-| `app/ingresar.html`                       | Iniciar sesión       | No                  | Correo y contraseña. Si se llegó desde otra página, vuelve a ella después de ingresar (`?next=`)                                                  |
-| `app/cambiar-contrasena.html`             | Cambiar contraseña   | Sí                  | Obligatoria en el primer ingreso (contraseña temporal). También desde el menú de la cuenta                                                        |
-| `app/recolectas.html`                     | Recolectas           | Sí                  | Página de inicio después de ingresar. Tarjetas con buscador y filtros por estado, orden, familia, gira y sitio                                    |
-| `app/recolecta-editar.html`               | Nueva recolecta      | Sí                  | Formulario para registrar una recolecta. El código CITTED se asigna al guardar                                                                    |
-| `app/recolecta-editar.html?c=CITTED-0077` | Editar recolecta     | Sí                  | El mismo formulario con los datos de esa recolecta. Aquí se suben y se quitan sus fotos                                                           |
-| `app/recolecta.html?c=CITTED-0077`        | Detalle              | Sí                  | Todos los datos de una recolecta, sus fotos y otras del mismo taxón. Las tarjetas del listado abren aquí. Ver "Bloque del QR en el detalle" abajo |
-| `app/giras.html`                          | Giras y sitios       | Sí                  | Ver y registrar giras y sitios. Los sitios los crea y edita la administración. Ver "Giras y sitios" abajo                                         |
-| `app/etiquetas.html`                      | Etiquetas            | Sí                  | Elegir recolectas e imprimir sus etiquetas con QR. También en el menú. Ver "Etiquetas" abajo                                                      |
-| `app/importar.html`                       | Importar Excel       | Sí (administración) | Cargar recolectas desde el Excel del equipo ([importacion.md](importacion.md))                                                                    |
-| `app/cuentas.html`                        | Cuentas              | Sí (administración) | Crear cuentas, cambiar el rol, activarlas o desactivarlas y reiniciar contraseñas. Ver "Cuentas" abajo                                            |
+| Ruta                                      | Página                | ¿Pide sesión?       | Qué hace                                                                                                                                          |
+| ----------------------------------------- | --------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                       | Portada               | No                  | Presentación del proyecto, cifras reales de la colección y recolectas recientes. Ver "Portada y catálogo" abajo                                   |
+| `catalogo/`                               | Catálogo              | No                  | Todas las recolectas publicadas, con buscador y filtros. Cada tarjeta abre su ficha pública                                                       |
+| `h/?c=CITTED-0077-k7f3q9`                 | Ficha pública del QR  | No                  | Lo que se abre al escanear la etiqueta. Solo recolectas publicadas y sin datos sensibles. Ver "Ficha pública del QR" abajo                        |
+| `404.html`                                | No encontrada         | No                  | La muestra el hosting cuando una dirección no existe (`ErrorDocument` en `public/.htaccess`)                                                      |
+| `app/ingresar.html`                       | Iniciar sesión        | No                  | Correo y contraseña. Si se llegó desde otra página, vuelve a ella después de ingresar (`?next=`)                                                  |
+| `app/cambiar-contrasena.html`             | Cambiar contraseña    | Sí                  | Obligatoria en el primer ingreso (contraseña temporal). También desde el menú de la cuenta                                                        |
+| `app/recolectas.html`                     | Recolectas            | Sí                  | Página de inicio después de ingresar. Tarjetas con buscador y filtros por estado, orden, familia, gira y sitio                                    |
+| `app/recolecta-editar.html`               | Nueva recolecta       | Sí                  | Formulario para registrar una recolecta. El código CITTED se asigna al guardar                                                                    |
+| `app/recolecta-editar.html?c=CITTED-0077` | Editar recolecta      | Sí                  | El mismo formulario con los datos de esa recolecta. Aquí se suben y se quitan sus fotos                                                           |
+| `app/recolecta.html?c=CITTED-0077`        | Detalle               | Sí                  | Todos los datos de una recolecta, sus fotos y otras del mismo taxón. Las tarjetas del listado abren aquí. Ver "Bloque del QR en el detalle" abajo |
+| `app/giras.html`                          | Giras y sitios        | Sí                  | Ver y registrar giras y sitios. Los sitios los crea y edita la administración. Ver "Giras y sitios" abajo                                         |
+| `app/etiquetas.html`                      | Etiquetas             | Sí                  | Elegir recolectas e imprimir sus etiquetas con QR. También en el menú. Ver "Etiquetas" abajo                                                      |
+| `app/reportes.html`                       | Reporte de recolectas | Sí                  | Listado de recolectas con filtros y resumen, para guardar en PDF. También en el menú. Ver "Reporte de recolectas" abajo                           |
+| `app/importar.html`                       | Importar Excel        | Sí (administración) | Cargar recolectas desde el Excel del equipo ([importacion.md](importacion.md))                                                                    |
+| `app/cuentas.html`                        | Cuentas               | Sí (administración) | Crear cuentas, cambiar el rol, activarlas o desactivarlas y reiniciar contraseñas. Ver "Cuentas" abajo                                            |
 
 Previstas, todavía sin página: notificaciones (avisos cuando otra persona modifica una recolecta), selecciones de recolectas para estudiantes y su lista pública (`s/?k=`). La base ya tiene sus tablas.
 
@@ -176,6 +177,22 @@ La página muestra este mismo aviso arriba de la vista previa (no se imprime).
 - El QR (`src/qr/qr.js`) usa nivel de corrección Q (recupera cerca del 25 % del código si la etiqueta se mancha o se dobla) y un margen de 4 módulos de zona blanca.
 - El dominio de la dirección sale de `window.location` y la ruta de `BASE_URL`: el QR lleva la dirección desde la que se abrió la página de etiquetas. Por eso las etiquetas definitivas se imprimen solo desde la dirección principal del hosting, nunca desde `localhost` ([despliegue.md](despliegue.md), paso 2.1).
 - Nunca se imprimió una etiqueta con la dirección de GitHub Pages: no hace falta ninguna redirección desde ahí. Qué hacer si cambia el hosting: [migracion.md](migracion.md).
+
+## Reporte de recolectas
+
+`app/reportes.html` (`src/pages/reportes.js`) arma un listado de recolectas para guardar en PDF. Es para todo el personal, con el enlace "Reportes" del menú.
+
+- **Qué filtra:** gira, sitio, orden, familia, estado de identificación, publicación y fecha de recolecta (desde y hasta). Los filtros se combinan; sin ninguno, salen todas. Con un límite de fecha puesto, las recolectas sin fecha no entran.
+- **Qué lleva:** los filtros elegidos, la fecha en que se generó, un resumen (total, publicadas, en investigación y cuántas por estado de identificación) y una tabla ordenada por código con fecha, gira, sitio, identificación, estado de identificación y publicación.
+- **Qué no lleva:** localidad, coordenadas, propietarios ni créditos, porque el PDF puede salir del equipo. Sí lleva el nombre del sitio y las recolectas en investigación: para compartir solo las publicadas, usar el filtro "Publicación".
+
+Cómo guardarlo:
+
+1. Elegir los filtros y revisar el reporte en la página.
+2. "Descargar PDF" abre la ventana de imprimir. Si ningún filtro da resultados, el botón queda desactivado.
+3. Elegir "Guardar como PDF" como impresora.
+
+Sale en hoja carta con margen de 1,5 cm, sin el menú ni los filtros. El encabezado de la tabla se repite en cada hoja. Lo que sale en el papel está en `@media print` de `src/css/reports.css`.
 
 ## Secciones del formulario de recolecta
 
