@@ -12,6 +12,7 @@
     "api": "php -S localhost:8000 backend/dev-router.php",
     "dev:phone": "vite --host --mode phone",
     "build": "vite build",
+    "build:hosting": "vite build --mode hosting",
     "preview": "vite preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
