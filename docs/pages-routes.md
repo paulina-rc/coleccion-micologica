@@ -31,6 +31,7 @@ Mientras no se retire, `https://paulina-rc.github.io/coleccion-micologica/` sigu
 | `app/recolecta-editar.html`               | Nueva recolecta      | Sí                  | Formulario para registrar una recolecta. El código CITTED se asigna al guardar                                                                    |
 | `app/recolecta-editar.html?c=CITTED-0077` | Editar recolecta     | Sí                  | El mismo formulario con los datos de esa recolecta. Aquí se suben y se quitan sus fotos                                                           |
 | `app/recolecta.html?c=CITTED-0077`        | Detalle              | Sí                  | Todos los datos de una recolecta, sus fotos y otras del mismo taxón. Las tarjetas del listado abren aquí. Ver "Bloque del QR en el detalle" abajo |
+| `app/giras.html`                          | Giras y sitios       | Sí                  | Ver y registrar giras y sitios. Los sitios los crea y edita la administración. Ver "Giras y sitios" abajo                                         |
 | `app/etiquetas.html`                      | Etiquetas            | Sí                  | Elegir recolectas e imprimir sus etiquetas con QR. También en el menú. Ver "Etiquetas" abajo                                                      |
 | `app/importar.html`                       | Importar Excel       | Sí (administración) | Cargar recolectas desde el Excel del equipo ([importacion.md](importacion.md))                                                                    |
 | `app/cuentas.html`                        | Cuentas              | Sí (administración) | Crear cuentas, cambiar el rol, activarlas o desactivarlas y reiniciar contraseñas. Ver "Cuentas" abajo                                            |
@@ -92,6 +93,18 @@ La portada (`index.html`, `src/pages/portada.js`) y el catálogo (`catalogo/inde
 - La portada muestra cifras reales (recolectas, órdenes, giras), las recolectas recientes, la colección por orden y el estado de identificación. Si la API no responde, esas partes se quitan: nunca se muestra un número inventado.
 - El catálogo busca por nombre, género, orden o código, y filtra por orden y por estado de identificación.
 - El navegador guarda la respuesta 5 minutos: ir de la portada al catálogo no la vuelve a pedir.
+
+## Giras y sitios
+
+`app/giras.html` (`src/pages/giras.js`) es para todo el personal, con el enlace "Giras y sitios" del menú. Los sitios solo los crea y edita la administración: el profesor ve la lista con un aviso, y la API rechaza el cambio.
+
+- **Crear o editar una gira:** nombre, fechas de inicio y de fin, permiso SINAC y notas. Solo la fecha de inicio es obligatoria; sin nombre, queda como "Gira DD/MM/AAAA".
+- **Crear o editar un sitio:** nombre, provincia, cantón, distrito, coordenadas, notas y si la finca acepta aparecer en la ficha pública. No puede haber dos sitios con el mismo nombre.
+- El número de recolectas abre el listado filtrado por esa gira o ese sitio (`app/recolectas.html?gira=` o `?sitio=`).
+- No se borran giras ni sitios: si algo se escribió mal, se corrige.
+- Cambiar el nombre de un sitio no cambia las reglas de la importación (`src/import/sites-and-trips.js`).
+
+La página no muestra los propietarios de los sitios. Reglas completas en [api.md](api.md), sección "Giras y sitios".
 
 ## Cuentas
 

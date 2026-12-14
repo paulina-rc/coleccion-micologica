@@ -18,6 +18,7 @@ El equipo del CITTED y de la Cátedra de Ciencias Biológicas llevaba el registr
 | Ficha pública del QR | Cualquier persona | Ficha de estudio del espécimen publicado, sin datos sensibles. Se puede guardar en PDF           |
 | Ingreso              | Equipo            | Inicio de sesión con roles; cambio obligatorio de la contraseña temporal                         |
 | Recolectas           | Equipo            | Listado con filtros, detalle y formulario de registro y edición (mapa, GPS, créditos, taxonomía) |
+| Giras y sitios       | Equipo            | Registrar giras; la administración crea y completa los sitios                                    |
 | Fotografías          | Equipo            | Fotos comprimidas en el navegador, guardadas en el servidor y nombradas por código de espécimen  |
 | QR y etiquetas       | Equipo            | QR en SVG o PNG y etiquetas para imprimir de uno o varios especímenes                            |
 | Importación          | Administración    | Carga de las recolectas del Excel del equipo, con vista previa                                   |
