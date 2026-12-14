@@ -9,11 +9,12 @@ import { signOut, isAdmin } from './auth-guard.js';
 import { url, PAGES } from './paths.js';
 
 // Menú principal. Las páginas que todavía no existen se agregan aquí
-// cuando se construyan (giras, selecciones…).
+// cuando se construyan (selecciones…).
 // adminOnly: solo se muestra a la cuenta de administración. Es para no
 // mostrar algo que no puede usar; el permiso real lo revisa la base.
 const NAV = [
   { id: 'recolectas', label: 'Recolectas', page: PAGES.home },
+  { id: 'giras', label: 'Giras y sitios', page: PAGES.tripsSites },
   { id: 'etiquetas', label: 'Etiquetas', page: PAGES.labels },
   { id: 'importar', label: 'Importar', page: PAGES.import, adminOnly: true },
   { id: 'cuentas', label: 'Cuentas', page: PAGES.accounts, adminOnly: true },

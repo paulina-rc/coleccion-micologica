@@ -12,6 +12,7 @@ export const PAGES = {
   home: 'app/recolectas.html',
   specimen: 'app/recolecta.html',
   specimenEdit: 'app/recolecta-editar.html',
+  tripsSites: 'app/giras.html',
   labels: 'app/etiquetas.html',
   import: 'app/importar.html',
   accounts: 'app/cuentas.html',
