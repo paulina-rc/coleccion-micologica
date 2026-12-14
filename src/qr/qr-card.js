@@ -1,6 +1,6 @@
 // Bloque "Código QR" de la columna lateral del detalle: el mismo QR que
 // va en la etiqueta impresa, para revisarlo o probarlo con el celular.
-import { profileUrl, qrSvg, qrPngDataUrl } from './qr.js';
+import { profileUrl, qrSvg, qrPngDataUrl, svgElement } from './qr.js';
 import { PAGES, url } from '../core/paths.js';
 
 function el(tag, className, text) {
@@ -8,14 +8,6 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text) node.textContent = text;
   return node;
-}
-
-// El SVG se convierte en elemento con DOMParser y no con innerHTML: así
-// ningún texto se interpreta como HTML. Además el texto viene de la
-// librería, no de datos que escribió alguien.
-function svgElement(svgText) {
-  const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
-  return document.importNode(doc.documentElement, true);
 }
 
 // Botón "Descargar QR". El PNG se genera al tocarlo y no al abrir el
