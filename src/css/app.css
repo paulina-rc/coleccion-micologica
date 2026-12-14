@@ -152,6 +152,45 @@ a:hover {
   color: var(--text-muted);
 }
 
+/* Contraseña con botón para verla (src/forms/password-toggle.js) */
+.field__password {
+  position: relative;
+  display: flex;
+}
+.field__password input {
+  flex: 1;
+  min-width: 0;
+  /* Espacio para que el texto no quede debajo del ojo */
+  padding-right: 48px;
+}
+/* Edge dibuja su propio ojo: sin esto saldrían dos */
+.field__password input::-ms-reveal {
+  display: none;
+}
+.field__toggle {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.field__toggle:hover {
+  color: var(--blue);
+}
+/* Azul y hacia adentro: el amarillo general casi no se ve sobre blanco */
+.field__toggle:focus-visible {
+  outline-color: var(--blue);
+  outline-offset: -3px;
+}
+
 .alert {
   margin: 0;
   padding: 12px 14px;
