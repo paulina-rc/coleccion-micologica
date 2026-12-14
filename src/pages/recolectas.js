@@ -54,7 +54,7 @@ function el(tag, className, text) {
   return node;
 }
 
-// Tarjetas grises mientras responde Supabase. Tienen la misma forma que
+// Tarjetas grises mientras responde la API. Tienen la misma forma que
 // las reales, así la página no salta cuando llegan los datos.
 function skeletonCard() {
   const body = el('div', 'specimen-card__body');

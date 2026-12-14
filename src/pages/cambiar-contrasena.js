@@ -8,9 +8,9 @@ import { changePassword, markPasswordChanged } from '../api/auth.js';
 import { PAGES, go, url } from '../core/paths.js';
 import { showMessage, hideMessage } from '../core/messages.js';
 
-// Debe coincidir con Authentication → Sign In / Providers → Email →
-// "Minimum password length" en Supabase. Esa es la validación real
-// (en el servidor); esta solo avisa antes de enviar.
+// Debe coincidir con la regla de POST /auth/password
+// (backend/src/Routes/auth.php). Esa es la validación real (en el
+// servidor); esta solo avisa antes de enviar.
 const MIN_LENGTH = 10;
 
 const { user, profile } = await requireSession({ passwordPage: true });

@@ -8,8 +8,9 @@ use App\Db\Database;
 use App\Http\ApiError;
 
 // Importa las recolectas del Excel del equipo. Traducción de
-// import_specimens() (supabase/06_import_specimens.sql; ahí está descrita
-// la forma de cada fila, que arma src/import/).
+// import_specimens(), de la versión anterior con Supabase. La forma de cada
+// fila, que arma src/import/parse-row.js, está en docs/api.md, sección
+// "POST /imports".
 //
 // Se valida TODO antes de escribir la primera fila y se guarda en una sola
 // transacción: es más fácil corregir el Excel y volver a importar que

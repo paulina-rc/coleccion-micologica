@@ -248,7 +248,7 @@ altMinInput.addEventListener('change', checkAltitude);
 altMaxInput.addEventListener('change', checkAltitude);
 
 // GPS del celular. El navegador pide permiso la primera vez; solo funciona
-// con HTTPS o en localhost (GitHub Pages ya es HTTPS).
+// con HTTPS o en localhost (el hosting usa HTTPS).
 const GPS_ERRORS = {
   1: 'No se dio permiso para usar la ubicación. Actívelo en el navegador o marque el punto en el mapa.',
   2: 'No se pudo obtener la ubicación. Marque el punto en el mapa.',

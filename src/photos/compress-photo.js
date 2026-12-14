@@ -1,22 +1,21 @@
 // Compresión de fotos en el navegador, antes de subirlas.
 //
-// Por qué en el navegador y no en el servidor: el sistema no tiene
-// servidor propio, y las transformaciones de imagen de Supabase son de
-// los planes pagos. Además, en campo se sube con datos móviles: mandar
-// 400 KB en vez de 6 MB es la diferencia entre que suba o no.
+// Por qué en el navegador y no en el servidor: en campo se sube con datos
+// móviles, y mandar 400 KB en vez de 6 MB es la diferencia entre que suba
+// o no.
 //
 // Volver a dibujar la imagen en un <canvas> crea un archivo nuevo sin los
 // metadatos EXIF de la cámara. Eso importa: el EXIF de un celular trae
 // las coordenadas GPS exactas, y en fincas privadas no se publican.
 //
-// Este módulo no llama a Supabase: recibe un File y devuelve los archivos
+// Este módulo no llama a la API: recibe un File y devuelve los archivos
 // listos para subir (ver src/api/photos.js).
 
 // Reglas de compresión (arquitectura, sección 6; plan de mejoras, 5.3).
 const FULL_SIDE = 1600; // lado más largo de la foto grande, en px
 const THUMB_SIDE = 480; // miniatura para la galería y el listado
 const QUALITIES = [0.8, 0.7, 0.6]; // se baja solo si la foto pasa de MAX_BYTES
-const MAX_BYTES = 2 * 1024 * 1024; // límite del bucket "photos" (02_security.sql)
+const MAX_BYTES = 2 * 1024 * 1024; // igual que PhotoService::MAX_BYTES (API)
 
 // Una foto original más grande que esto probablemente no es una foto de
 // celular o cámara, y abrirla puede dejar sin memoria a un celular viejo.

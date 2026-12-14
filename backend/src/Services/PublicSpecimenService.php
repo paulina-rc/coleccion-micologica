@@ -6,8 +6,8 @@ namespace App\Services;
 
 use App\Db\Database;
 
-// Ficha pública del QR. Traducción de public_specimen()
-// (supabase/03_public_functions.sql).
+// Ficha pública del QR. Traducción de public_specimen(), de la
+// versión anterior con Supabase.
 //
 // Es una LISTA BLANCA: sale solo lo que está escrito aquí. Nunca
 // coordenadas, propietarios, localidad exacta, ubicación en la colección ni

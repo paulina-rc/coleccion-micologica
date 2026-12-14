@@ -1,7 +1,8 @@
 // Textos que se muestran en la interfaz para los valores de la base.
-// La base guarda valores en inglés (enums de 01_schema.sql); la persona ve
-// estos nombres. Están en un solo archivo para que el listado, el detalle
-// y el formulario digan siempre lo mismo.
+// La base guarda valores en inglés (enums de
+// database/migrations/001_schema.sql); la persona ve estos nombres. Están en
+// un solo archivo para que el listado, el detalle y el formulario digan
+// siempre lo mismo.
 
 // enum publication_status
 export const PUBLICATION_STATUS = {

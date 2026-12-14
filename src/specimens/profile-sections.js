@@ -2,10 +2,10 @@
 // nombre, datos rápidos, botones, "Cómo reconocerlo", "En el campo",
 // equipo y el aviso de no consumo. Las fotos están en profile-gallery.js.
 //
-// Reciben lo que devuelve public_specimen (03_public_functions.sql), que
-// ya viene sin coordenadas, sin propietario, sin localidad exacta y sin
-// ubicación en la colección. Esta página no puede mostrar lo que la base
-// no le manda.
+// Reciben lo que devuelve GET /public/specimens
+// (backend/src/Services/PublicSpecimenService.php), que ya viene sin
+// coordenadas, sin propietario, sin localidad exacta y sin ubicación en la
+// colección. Esta página no puede mostrar lo que la API no le manda.
 //
 // Regla de los vacíos: un dato vacío no se muestra, y una sección sin
 // ningún dato tampoco. Quien escanea no necesita ver "—".

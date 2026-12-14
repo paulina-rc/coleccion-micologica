@@ -2,8 +2,8 @@
 //
 // Importante: esto NO es la seguridad del sistema. Alguien podría saltarse
 // este archivo desde la consola del navegador, pero los permisos reales
-// los decide el servidor (hoy, las políticas RLS de Supabase): sin una
-// cuenta activa no le devuelve ni le deja cambiar ningún dato.
+// los decide la API (backend/src/Auth/Guard.php): sin una cuenta activa no
+// le devuelve ni le deja cambiar ningún dato.
 // Este archivo solo evita que una persona vea una página que no le
 // corresponde o que siga sin cambiar su contraseña temporal.
 import { getCurrentAccount, signOut as endSession } from '../api/auth.js';
@@ -39,7 +39,7 @@ export async function requireSession(options = {}) {
 }
 
 // Para mostrar u ocultar botones según el rol. Los permisos reales
-// los decide el servidor (hoy, is_admin() en las políticas RLS de Supabase).
+// los decide la API (Guard::requireRole() en backend/src/Auth/Guard.php).
 export function isAdmin(profile) {
   return profile.role === 'admin';
 }

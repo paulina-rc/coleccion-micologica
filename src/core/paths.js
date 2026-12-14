@@ -1,8 +1,9 @@
 // Rutas internas del sitio.
 //
-// El sitio vive en /coleccion-micologica/ en GitHub Pages y en otra ruta
-// cuando se migre. BASE_URL lo pone Vite según BASE_PATH, así que ninguna
-// redirección tiene la ruta escrita a mano.
+// El sitio vive en /coleccion-micologica/ en local y en la raíz del dominio
+// en el hosting (npm run build:hosting). BASE_URL lo pone Vite según el modo
+// (ver vite.config.js), así que ninguna redirección tiene la ruta escrita a
+// mano.
 const BASE = import.meta.env.BASE_URL;
 
 export const PAGES = {
@@ -21,12 +22,14 @@ export const PAGES = {
   profile: 'h/',
 };
 
-// Formato del código de recolecta. Es el mismo que revisa la base
-// (check de specimens.code); si el formato cambia, se cambia en los dos.
+// Formato del código de recolecta. También lo revisan la base
+// (specimens_code_check, en database/migrations/001_schema.sql) y la API
+// (SpecimenService::CODE_PATTERN); si el formato cambia, se cambia en los tres.
 export const SPECIMEN_CODE = /^CITTED-[0-9]{4}$/;
 
-// Código + clave del QR ("CITTED-0077-k7f3q9"). Es la misma expresión de
-// public_specimen en 03_public_functions.sql. El primer grupo es el código.
+// Código + clave del QR ("CITTED-0077-k7f3q9"). Es la misma expresión que
+// KEY_PATTERN de backend/src/Services/PublicSpecimenService.php. El primer
+// grupo es el código.
 export const PUBLIC_KEY = /^(CITTED-[0-9]{4})-[a-z0-9]+$/;
 
 export function url(page, params) {
