@@ -5,7 +5,7 @@
 // 2. "Ficha no disponible", si no (o si la dirección está incompleta).
 // 3. Error de conexión con "Reintentar".
 //
-// Esta página no importa supabase-js ni auth-guard: carga lo mínimo
+// Esta página no carga src/api/http.js ni auth-guard: carga lo mínimo
 // (src/api/public.js). Las piezas de la ficha están en
 // src/specimens/profile-sections.js y las fotos en profile-gallery.js;
 // esta página solo las ordena.

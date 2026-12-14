@@ -5,33 +5,37 @@ Se actualiza cada vez que se agrega o cambia una página.
 
 ## Direcciones base
 
-| Entorno   | Dirección base                                       | Cuándo se usa                                                   |
-| --------- | ---------------------------------------------------- | --------------------------------------------------------------- |
-| Local     | `http://localhost:5173/coleccion-micologica/`        | Con `npm run dev`. Muestra la rama en la que se está trabajando |
-| Publicado | `https://paulina-rc.github.io/coleccion-micologica/` | GitHub Pages. Solo muestra lo que ya está en `main`             |
+| Entorno | Dirección base                                | Cuándo se usa                                                                          |
+| ------- | --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Local   | `http://localhost:5173/coleccion-micologica/` | Con `npm run api` y `npm run dev`. Muestra la rama en la que se está trabajando        |
+| Hosting | `https://DOMINIO/` [POR CONFIRMAR: dominio]   | Lo publicado con `npm run build:hosting` ([despliegue.md](despliegue.md)). Solo `main` |
 
 Para abrir una página, se une la dirección base con la ruta de la tabla.
 Ejemplo: `http://localhost:5173/coleccion-micologica/` + `app/recolecta-editar.html`.
 
-Un cambio que está en una rama (por ejemplo `feat/specimen-form`) solo se ve en local hasta que se une a `main` con un pull request.
+Un cambio que está en una rama (por ejemplo `feat/specimen-form`) solo se ve en local hasta que se une a `main` y se publica.
+
+Mientras no se retire, `https://paulina-rc.github.io/coleccion-micologica/` sigue mostrando la versión anterior, con Supabase. No recibe cambios.
 
 ## Páginas
 
-| Ruta                                      | Página               | ¿Pide sesión?       | Qué hace                                                                                                                                          | Estado      |
-| ----------------------------------------- | -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `/`                                       | Raíz                 | No                  | Redirige a `app/recolectas.html`. No hay página de inicio pública                                                                                 | Paso 3      |
-| `app/ingresar.html`                       | Iniciar sesión       | No                  | Correo y contraseña. Si se llegó desde otra página, vuelve a ella después de ingresar (`?next=`)                                                  | Paso 3      |
-| `app/cambiar-contrasena.html`             | Cambiar contraseña   | Sí                  | Obligatoria en el primer ingreso (contraseña temporal). También desde el menú de la cuenta                                                        | Paso 3      |
-| `app/recolectas.html`                     | Recolectas           | Sí                  | Página de inicio después de ingresar. Tarjetas con buscador y filtros por estado, orden, familia, gira y sitio                                    | Paso 6      |
-| `app/recolecta-editar.html`               | Nueva recolecta      | Sí                  | Formulario para registrar una recolecta. El código CITTED se asigna al guardar                                                                    | Paso 4      |
-| `app/recolecta-editar.html?c=CITTED-0077` | Editar recolecta     | Sí                  | El mismo formulario con los datos de esa recolecta. Aquí se suben y se quitan sus fotos                                                           | Pasos 4 y 5 |
-| `app/recolecta.html?c=CITTED-0077`        | Detalle              | Sí                  | Todos los datos de una recolecta, sus fotos y otras del mismo taxón. Las tarjetas del listado abren aquí. Ver "Bloque del QR en el detalle" abajo | Pasos 6 y 8 |
-| `h/?c=CITTED-0077-k7f3q9`                 | Ficha pública del QR | No                  | Lo que se abre al escanear la etiqueta. Solo recolectas publicadas y sin datos sensibles. Ver "Ficha pública del QR" abajo                        | Paso 7      |
-| `app/etiquetas.html`                      | Etiquetas            | Sí                  | Elegir recolectas e imprimir sus etiquetas con QR. También en el menú. Ver "Etiquetas" abajo                                                      | Paso 8      |
-| `app/importar.html`                       | Importar Excel       | Sí (administración) | Cargar recolectas desde el Excel del equipo                                                                                                       | Paso 9      |
-| `app/notificaciones.html`                 | Notificaciones       | Sí                  | Avisos cuando otra persona modifica una recolecta propia                                                                                          | Paso 10     |
-| `app/selecciones.html`                    | Selecciones          | Sí                  | Crear grupos de recolectas para estudiantes                                                                                                       | Paso 10     |
-| `s/?k=xxxxxxxxxx`                         | Selección pública    | No                  | Lista de fichas que comparte un docente                                                                                                           | Paso 10     |
+| Ruta                                      | Página               | ¿Pide sesión?       | Qué hace                                                                                                                                          |
+| ----------------------------------------- | -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                       | Portada              | No                  | Presentación del proyecto, cifras reales de la colección y recolectas recientes. Ver "Portada y catálogo" abajo                                   |
+| `catalogo/`                               | Catálogo             | No                  | Todas las recolectas publicadas, con buscador y filtros. Cada tarjeta abre su ficha pública                                                       |
+| `h/?c=CITTED-0077-k7f3q9`                 | Ficha pública del QR | No                  | Lo que se abre al escanear la etiqueta. Solo recolectas publicadas y sin datos sensibles. Ver "Ficha pública del QR" abajo                        |
+| `404.html`                                | No encontrada        | No                  | La muestra el hosting cuando una dirección no existe (`ErrorDocument` en `public/.htaccess`)                                                      |
+| `app/ingresar.html`                       | Iniciar sesión       | No                  | Correo y contraseña. Si se llegó desde otra página, vuelve a ella después de ingresar (`?next=`)                                                  |
+| `app/cambiar-contrasena.html`             | Cambiar contraseña   | Sí                  | Obligatoria en el primer ingreso (contraseña temporal). También desde el menú de la cuenta                                                        |
+| `app/recolectas.html`                     | Recolectas           | Sí                  | Página de inicio después de ingresar. Tarjetas con buscador y filtros por estado, orden, familia, gira y sitio                                    |
+| `app/recolecta-editar.html`               | Nueva recolecta      | Sí                  | Formulario para registrar una recolecta. El código CITTED se asigna al guardar                                                                    |
+| `app/recolecta-editar.html?c=CITTED-0077` | Editar recolecta     | Sí                  | El mismo formulario con los datos de esa recolecta. Aquí se suben y se quitan sus fotos                                                           |
+| `app/recolecta.html?c=CITTED-0077`        | Detalle              | Sí                  | Todos los datos de una recolecta, sus fotos y otras del mismo taxón. Las tarjetas del listado abren aquí. Ver "Bloque del QR en el detalle" abajo |
+| `app/etiquetas.html`                      | Etiquetas            | Sí                  | Elegir recolectas e imprimir sus etiquetas con QR. También en el menú. Ver "Etiquetas" abajo                                                      |
+| `app/importar.html`                       | Importar Excel       | Sí (administración) | Cargar recolectas desde el Excel del equipo ([importacion.md](importacion.md))                                                                    |
+| `app/cuentas.html`                        | Cuentas              | Sí (administración) | Crear cuentas, cambiar el rol, activarlas o desactivarlas y reiniciar contraseñas. Ver "Cuentas" abajo                                            |
+
+Previstas, todavía sin página: notificaciones (avisos cuando otra persona modifica una recolecta), selecciones de recolectas para estudiantes y su lista pública (`s/?k=`). La base ya tiene sus tablas.
 
 ## Parámetros de las direcciones
 
@@ -40,7 +44,6 @@ Un cambio que está en una rama (por ejemplo `feat/specimen-form`) solo se ve en
 | `?c=`                  | `app/recolecta-editar.html`, `app/recolecta.html` | `?c=CITTED-0077`                         | Código de la recolecta. Siempre el código, nunca el id interno                                                  |
 | `?c=`                  | `h/`                                              | `?c=CITTED-0077-k7f3q9`                  | Código + clave del QR. Es la dirección impresa en la etiqueta: **no se puede cambiar**                          |
 | `?c=`                  | `app/etiquetas.html`                              | `?c=CITTED-0001,CITTED-0002`             | Recolectas ya marcadas, separadas por coma. La vista previa se genera sola. Los códigos mal escritos se ignoran |
-| `?k=`                  | `s/`                                              | `?k=xxxxxxxxxx`                          | Clave de una selección                                                                                          |
 | `?q=`                  | `app/recolectas.html`                             | `?q=mycena`                              | Texto del buscador. Sin tildes ni mayúsculas importan                                                           |
 | `?estado=`             | `app/recolectas.html`                             | `?estado=published`                      | Filtro rápido: `published`, `in_research` o `unidentified`. Sin el parámetro: todas                             |
 | `?orden=`, `?familia=` | `app/recolectas.html`                             | `?familia=Mycenaceae`                    | Filtro por orden o familia, con el nombre tal como está en el taxón                                             |
@@ -51,7 +54,7 @@ Los parámetros del listado se combinan (`?familia=Mycenaceae&estado=published`)
 
 ## Ficha pública del QR
 
-`h/?c=CITTED-0077-k7f3q9` no pide sesión. Los datos salen de la función `public_specimen` (`supabase/03_public_functions.sql`), que solo devuelve una lista blanca de campos.
+`h/?c=CITTED-0077-k7f3q9` no pide sesión. Los datos salen de `GET /api/v1/public/specimens/{código}-{clave}` (`backend/src/Services/PublicSpecimenService.php`), que solo devuelve una lista blanca de campos.
 
 | Se muestra                                                                       | No se muestra nunca                                    |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -62,15 +65,45 @@ Los parámetros del listado se combinan (`?familia=Mycenaceae&estado=published`)
 
 Resultados posibles:
 
-| Caso                                                                   | Qué ve la persona                                                                                     |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Recolecta publicada y clave correcta                                   | La ficha, con el aviso "Esta ficha es material de estudio…" al final                                  |
-| No publicada, clave equivocada, código inexistente o `?c=` mal escrito | "Esta ficha no está disponible". La base responde igual en todos, para no revelar qué códigos existen |
-| Sin conexión o Supabase no responde en 15 s                            | "No se pudo cargar la ficha" con el botón "Reintentar"                                                |
+| Caso                                                                   | Qué ve la persona                                                                                    |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Recolecta publicada y clave correcta                                   | La ficha, con el aviso "Esta ficha es material de estudio…" al final                                 |
+| No publicada, clave equivocada, código inexistente o `?c=` mal escrito | "Esta ficha no está disponible". La API responde igual en todos, para no revelar qué códigos existen |
+| Sin conexión o la API no responde en 15 s                              | "No se pudo cargar la ficha" con el botón "Reintentar"                                               |
 
-"Soy del equipo" abre `app/recolecta.html?c=` de esa recolecta; sin sesión, pasa primero por el inicio de sesión.
+Además de los datos, la ficha tiene:
 
-La página no carga `supabase-js`: llama a la función con `fetch` (`src/api/public.js`). Así pesa unos 17 kB de JavaScript en vez de unos 230 kB.
+| Parte          | Qué hace                                                                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Galería        | Las fotos de la recolecta, con su crédito                                                                                                 |
+| Descargar PDF  | Abre la ventana de imprimir, que permite guardar como PDF. Lo que sale en el papel está en `@media print` de `src/css/public-profile.css` |
+| Código QR      | Solo en computadora: el mismo QR de la etiqueta, para pasar la ficha al celular. En el celular no se carga la librería del QR             |
+| Ver catálogo   | Enlace al catálogo público                                                                                                                |
+| Soy del equipo | Abre `app/recolecta.html?c=` de esa recolecta; sin sesión, pasa primero por el inicio de sesión                                           |
+
+La página no carga la sesión ni `src/api/http.js`: usa solo `src/api/public.js`, para que abra rápido con la señal de campo.
+
+## Portada y catálogo
+
+La portada (`index.html`, `src/pages/portada.js`) y el catálogo (`catalogo/index.html`, `src/pages/catalogo.js`) usan una sola consulta pública, `GET /api/v1/public/catalog` (`backend/src/Services/PublicCatalogService.php`). Trae todas las recolectas publicadas y el navegador busca y filtra sin volver a preguntar.
+
+- Solo recolectas publicadas. Nunca coordenadas, localidad, sitio, propietarios ni el día exacto de la colecta (solo el mes).
+- El nombre y el orden solo se muestran si la identificación llegó a género o especie; si no, lo que anotó el equipo.
+- La portada muestra cifras reales (recolectas, órdenes, giras), las recolectas recientes, la colección por orden y el estado de identificación. Si la API no responde, esas partes se quitan: nunca se muestra un número inventado.
+- El catálogo busca por nombre, género, orden o código, y filtra por orden y por estado de identificación.
+- El navegador guarda la respuesta 5 minutos: ir de la portada al catálogo no la vuelve a pedir.
+
+## Cuentas
+
+`app/cuentas.html` (`src/pages/cuentas.js`) es solo para administración: el enlace "Cuentas" del menú solo le aparece a esa cuenta, y la API rechaza a cualquier otra.
+
+- **Crear cuenta:** correo, nombre completo y rol. La contraseña temporal se muestra una sola vez y el sistema pide cambiarla en el primer ingreso.
+- **Cambiar el rol** y **activar o desactivar** una cuenta. Tiene efecto en la siguiente petición de esa persona, sin que tenga que cerrar sesión.
+- **Reiniciar contraseña:** da una temporal nueva y cierra las sesiones abiertas de esa cuenta.
+- Nadie puede quitarse la administración ni desactivar su propia cuenta, y siempre queda al menos una cuenta de administración activa.
+- No se borran cuentas ni se cambia un correo: si se escribió mal, se desactiva y se crea otra.
+
+Reglas completas en [api.md](api.md), sección "Cuentas".
 
 ## Bloque del QR en el detalle
 
@@ -128,8 +161,8 @@ La página muestra este mismo aviso arriba de la vista previa (no se imprime).
 ### Nota técnica del QR
 
 - El QR (`src/qr/qr.js`) usa nivel de corrección Q (recupera cerca del 25 % del código si la etiqueta se mancha o se dobla) y un margen de 4 módulos de zona blanca.
-- El dominio de la dirección sale de `window.location` y la ruta de `BASE_URL`. Al migrar al hosting de la UNED, los QR nuevos apuntan solos al dominio nuevo, sin cambiar código.
-- Los QR ya impresos llevan el dominio de GitHub Pages. Esos necesitan la redirección descrita en la arquitectura.
+- El dominio de la dirección sale de `window.location` y la ruta de `BASE_URL`: el QR lleva la dirección desde la que se abrió la página de etiquetas. Por eso las etiquetas definitivas se imprimen solo desde la dirección principal del hosting, nunca desde `localhost` ([despliegue.md](despliegue.md), paso 2.1).
+- Nunca se imprimió una etiqueta con la dirección de GitHub Pages: no hace falta ninguna redirección desde ahí. Qué hacer si cambia el hosting: [migracion.md](migracion.md).
 
 ## Secciones del formulario de recolecta
 
@@ -148,5 +181,5 @@ Ejemplo: `app/recolecta-editar.html#laboratorio`.
 ## Dónde se definen las rutas en el código
 
 - `src/core/paths.js`, objeto `PAGES`: las rutas que usa el JavaScript para redirigir. Una página nueva que se abre desde el código se agrega ahí.
-- Las direcciones no llevan `/coleccion-micologica/` escrito a mano: se arman con `import.meta.env.BASE_URL`. Al migrar al hosting de la UNED no hay que cambiar ninguna.
+- Las direcciones no llevan `/coleccion-micologica/` escrito a mano: se arman con `import.meta.env.BASE_URL`. En local la base es `/coleccion-micologica/` y en el hosting `/` (`npm run build:hosting`), sin cambiar ninguna.
 - `vite.config.js` publica solo cualquier `.html` nuevo; no hay que registrarlo.

@@ -1,5 +1,5 @@
 // Búsqueda y filtros del listado de recolectas.
-// Funciones puras (no tocan la página ni Supabase): reciben datos y
+// Funciones puras (no tocan la página ni la API): reciben datos y
 // devuelven un resultado. Así se pueden probar con Vitest más adelante
 // y el listado de selecciones (paso 10) las puede volver a usar.
 

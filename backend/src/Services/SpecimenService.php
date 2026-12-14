@@ -9,7 +9,7 @@ use App\Http\ApiError;
 
 // Guarda el formulario de recolecta completo (app/recolecta-editar.html).
 // Traducción de save_specimen() y del trigger protect_specimen() de la
-// base anterior (supabase/05_save_specimen.sql y 02_security.sql).
+// versión anterior con Supabase.
 //
 // Escribe en 6 tablas más el historial, todo en UNA transacción: si algo
 // falla a la mitad no queda una recolecta incompleta.

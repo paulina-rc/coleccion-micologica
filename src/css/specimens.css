@@ -326,7 +326,7 @@
 }
 
 /* ---------- Cargando ---------- */
-/* Tarjetas grises mientras responde Supabase (plan de mejoras 4.2) */
+/* Tarjetas grises mientras responde la API (plan de mejoras 4.2) */
 .specimen-card--skeleton .specimen-card__media {
   background: #e7e3d8;
 }

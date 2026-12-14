@@ -1,54 +1,38 @@
 # Respaldos
 
-Cómo respaldar la base de datos y las fotos, y cómo comprobar que el respaldo sirve.
+Qué se respalda, dónde se guarda y cómo se comprueba que el respaldo sirve. Los comandos para el hosting están en [despliegue.md](despliegue.md), paso 7.
 
-El plan gratuito de Supabase no ofrece respaldos descargables. Los respaldos se hacen a mano.
+## Qué se respalda
+
+| Qué           | Cómo                                             | Cada cuánto                 | Resultado                    |
+| ------------- | ------------------------------------------------ | --------------------------- | ---------------------------- |
+| Base de datos | `mysqldump` en un trabajo de cron del hosting    | Todos los días              | `base-AAAA-MM-DD.sql.gz`     |
+| Fotos         | `tar` de la carpeta `public_html/fotos`, por SSH | Una vez al mes              | `fotos-AAAA-MM.tar.gz`       |
+| Copia externa | Descargar el último respaldo de la base          | Al menos una vez por semana | En los dos destinos de abajo |
+
+El de las fotos se descarga el mismo día que se hace y después se borra del servidor, porque ocupa espacio del disco del hosting.
+
+El esquema no hace falta respaldarlo aparte: está en el repositorio (`database/migrations/`). El respaldo de la base guarda las tablas y los datos.
+
+Las fotos que se suben desde la página solo existen en el servidor. Si se pierde la carpeta `fotos/` y no hay respaldo, no se pueden recuperar.
 
 ## Reglas
 
-- Frecuencia: semanal. Se conservan las 4 últimas semanales y una por mes.
-- 3 copias, en 2 medios distintos, y 1 fuera de la computadora principal.
-- Cifrados (7-Zip con AES-256), porque contienen datos de propietarios de fincas y coordenadas.
+- En el servidor se conservan los respaldos de la base de los últimos 30 días. El cron borra los más viejos solo si el respaldo del día salió bien.
+- 3 copias, en 2 medios distintos, y 1 fuera del servidor y de la computadora principal.
+- Cifrados (7-Zip con AES-256): traen los hash de las contraseñas, datos de propietarios de fincas y coordenadas.
 - **Nunca con GitHub Actions:** el repositorio es público y cualquiera podría descargar los archivos que genere una Action.
 - **Nunca en el repositorio** ni en un Drive compartido.
 - Dónde se guarda la copia externa: [POR CONFIRMAR].
 
-## Qué se respalda
+## Cómo comprobar que sirve
 
-| Qué                 | Cómo                                  | Resultado               |
-| ------------------- | ------------------------------------- | ----------------------- |
-| Base de datos       | `pg_dump` con la cadena de conexión   | `backup_AAAA-MM-DD.sql` |
-| Fotos               | Descarga del bucket `photos`          | Carpeta `photos/`       |
-| Cuentas del sistema | Lista de correos y roles (sin claves) | Anotada en el registro  |
+Un respaldo que nunca se restauró no está comprobado. Una vez al mes se restaura el último respaldo de la base en XAMPP, nunca en la base del hosting ([despliegue.md](despliegue.md), paso 7.5), y se compara la cantidad de recolectas, fotos y cuentas.
 
-Los scripts de `supabase/` ya están en el repositorio y permiten recrear la estructura de la base; el respaldo guarda los datos.
-
-## Cómo respaldar
-
-1. Instalar las herramientas de cliente de PostgreSQL en la misma versión mayor que usa Supabase [POR CONFIRMAR: versión, en Settings → Infrastructure].
-2. Copiar la cadena de conexión en Supabase → **Connect**. La contraseña de la base no se escribe en ningún archivo del proyecto.
-3. Respaldar la base:
-
-   ```bash
-   pg_dump "<cadena de conexión>" --schema=public --no-owner --no-privileges -f backup_AAAA-MM-DD.sql
-   ```
-
-4. Descargar el bucket `photos` completo, conservando las carpetas [POR CONFIRMAR: método probado, por ejemplo la CLI de Supabase].
-5. Poner los dos en una carpeta `backup_AAAA-MM-DD/`, cifrarla y copiarla a los dos destinos.
-6. Anotar el respaldo en la tabla del final.
-
-## Cómo restaurar (prueba mensual)
-
-Un respaldo que nunca se restauró no está comprobado.
-
-1. Crear una base vacía de la misma versión mayor de PostgreSQL (local o un proyecto de prueba de Supabase).
-2. Correr `01_schema.sql` a `06_import_specimens.sql` en orden, y después `05_save_specimen.sql` otra vez.
-3. Cargar los datos: `psql "<cadena de la base de prueba>" -f backup_AAAA-MM-DD.sql`.
-4. Revisar que coincida la cantidad de recolectas, personas, giras, sitios y fotos.
-5. Anotar el resultado.
+Para las fotos, basta con abrir el `.tar.gz` y revisar que tenga el doble de archivos que fotos hay en la base: cada foto es la grande y su miniatura.
 
 ## Registro
 
-| Fecha      | Tamaño | Destinos | ¿Restauración probada? |
-| ---------- | ------ | -------- | ---------------------- |
-| AAAA-MM-DD |        |          |                        |
+| Fecha      | Qué          | Destinos | ¿Restauración probada? |
+| ---------- | ------------ | -------- | ---------------------- |
+| AAAA-MM-DD | Base y fotos |          |                        |

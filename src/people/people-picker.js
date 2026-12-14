@@ -6,7 +6,7 @@
 // Por qué no un <datalist>: el del navegador no se puede rediseñar, en
 // celular se ve distinto en cada sistema y no sirve para varios nombres.
 //
-// Este módulo no llama a Supabase ni sabe del resto del formulario:
+// Este módulo no llama a la API ni sabe del resto del formulario:
 // recibe la lista de personas y la página le pide los nombres al guardar.
 import '../css/people-picker.css';
 import { setFieldError } from '../core/messages.js';

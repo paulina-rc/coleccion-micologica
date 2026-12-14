@@ -1,7 +1,7 @@
 // Reglas para leer una fila del Excel del equipo ("Datos 2026") y
 // convertirla en la forma que espera la API (POST /imports,
-// backend/src/Services/ImportService.php). Esa forma está descrita en el
-// encabezado de supabase/06_import_specimens.sql.
+// backend/src/Services/ImportService.php). Esa forma está descrita en
+// docs/api.md, sección "POST /imports".
 //
 // Son funciones puras: no tocan la página, no llaman a la API y no
 // importan SheetJS. Reciben las celdas tal como las da

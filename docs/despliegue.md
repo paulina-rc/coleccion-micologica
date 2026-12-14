@@ -266,7 +266,7 @@ En `~/coleccion/backend`, copiar `config.example.php` como `config.php` y cambia
 | `session.cookie_secure` | `true`                            | La cookie de sesión solo viaja por HTTPS                                                      |
 | `paths.photos_dir`      | `/home/USUARIO/public_html/fotos` | Donde se copiaron las fotos. Sin `/` al final                                                 |
 
-Los demás valores quedan igual. `app.base_url` no hace falta cambiarlo: hoy ningún archivo lo lee.
+Los demás valores quedan igual.
 
 Permisos `600`, para que solo lo lea la cuenta de cPanel. En el Administrador de archivos, **Permisos**; por SSH:
 

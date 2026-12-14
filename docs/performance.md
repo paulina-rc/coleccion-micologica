@@ -1,6 +1,8 @@
 # Rendimiento
 
-Medición con **Lighthouse** (Chrome → F12 → Lighthouse → **Mobile**), en una ventana de incógnito y sobre la página publicada en GitHub Pages. Lighthouse simula un celular de gama media con una conexión 4G lenta, así que los tiempos son más altos que en una computadora con buena conexión. Cada medición varía un poco: se toman como referencia, no como un valor exacto.
+Medición con **Lighthouse** (Chrome → F12 → Lighthouse → **Mobile**), en una ventana de incógnito y sobre la página publicada en el hosting. Lighthouse simula un celular de gama media con una conexión 4G lenta, así que los tiempos son más altos que en una computadora con buena conexión. Cada medición varía un poco: se toman como referencia, no como un valor exacto.
+
+> **Mediciones de la versión anterior.** Las tablas de abajo son de GitHub Pages con Supabase (versiones 0.1.0 y 0.2.0). La versión del hosting ya no carga `supabase-js` ni pide los datos a otro dominio: hay que repetir las mediciones en el hosting y agregarlas como una columna nueva.
 
 ## Metas
 

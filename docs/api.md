@@ -2,7 +2,7 @@
 
 Contrato entre el frontend (`src/api/`) y la API en PHP (`backend/`). Cada ruta se describe aquí **antes** de programarla. Decisión de arquitectura: [0001-hosting-propio-php-mariadb.md](decisiones/0001-hosting-propio-php-mariadb.md).
 
-**Estado:** versión 1 del contrato. Las rutas de sesión y de cuentas están completas; las demás se detallan cuando se programa su módulo.
+**Estado:** versión 1 del contrato, toda programada. Las rutas de sesión y de cuentas están descritas completas; las demás están en la tabla "Rutas por módulo", y su código en `backend/src/Routes/`.
 
 ## Reglas generales
 
@@ -30,22 +30,22 @@ Todos los errores tienen la misma forma. `message` está en español y se puede 
 
 `field` solo aparece cuando el error es de un campo del formulario.
 
-| HTTP | `code`            | Cuándo                                                        |
-| ---- | ----------------- | ------------------------------------------------------------- |
-| 400  | `BAD_REQUEST`     | JSON mal formado o falta un dato obligatorio de la petición   |
-| 401  | `UNAUTHENTICATED` | No hay sesión, venció o la cuenta está desactivada            |
-| 403  | `FORBIDDEN`       | La sesión es válida, pero el rol no tiene permiso             |
-| 403  | `CSRF`            | Falta el token CSRF o no coincide                             |
-| 403  | `PASSWORD_CHANGE` | La cuenta debe cambiar la contraseña temporal primero         |
-| 404  | `NOT_FOUND`       | El recurso no existe (o no se puede revelar que existe)       |
-| 409  | `CONFLICT`        | El dato ya existe (correo de una cuenta, código ya importado) |
-| 422  | `VALIDATION`      | Un dato no cumple una regla                                   |
-| 429  | `RATE_LIMITED`    | Demasiados intentos de ingreso                                |
-| 500  | `SERVER`          | Error inesperado                                              |
+| HTTP | `code`            | Cuándo                                                                   |
+| ---- | ----------------- | ------------------------------------------------------------------------ |
+| 400  | `BAD_REQUEST`     | JSON mal formado o falta un dato obligatorio de la petición              |
+| 401  | `UNAUTHENTICATED` | No hay sesión, venció, la cuenta está desactivada o su contraseña cambió |
+| 403  | `FORBIDDEN`       | La sesión es válida, pero el rol no tiene permiso                        |
+| 403  | `CSRF`            | Falta el token CSRF o no coincide                                        |
+| 403  | `PASSWORD_CHANGE` | La cuenta debe cambiar la contraseña temporal primero                    |
+| 404  | `NOT_FOUND`       | El recurso no existe (o no se puede revelar que existe)                  |
+| 409  | `CONFLICT`        | El dato ya existe (correo de una cuenta, código ya importado)            |
+| 422  | `VALIDATION`      | Un dato no cumple una regla                                              |
+| 429  | `RATE_LIMITED`    | Demasiados intentos de ingreso                                           |
+| 500  | `SERVER`          | Error inesperado                                                         |
 
 ## Roles y permisos
 
-Hay dos roles: `admin` (administración) y `professor` (profesor). "Personal" son las dos, con la cuenta activa y la contraseña ya cambiada. Esta tabla copia los permisos que tenían las políticas RLS de Supabase (`supabase/02_security.sql`), para no cambiar el alcance al migrar.
+Hay dos roles: `admin` (administración) y `professor` (profesor). "Personal" son las dos, con la cuenta activa y la contraseña ya cambiada. Esta tabla copia los permisos que tenían las políticas RLS de la versión con Supabase, para no cambiar el alcance al migrar. Los aplica `Guard` en cada ruta.
 
 | Datos                                                 | Ver                                        | Crear y editar | Borrar                   |
 | ----------------------------------------------------- | ------------------------------------------ | -------------- | ------------------------ |
@@ -130,6 +130,16 @@ Errores `422 VALIDATION`:
 - La contraseña debe tener letras y números.
 - La contraseña nueva debe ser distinta de la anterior.
 
+### Sesiones después de un cambio de contraseña
+
+Si la contraseña de una cuenta cambia, porque la persona la cambió o porque la administración la reinició, las demás sesiones abiertas de esa cuenta se cierran. En su siguiente petición, cualquier ruta con sesión responde:
+
+| HTTP | `code`            | `message`                                     |
+| ---- | ----------------- | --------------------------------------------- |
+| 401  | `UNAUTHENTICATED` | Su contraseña cambió. Inicie sesión de nuevo. |
+
+La sesión desde la que se usó `POST /auth/password` sigue abierta, con un identificador nuevo. Un reinicio desde Cuentas cierra todas las sesiones de esa cuenta.
+
 ## Cuentas
 
 Quién: solo `admin`, en las cuatro rutas; otra cuenta recibe `403 FORBIDDEN`. No hay ruta para borrar una cuenta ni para cambiar su correo: si se escribió mal, se desactiva y se crea otra.
@@ -211,9 +221,71 @@ Errores:
 | 404  | `NOT_FOUND`  | No se encontró la cuenta.                         |
 | 422  | `VALIDATION` | Para su propia contraseña use Cambiar contraseña. |
 
+## Importación
+
+Quién: solo `admin`, en las dos rutas. La página es `app/importar.html` ([importacion.md](importacion.md)).
+
+### `POST /imports/check-codes`
+
+Qué códigos ya están en la base, para marcarlos en la vista previa. Es `POST` aunque solo consulta: cientos de códigos no caben en la dirección.
+
+Petición: `{ "codes": ["CITTED-0001", "CITTED-0002"] }`. Respuesta `200`: `{ "existing": ["CITTED-0001"] }`. Los códigos con otro formato se ignoran.
+
+### `POST /imports`
+
+Petición:
+
+```json
+{ "file_name": "Base de datos.xlsx", "publish": false, "rows": [ … ] }
+```
+
+`publish` tiene que ser `true` o `false`; con `true`, las recolectas quedan publicadas (catálogo y fichas QR). Cada fila de `rows` la arma `src/import/parse-row.js` con esta forma (`null` donde no hay dato):
+
+```json
+{
+  "code": "CITTED-0001",
+  "is_trip": true,
+  "collected_on": "2026-04-28",
+  "time_start": "09:30",
+  "time_end": "12:00",
+  "site_name": "Sitio de ejemplo",
+  "locality": "Sector de ejemplo",
+  "environmental_conditions": "…",
+  "substrate": "…",
+  "identification_text": "Xylaria sp.",
+  "observations": "…",
+  "transcriber": "…",
+  "latitude": 10.4512,
+  "longitude": -84.4321,
+  "altitude_min": 1700,
+  "altitude_max": 1800,
+  "identification_status": "genus",
+  "taxon": { "genus": "Xylaria", "species": null, "order": null },
+  "people": { "collector": ["A. Pérez"], "co_investigator": [], "identifier": [] },
+  "field_team": ["A. Pérez", "B. Rojas"],
+  "field": { "body_shape": "…", "color_fresh": "…", "humidity": "…" },
+  "lab": { "pileus": "…", "hymenophore": "…", "stipe": "…" }
+}
+```
+
+- `is_trip`: `true` si la fecha es de una gira. La gira se busca por su fecha y, si no existe, se crea como "Gira DD/MM/AAAA" con `field_team` como equipo de campo.
+- `identification_status`: `unidentified`, `to_verify`, `genus` o `species`. Con `genus` o `species` hace falta `taxon.genus`; con `species`, también `taxon.species`.
+- `site_name`: se busca por nombre; si no existe, se crea un sitio solo con el nombre.
+- `field` y `lab` aceptan las mismas claves que el formulario (`SpecimenReader::FIELD` y `SpecimenReader::LAB` en el backend).
+
+Se valida todo antes de guardar y se guarda en una sola transacción: si una fila falla, no se guarda ninguna. Las que ya existen se saltan sin tocarlas. Al terminar, el contador de códigos sube hasta el siguiente al código más alto.
+
+Respuesta `200`:
+
+```json
+{ "import_id": 3, "imported": 74, "skipped": ["CITTED-0005"] }
+```
+
+`import_id` es `null` si no se importó ninguna (todas ya existían). Los errores son `422 VALIDATION` con `field: "rows"`, y el mensaje dice qué recolecta falló.
+
 ## Rutas por módulo
 
-Se detallan en este archivo al programar cada módulo (un commit `docs:` por módulo).
+Todas están programadas. Una ruta nueva se agrega aquí antes de programarla, en su propio commit `docs:`.
 
 | Método y ruta                                                   | Reemplaza a                            | Quién                                       |
 | --------------------------------------------------------------- | -------------------------------------- | ------------------------------------------- |
