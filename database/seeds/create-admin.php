@@ -10,6 +10,7 @@
 
 declare(strict_types=1);
 
+use App\Auth\TemporaryPassword;
 use App\Db\Database;
 
 // Si la carpeta quedara publicada por error, no se puede usar desde el navegador.
@@ -24,22 +25,6 @@ function fail(string $message): never
 {
     fwrite(STDERR, $message . PHP_EOL);
     exit(1);
-}
-
-// Sin 0/o, 1/l/i para que nadie se confunda al copiarla a mano.
-function temporaryPassword(int $length = 14): string
-{
-    $letters = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ';
-    $digits = '23456789';
-    $alphabet = $letters . $digits;
-    do {
-        $password = '';
-        for ($i = 0; $i < $length; $i++) {
-            $password .= $alphabet[random_int(0, strlen($alphabet) - 1)];
-        }
-        // Se repite si salió sin letras o sin números.
-    } while (strpbrk($password, $letters) === false || strpbrk($password, $digits) === false);
-    return $password;
 }
 
 $email = trim($argv[1] ?? '');
@@ -60,7 +45,7 @@ if (Database::run('SELECT id FROM users WHERE email = ?', [$email])->fetch()) {
     fail("Ya existe una cuenta con el correo $email. No se cambió nada.");
 }
 
-$password = temporaryPassword();
+$password = TemporaryPassword::generate();
 Database::run(
     'INSERT INTO users (email, password_hash, full_name, role, must_change_password) VALUES (?, ?, ?, ?, 1)',
     [$email, password_hash($password, PASSWORD_DEFAULT), $fullName, $role]
