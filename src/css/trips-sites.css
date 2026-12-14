@@ -1,0 +1,225 @@
+/* Giras y sitios (app/giras.html, src/pages/giras.js).
+   Mismo estilo que Cuentas (accounts.css). Usa las variables, .card,
+   .field, .btn y .alert de app.css. */
+
+/* .btn y .card ponen display y le ganan al atributo hidden; esto lo repone. */
+.records-page [hidden] {
+  display: none;
+}
+
+/* El mensaje va por su id: showMessage() le reemplaza todas las clases. */
+.records-page .card,
+#records-message,
+#sites-denied {
+  margin-bottom: 20px;
+}
+
+/* Se queda a la vista al bajar: lo que se guardó puede estar lejos del
+   inicio de la página. */
+#records-message {
+  position: sticky;
+  top: 12px;
+  z-index: 1;
+  box-shadow: 0 4px 14px rgba(2, 17, 53, 0.15);
+}
+
+/* El mensaje queda fijo arriba: que no tape el título del formulario ni la
+   fila que recibe el foco. */
+.records-page .card,
+.records-page .records-table .btn {
+  scroll-margin-top: 90px;
+}
+
+/* En app.css el botón de borde es verde (el de la ubicación) y mide 42 px. */
+.records-page .btn--outline {
+  height: 44px;
+  white-space: nowrap;
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.records-page .btn--outline:hover {
+  background: var(--blue);
+  color: var(--white);
+}
+
+.records + .records {
+  margin-top: 44px;
+}
+.records__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+.records__title {
+  margin: 0;
+  font: 700 30px var(--font-title);
+  color: var(--blue);
+}
+.records-empty {
+  margin: 0;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: var(--white);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* ---------- Formularios ---------- */
+.records-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+/* Se ve como un enlace, pero con alto para tocarlo con el dedo. */
+.records-clear {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: 600 13px var(--font-text);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.records-check__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  cursor: pointer;
+}
+/* .field input da a todos los campos el tamaño de una caja de texto. */
+.records-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+/* ---------- Tablas ---------- */
+/* Primero celular: cada fila es una tarjeta, con el nombre de cada dato a
+   la izquierda. */
+.records-table,
+.records-table tbody,
+.records-table tr {
+  display: block;
+}
+.records-table {
+  width: 100%;
+  font-size: 14px;
+}
+/* Oculto a la vista, no al lector de pantalla. */
+.records-table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.records-table tbody tr {
+  margin-bottom: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--white);
+}
+.records-table td {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+.records-table td::before {
+  content: attr(data-label);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+/* El nombre es el título de la tarjeta y el botón usa todo el ancho. */
+.records-table .records-table__name,
+.records-table .records-table__actions {
+  grid-template-columns: minmax(0, 1fr);
+}
+.records-table .records-table__name::before,
+.records-table .records-table__actions::before {
+  content: none;
+}
+.records-table td.records-table__name {
+  font-size: 16px;
+  font-weight: 700;
+}
+/* Ancho propio: el enlace mide lo que mide el número, con espacio para tocarlo. */
+.records-count {
+  justify-self: start;
+  padding: 8px 12px;
+  margin: -8px -12px;
+  font-weight: 700;
+}
+
+@media (min-width: 900px) {
+  .records-table {
+    display: table;
+    /* Anchos fijos: un nombre muy largo baja de línea en su columna en vez
+       de quitarle espacio a las demás. */
+    table-layout: fixed;
+    overflow: hidden;
+    border-collapse: collapse;
+    border-radius: 20px;
+    background: var(--white);
+  }
+  .records-table thead {
+    position: static;
+    display: table-header-group;
+    clip: auto;
+  }
+  .records-table tbody {
+    display: table-row-group;
+  }
+  .records-table tr {
+    display: table-row;
+  }
+  .records-table th,
+  .records-table td {
+    display: table-cell;
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .records-table .records-table__name {
+    width: 32%;
+  }
+  .records-table .records-table__actions {
+    width: 130px;
+  }
+  .records-table th:first-child,
+  .records-table td:first-child {
+    padding-left: 22px;
+  }
+  .records-table th:last-child,
+  .records-table td:last-child {
+    padding-right: 22px;
+  }
+  .records-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .records-table th {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--text-muted);
+  }
+  .records-table td::before {
+    content: none;
+  }
+  .records-table td.records-table__name {
+    font-size: 14px;
+  }
+}

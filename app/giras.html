@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Giras y sitios · Colección Micológica</title>
+    <link rel="stylesheet" href="/src/css/app.css" />
+  </head>
+  <body class="is-loading">
+    <main class="page records-page">
+      <div class="page__head">
+        <h1 class="page__title">Giras y sitios</h1>
+      </div>
+
+      <!-- Resultado de cada acción (role="status": el lector de pantalla
+           lo anuncia sin mover el foco) -->
+      <div class="alert" id="records-message" role="status" hidden></div>
+
+      <section class="records" aria-labelledby="trips-title">
+        <div class="records__head">
+          <h2 class="records__title" id="trips-title">Giras</h2>
+          <button
+            class="btn btn--yellow"
+            type="button"
+            id="new-trip"
+            aria-expanded="false"
+            aria-controls="trip-card"
+          >
+            + Nueva gira
+          </button>
+        </div>
+
+        <section class="card" id="trip-card" aria-labelledby="trip-form-title" hidden>
+          <h3 class="card__title" id="trip-form-title">Nueva gira</h3>
+          <!-- novalidate: los errores se muestran junto a cada campo, en
+               español, y no en el globo del navegador. -->
+          <form id="trip-form" autocomplete="off" novalidate>
+            <div class="grid grid--2">
+              <label class="field"
+                >Nombre
+                <input type="text" name="name" maxlength="200" />
+                <span class="field__hint">Si lo deja vacío, se llama "Gira" y la fecha</span>
+              </label>
+              <label class="field"
+                >Permiso SINAC
+                <input type="text" name="sinac_permit" maxlength="100" />
+              </label>
+              <!-- type="text": el calendario lo dibuja src/forms/pickers.js -->
+              <label class="field"
+                >Fecha de inicio
+                <input type="text" name="started_on" placeholder="Elegir fecha" required />
+              </label>
+              <div>
+                <label class="field"
+                  >Fecha de fin
+                  <input type="text" name="ended_on" placeholder="Elegir fecha" />
+                </label>
+                <!-- En el calendario no se puede dejar de elegir un día.
+                     Fuera del <label>: ahí solo va el campo que nombra. -->
+                <button class="records-clear" type="button" id="clear-ended-on">
+                  Quitar fecha de fin
+                </button>
+              </div>
+              <label class="field grid__wide"
+                >Notas
+                <textarea name="notes" rows="3" maxlength="16000"></textarea>
+              </label>
+            </div>
+            <div class="records-form__actions">
+              <button class="btn" type="submit">Guardar gira</button>
+              <button class="btn btn--outline" type="button" data-cancel>Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Las tablas las arma src/pages/giras.js -->
+        <div id="trips-list"></div>
+      </section>
+
+      <section class="records" aria-labelledby="sites-title">
+        <div class="records__head">
+          <h2 class="records__title" id="sites-title">Sitios</h2>
+          <button
+            class="btn btn--yellow"
+            type="button"
+            id="new-site"
+            aria-expanded="false"
+            aria-controls="site-card"
+            hidden
+          >
+            + Nuevo sitio
+          </button>
+        </div>
+
+        <!-- Para el profesor. La API también rechaza el cambio. -->
+        <p class="alert alert--info" id="sites-denied" hidden>
+          Solo la administración crea y edita sitios.
+        </p>
+
+        <section class="card" id="site-card" aria-labelledby="site-form-title" hidden>
+          <h3 class="card__title" id="site-form-title">Nuevo sitio</h3>
+          <form id="site-form" autocomplete="off" novalidate>
+            <div class="grid grid--3">
+              <label class="field grid__wide"
+                >Nombre
+                <input type="text" name="name" maxlength="200" required />
+              </label>
+              <label class="field"
+                >Provincia
+                <input type="text" name="province" maxlength="100" />
+              </label>
+              <label class="field"
+                >Cantón
+                <input type="text" name="canton" maxlength="100" />
+              </label>
+              <label class="field"
+                >Distrito
+                <input type="text" name="district" maxlength="100" />
+              </label>
+              <label class="field field--mono"
+                >Latitud
+                <input type="text" name="latitude" placeholder="10.4512" />
+              </label>
+              <label class="field field--mono"
+                >Longitud
+                <input type="text" name="longitude" placeholder="-84.4321" />
+              </label>
+              <label class="field records-check grid__wide">
+                <span class="records-check__row">
+                  <input type="checkbox" name="allows_public_credit" />
+                  La finca acepta aparecer en la ficha pública
+                </span>
+              </label>
+              <label class="field grid__wide"
+                >Notas
+                <textarea name="notes" rows="3" maxlength="16000"></textarea>
+              </label>
+            </div>
+            <div class="records-form__actions">
+              <button class="btn" type="submit">Guardar sitio</button>
+              <button class="btn btn--outline" type="button" data-cancel>Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <div id="sites-list"></div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/pages/giras.js"></script>
+  </body>
+</html>
