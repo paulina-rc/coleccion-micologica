@@ -222,6 +222,139 @@ Errores:
 | 404  | `NOT_FOUND`  | No se encontró la cuenta.                         |
 | 422  | `VALIDATION` | Para su propia contraseña use Cambiar contraseña. |
 
+## Giras y sitios
+
+Quién: Personal, en las rutas de giras y en `GET /sites`; solo `admin` en `POST /sites` y `PUT /sites/{id}` (otra cuenta recibe `403 FORBIDDEN`). No hay `DELETE`: una gira o un sitio mal escrito se corrige.
+
+`PUT` reemplaza todos los campos: lo que no se envía queda vacío. Los textos se guardan sin espacios a los lados y, si quedan vacíos, como `null`.
+
+Forma de una gira en las respuestas:
+
+```json
+{
+  "id": 4,
+  "name": "Gira 28/04/2026",
+  "started_on": "2026-04-28",
+  "ended_on": null,
+  "sinac_permit": null,
+  "notes": null,
+  "specimen_count": 12
+}
+```
+
+Forma de un sitio. Nunca incluye a los propietarios, tampoco para `admin`:
+
+```json
+{
+  "id": 7,
+  "name": "Sitio de ejemplo",
+  "province": null,
+  "canton": null,
+  "district": null,
+  "latitude": 10.4512,
+  "longitude": -84.4321,
+  "allows_public_credit": false,
+  "notes": null,
+  "specimen_count": 5
+}
+```
+
+`specimen_count` es la cantidad de recolectas de esa gira o de ese sitio. Lo calcula la API: si viene en una petición, se ignora.
+
+### `GET /trips`
+
+Respuesta `200`: `[ … ]`, la lista de giras directamente (sin una clave `trips`), de la más reciente a la más antigua.
+
+### `POST /trips` y `PUT /trips/{id}`
+
+Petición:
+
+```json
+{
+  "name": "Gira de ejemplo",
+  "started_on": "2026-04-28",
+  "ended_on": "2026-04-30",
+  "sinac_permit": null,
+  "notes": null
+}
+```
+
+Reglas:
+
+- `started_on` es obligatoria. `ended_on` es opcional y no puede ser anterior a `started_on`.
+- `name`: máximo 200 caracteres. Si viene vacío, la API pone "Gira DD/MM/AAAA" con `started_on`, igual que la importación.
+- `sinac_permit`: opcional, máximo 100 caracteres.
+- `notes`: opcional, máximo 16000 caracteres.
+
+Respuesta: `{ "trip": { … } }`, con `201` al crear y `200` al editar.
+
+Errores:
+
+| HTTP | `code`       | `field`        | `message`                                                   |
+| ---- | ------------ | -------------- | ----------------------------------------------------------- |
+| 404  | `NOT_FOUND`  | —              | No se encontró la gira.                                     |
+| 422  | `VALIDATION` | `name`         | El nombre no puede tener más de 200 caracteres.             |
+| 422  | `VALIDATION` | `started_on`   | Escriba la fecha de inicio.                                 |
+| 422  | `VALIDATION` | `started_on`   | La fecha no es válida.                                      |
+| 422  | `VALIDATION` | `ended_on`     | La fecha no es válida.                                      |
+| 422  | `VALIDATION` | `ended_on`     | La fecha de fin no puede ser anterior a la fecha de inicio. |
+| 422  | `VALIDATION` | `sinac_permit` | El permiso del SINAC no puede tener más de 100 caracteres.  |
+| 422  | `VALIDATION` | `notes`        | Las notas no pueden tener más de 16000 caracteres.          |
+
+El `404` solo aplica a `PUT`.
+
+### `GET /sites`
+
+Respuesta `200`: `[ … ]`, la lista de sitios directamente (sin una clave `sites`), en orden alfabético.
+
+### `POST /sites` y `PUT /sites/{id}`
+
+Petición:
+
+```json
+{
+  "name": "Sitio de ejemplo",
+  "province": null,
+  "canton": null,
+  "district": null,
+  "latitude": 10.4512,
+  "longitude": -84.4321,
+  "allows_public_credit": false,
+  "notes": null
+}
+```
+
+Reglas:
+
+- `name`: obligatorio, máximo 200 caracteres y único.
+- `province`, `canton` y `district`: opcionales, máximo 100 caracteres cada uno.
+- `latitude` y `longitude`: las dos o ninguna, en grados decimales; de -90 a 90 y de -180 a 180.
+- `allows_public_credit`: `true` si la finca acepta aparecer en la ficha pública. Tiene que venir siempre, como `true` o `false`: es un permiso de la finca y no se supone.
+- `notes`: opcional, máximo 16000 caracteres.
+
+Respuesta: `{ "site": { … } }`, con `201` al crear y `200` al editar.
+
+Errores:
+
+| HTTP | `code`       | `field`                  | `message`                                                                             |
+| ---- | ------------ | ------------------------ | ------------------------------------------------------------------------------------- |
+| 404  | `NOT_FOUND`  | —                        | No se encontró el sitio.                                                              |
+| 409  | `CONFLICT`   | `name`                   | Ya existe un sitio con ese nombre.                                                    |
+| 422  | `VALIDATION` | `name`                   | Escriba el nombre del sitio.                                                          |
+| 422  | `VALIDATION` | `name`                   | El nombre no puede tener más de 200 caracteres.                                       |
+| 422  | `VALIDATION` | `province`               | La provincia no puede tener más de 100 caracteres.                                    |
+| 422  | `VALIDATION` | `canton`                 | El cantón no puede tener más de 100 caracteres.                                       |
+| 422  | `VALIDATION` | `district`               | El distrito no puede tener más de 100 caracteres.                                     |
+| 422  | `VALIDATION` | `latitude` o `longitude` | Escriba solo el número, por ejemplo 10.4512.                                          |
+| 422  | `VALIDATION` | `latitude` o `longitude` | Escriba la latitud y la longitud, o deje las dos vacías.                              |
+| 422  | `VALIDATION` | `latitude` o `longitude` | Las coordenadas no son válidas. Use grados decimales, por ejemplo 10.4512 y -84.4321. |
+| 422  | `VALIDATION` | `allows_public_credit`   | Indique si la finca acepta aparecer en la ficha pública.                              |
+| 422  | `VALIDATION` | `notes`                  | Las notas no pueden tener más de 16000 caracteres.                                    |
+
+El `404` solo aplica a `PUT`. Cuando falta una de las dos coordenadas, `field` es la que falta.
+
+**Nota:** cambiar el nombre de un sitio no cambia las reglas de la importación (`src/import/sites-and-trips.js`). Si el sitio está en esas reglas, hay que cambiar ahí también el nombre; si no, la siguiente importación vuelve a crear el sitio con el nombre anterior.
+
 ## Importación
 
 Quién: solo `admin`, en las dos rutas. La página es `app/importar.html` ([importacion.md](importacion.md)).
@@ -293,6 +426,8 @@ Todas están programadas. Una ruta nueva se agrega aquí antes de programarla, e
 | `GET /users`, `POST /users`                                     | (nuevo) gestión de cuentas             | `admin`                                     |
 | `PATCH /users/{id}`, `POST /users/{id}/reset-password`          | (nuevo)                                | `admin`                                     |
 | `GET /trips`, `GET /sites`, `GET /people`                       | `catalogs.js`, `people.js`             | Personal                                    |
+| `POST /trips`, `PUT /trips/{id}`                                | (nuevo)                                | Personal                                    |
+| `POST /sites`, `PUT /sites/{id}`                                | (nuevo)                                | `admin`                                     |
 | `GET /specimens`                                                | `listSpecimens`                        | Personal                                    |
 | `GET /specimens?taxon={id}&except={code}`                       | `listSpecimensByTaxon`                 | Personal                                    |
 | `GET /specimens/{code}`                                         | `getSpecimen`, `getSpecimenDetail`     | Personal; propietarios solo `admin`         |
