@@ -59,6 +59,19 @@ function phpProxy(base) {
   };
 }
 
+// Ícono de la pestaña (public/favicon.ico) en todas las páginas, también en
+// las nuevas: si fuera una línea en cada .html, alguna se quedaría sin ella.
+// El navegador lo busca solo en la raíz del dominio; con el enlace también
+// sale en local, donde el sitio vive en /coleccion-micologica/.
+function favicon(base) {
+  return {
+    name: 'favicon',
+    transformIndexHtml: () => [
+      { tag: 'link', attrs: { rel: 'icon', href: `${base}favicon.ico` }, injectTo: 'head' },
+    ],
+  };
+}
+
 // mode es 'development' con npm run dev, 'production' con npm run build,
 // 'hosting' con npm run build:hosting y 'phone' con npm run dev:phone.
 export default defineConfig(({ mode }) => {
@@ -74,7 +87,7 @@ export default defineConfig(({ mode }) => {
     // Solo con "npm run dev:phone": servidor local con HTTPS para probar en
     // el celular. El GPS del navegador exige HTTPS (o localhost); el
     // certificado es de prueba, por eso el celular muestra una advertencia.
-    plugins: mode === 'phone' ? [basicSsl()] : [],
+    plugins: [favicon(base), mode === 'phone' && basicSsl()],
     server: {
       // La API corre aparte (npm run api). Con el proxy, el navegador ve un
       // solo dominio, igual que en el hosting: la cookie de sesión funciona
