@@ -4,13 +4,13 @@ Qué se respalda, dónde se guarda y cómo se comprueba que el respaldo sirve. L
 
 ## Qué se respalda
 
-| Qué           | Cómo                                             | Cada cuánto                 | Resultado                    |
-| ------------- | ------------------------------------------------ | --------------------------- | ---------------------------- |
-| Base de datos | `mysqldump` en un trabajo de cron del hosting    | Todos los días              | `base-AAAA-MM-DD.sql.gz`     |
-| Fotos         | `tar` de la carpeta `public_html/fotos`, por SSH | Una vez al mes              | `fotos-AAAA-MM.tar.gz`       |
-| Copia externa | Descargar el último respaldo de la base          | Al menos una vez por semana | En los dos destinos de abajo |
+| Qué           | Cómo                                                  | Cada cuánto                 | Resultado                    |
+| ------------- | ----------------------------------------------------- | --------------------------- | ---------------------------- |
+| Base de datos | `mysqldump` en un trabajo de cron del hosting         | Todos los días              | `base-AAAA-MM-DD.sql.gz`     |
+| Fotos         | `tar` de `public_html/fotos`, en otro trabajo de cron | Una vez al mes              | `fotos-AAAA-MM.tar`          |
+| Copia externa | Descargar el último respaldo de la base               | Al menos una vez por semana | En los dos destinos de abajo |
 
-El de las fotos se descarga el mismo día que se hace y después se borra del servidor, porque ocupa espacio del disco del hosting.
+El de las fotos se hace el día 1 de cada mes y hay que descargarlo en esos días: el del mes siguiente lo reemplaza, porque en el disco del hosting solo cabe uno.
 
 El esquema no hace falta respaldarlo aparte: está en el repositorio (`database/migrations/`). El respaldo de la base guarda las tablas y los datos.
 
@@ -29,10 +29,10 @@ Las fotos que se suben desde la página solo existen en el servidor. Si se pierd
 
 Un respaldo que nunca se restauró no está comprobado. Una vez al mes se restaura el último respaldo de la base en XAMPP, nunca en la base del hosting ([despliegue.md](despliegue.md), paso 7.5), y se compara la cantidad de recolectas, fotos y cuentas.
 
-Para las fotos, basta con abrir el `.tar.gz` y revisar que tenga el doble de archivos que fotos hay en la base: cada foto es la grande y su miniatura.
+Para las fotos, basta con abrir el `.tar` y revisar que tenga el doble de archivos que fotos hay en la base: cada foto es la grande y su miniatura.
 
 ## Registro
 
-| Fecha      | Qué          | Destinos | ¿Restauración probada? |
-| ---------- | ------------ | -------- | ---------------------- |
-| AAAA-MM-DD | Base y fotos |          |                        |
+| Fecha      | Qué                             | Destinos | ¿Restauración probada? |
+| ---------- | ------------------------------- | -------- | ---------------------- |
+| 2026-12-14 | Base (primer respaldo del cron) | Servidor | No                     |
