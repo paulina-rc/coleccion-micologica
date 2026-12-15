@@ -39,7 +39,7 @@ La base solo acepta conexiones del propio servidor, con un usuario que puede lee
 
 ## Cookies
 
-El sistema usa una sola cookie, la de sesión, y solo después de ingresar. Es estrictamente necesaria para que el sistema funcione, así que no lleva banner de cookies. Las páginas públicas no crean ninguna.
+El sistema usa una sola cookie, la de sesión, y solo después de ingresar. Es estrictamente necesaria para que el sistema funcione, así que no lleva banner de cookies. Las páginas públicas no crean ninguna. El inventario completo está en [privacidad.md](privacidad.md).
 
 ## Al agregar algo nuevo
 

@@ -1,11 +1,11 @@
 # Despliegue en el hosting
 
-Cómo publicar el sistema en un cPanel con PHP 8.5 y MariaDB 10.3. Los pasos van en orden.
+Cómo publicar el sistema en un cPanel con PHP 8.5 y MariaDB 10.3. Los pasos van en orden. El sistema está publicado desde el 14 de diciembre de 2026 en `https://coleccion-micologica-citted.com`; para subir una versión nueva, ir directo al paso 8.
 
 En los comandos y archivos se cambia:
 
 - `USUARIO`: el usuario de cPanel.
-- `DOMINIO`: la dirección del sitio, sin `https://` ni `/` al final.
+- `DOMINIO`: la dirección del sitio, sin `https://` ni `/` al final. Hoy, `coleccion-micologica-citted.com`.
 
 Los comandos de la computadora son para PowerShell, desde la carpeta del proyecto. Los archivos que generan van a `backups/`, que git ignora. Si la carpeta no existe:
 
@@ -15,13 +15,35 @@ New-Item -ItemType Directory -Force backups
 
 `tar.exe` se escribe con la ruta completa porque Git instala otro con el mismo nombre. Ese no hace un zip de verdad, aunque el archivo termine en `.zip`, y cPanel no podría extraerlo.
 
+## El servidor actual
+
+Lo que tiene de particular y cambia algún paso:
+
+| Qué                      | Cómo es                                                                | Qué se hace                                                     |
+| ------------------------ | ---------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Directorio de inicio     | `/media/USUARIO`, no `/home/USUARIO`                                   | Se usa en todas las rutas                                       |
+| Terminal                 | No hay SSH ni Terminal                                                 | Un trabajo de cron de una sola vez ("Comandos sin SSH")         |
+| Permisos al extraer      | Los zip hechos en Windows quedan con carpetas `0777` y archivos `0666` | Corregirlos después de cada extracción (paso 1.5)               |
+| Extensión de la base     | Se llama `nd_pdo_mysql`                                                | Se activa en lugar de `pdo_mysql` (paso 2.2)                    |
+| `session.gc_maxlifetime` | El selector de PHP no la deja cambiar                                  | Las sesiones van en una carpeta propia (paso 2.3)               |
+| Disco                    | 500 MB                                                                 | Borrar los zip después de extraerlos; un solo respaldo de fotos |
+
+### Comandos sin SSH
+
+Donde la guía trae un comando de Linux (`bash`), se corre con **Trabajos de cron**:
+
+1. Crear un trabajo para dentro de dos o tres minutos, con la hora, el día y el mes de hoy. La hora es la del servidor, que cPanel muestra en esa página.
+2. Pegar el comando en una sola línea, con `$HOME` en lugar de `~` y con `\%` en lugar de `%`. Para ver el resultado, agregar al final `> $HOME/resultado.txt 2>&1`.
+3. Revisar el resultado en el Administrador de archivos y **borrar el trabajo**: si queda, se repite cada año.
+
 ## 1. Estructura en el servidor
 
 ```
 /home/USUARIO/
 ├── coleccion/                  no se ve desde internet
 │   ├── backend/                código de la API y config.php
-│   └── database/               esquema y scripts de consola
+│   ├── database/               esquema y scripts de consola
+│   └── sesiones/               sesiones abiertas (paso 2.3)
 └── public_html/                lo único público
     ├── .htaccess, index.html, 404.html, robots.txt
     ├── app/, assets/, catalogo/, h/
@@ -31,7 +53,7 @@ New-Item -ItemType Directory -Force backups
     └── fotos/                  una carpeta por recolecta
 ```
 
-La ruta completa se ve en la página principal de cPanel, en **Directorio de inicio**. Si no es `/home/USUARIO` (por ejemplo `/home2/USUARIO`), se cambia en todos los pasos. Si el sitio va en un subdominio, cPanel puede darle otra carpeta: se ve en **Dominios → Raíz del documento**, y es la que se usa en lugar de `public_html`.
+La ruta completa se ve en la página principal de cPanel, en **Directorio de inicio**. Si no es `/home/USUARIO` (en el servidor actual es `/media/USUARIO`), se cambia en todos los pasos. Si el sitio va en un subdominio, cPanel puede darle otra carpeta: se ve en **Dominios → Raíz del documento**, y es la que se usa en lugar de `public_html`.
 
 ### 1.1 Código de la API
 
@@ -63,7 +85,7 @@ El tercer comando no debe mostrar nada.
 
 > **Atención:** `npm run build`, sin `:hosting`, compila para la carpeta `/coleccion-micologica/`. Subido a la raíz del dominio, el sitio sale en blanco o sin estilos.
 
-Subir `sitio.zip` a `public_html`, extraerlo y borrar el zip. Comprobar que quedaron `.htaccess`, `404.html` y `robots.txt`.
+Subir `sitio.zip` a `public_html`, extraerlo y borrar el zip. Comprobar que quedaron `.htaccess`, `404.html`, `robots.txt` y `favicon.ico`.
 
 > **Si ya había un `.htaccess`:** cPanel guarda ahí la versión de PHP, algunas opciones y las redirecciones, y al extraer el zip se pierden. Antes de reemplazarlo, copiar los bloques que dicen `cPanel-generated` y pegarlos al final del nuevo, o repetir después los pasos 2.1 y 2.3. Vale también para cada actualización del sitio.
 
@@ -81,19 +103,27 @@ Crear la carpeta `public_html/api` con dos archivos:
 
 Así `config.php`, que lleva la contraseña de la base, y `src/` nunca están en la carpeta pública. Si un día PHP dejara de funcionar y el servidor mostrara los archivos como texto, solo se verían esas dos líneas.
 
+### 1.5 Permisos
+
+Carpetas `755` y archivos `644`, sin tocar `.well-known`, `cgi-bin`, las sesiones ni `config.php`, que tienen los suyos. Una carpeta en `777` la puede cambiar cualquier proceso del servidor.
+
+```bash
+find $HOME/coleccion $HOME/public_html -mindepth 1 \( -path "$HOME/public_html/.well-known" -o -path "$HOME/public_html/cgi-bin" -o -path "$HOME/coleccion/sesiones" -o -path "$HOME/coleccion/backend/config.php" \) -prune -o -type d -exec chmod 755 {} + -o -type f -exec chmod 644 {} +
+```
+
 ## 2. Preparar cPanel
 
 ### 2.1 Dirección y HTTPS
 
-Dirección del sitio: [POR CONFIRMAR: dominio o subdominio definitivo].
+Dirección del sitio: `https://coleccion-micologica-citted.com`.
 
-1. Si hay dos direcciones (con y sin `www`, o dominio y subdominio), elegir una como principal y redirigir la otra con 301 en **Dominios → Redirecciones**. La cookie de sesión vale para una sola dirección, y los QR llevan escrita la que estaba abierta al imprimir las etiquetas.
+1. La dirección principal va sin `www`. `public/.htaccess` redirige la otra con 301: no hace falta crear la redirección en cPanel. La cookie de sesión vale para una sola dirección, y los QR llevan escrita la que estaba abierta al imprimir las etiquetas.
 2. En **SSL/TLS Status**, correr AutoSSL para las dos.
 3. Abrir `https://DOMINIO` y comprobar que el navegador no muestra advertencias.
 
 No seguir sin HTTPS: el `.htaccess` del sitio redirige todo a `https://`, la sesión no funciona sin él (paso 4) y el navegador no da la ubicación para el formulario.
 
-**No imprimir etiquetas definitivas hasta tener la dirección definitiva.**
+**Las etiquetas definitivas se imprimen entrando por `https://DOMINIO`, nunca desde `localhost`:** el QR lleva la dirección desde la que se abre la página de etiquetas.
 
 ### 2.2 Versión de PHP y extensiones
 
@@ -101,7 +131,7 @@ En **Select PHP Version** o **MultiPHP Manager**, elegir para el dominio PHP 8.5
 
 | Extensión   | Para qué                                                      | Necesaria                      |
 | ----------- | ------------------------------------------------------------- | ------------------------------ |
-| `pdo_mysql` | Conexión a la base                                            | Siempre                        |
+| `pdo_mysql` | Conexión a la base. En CloudLinux se llama `nd_pdo_mysql`     | Siempre                        |
 | `mbstring`  | Largo y mayúsculas de textos con tildes                       | Siempre                        |
 | `fileinfo`  | Revisar que una foto subida sea de verdad una imagen          | Siempre                        |
 | `gd`        | Comprimir a WebP las fotos que carga `import-photos.php`      | Solo en la opción B del paso 3 |
@@ -122,11 +152,17 @@ En **Select PHP Version → Options** o **MultiPHP INI Editor**:
 
 `Session.php` ya pide las 8 horas, pero en algunos cPanel una tarea del sistema borra las sesiones según el valor del `php.ini`. Con el valor por defecto (1440 segundos), la sesión se cerraría tras 24 minutos sin uso.
 
+**Si `session.gc_maxlifetime` no está en la lista** (es el caso del servidor actual), se guardan las sesiones en una carpeta propia, que esa tarea no revisa:
+
+1. Crear `~/coleccion/sesiones` con permisos `700`.
+2. Poner `session.save_path` en `/home/USUARIO/coleccion/sesiones`.
+3. Iniciar sesión y comprobar que aparece un archivo en esa carpeta.
+
 ### 2.4 Base de datos
 
 1. En **Bases de datos MySQL**, crear la base y un usuario con una contraseña generada por cPanel. cPanel antepone `USUARIO_` a los dos nombres.
 2. Agregar el usuario a esa base, y a ninguna otra, con los permisos `SELECT`, `INSERT`, `UPDATE` y `DELETE`. La API no crea ni cambia tablas; eso se hace en phpMyAdmin, que entra con otro usuario.
-3. En **phpMyAdmin**, **seleccionar esa base** en la lista de la izquierda, abrir la pestaña **SQL**, pegar todo `database/migrations/001_schema.sql` y dar **Continuar**.
+3. En **phpMyAdmin**, **seleccionar esa base** en la lista de la izquierda, abrir la pestaña **Importar**, elegir `database/migrations/001_schema.sql` y dar **Continuar**. Tienen que quedar 19 tablas.
 
 El esquema se corre una sola vez, en una base vacía. Si falla a la mitad, borrar las tablas creadas y correrlo de nuevo.
 
@@ -224,12 +260,7 @@ C:\Windows\System32\tar.exe -a -cf backups\fotos.zip -C data/fotos .
 1. Crear la carpeta `public_html/fotos`.
 2. Subir ahí `fotos.zip`, extraerlo y **borrar el zip**: en esa carpeta cualquiera podría descargarlo.
 3. Comprobar que las carpetas quedaron directamente en `fotos/` (`fotos/CITTED-0001-…/`) y no en `fotos/fotos/`.
-4. Permisos: carpetas `755`, archivos `644`. Por SSH:
-
-   ```bash
-   find ~/public_html/fotos -type d -exec chmod 755 {} +
-   find ~/public_html/fotos -type f -exec chmod 644 {} +
-   ```
+4. Corregir los permisos (paso 1.5).
 
 Cada foto son dos archivos, la grande y la miniatura: tiene que haber el doble de archivos que de fotos en la base.
 
@@ -268,7 +299,7 @@ En `~/coleccion/backend`, copiar `config.example.php` como `config.php` y cambia
 
 Los demás valores quedan igual.
 
-Permisos `600`, para que solo lo lea la cuenta de cPanel. En el Administrador de archivos, **Permisos**; por SSH:
+Permisos `600`, para que solo lo lea la cuenta de cPanel. En el Administrador de archivos, **Permisos**; por consola:
 
 ```bash
 chmod 600 ~/coleccion/backend/config.php
@@ -296,6 +327,8 @@ Se hace completa al publicar y después de cada actualización.
 ### En el navegador
 
 - [ ] `https://DOMINIO` abre sin advertencias, y `http://DOMINIO` pasa solo a `https://`.
+- [ ] `https://www.DOMINIO/catalogo/` pasa a `https://DOMINIO/catalogo/`.
+- [ ] La pestaña muestra el ícono (puede tardar: el navegador lo guarda aparte) y `https://DOMINIO/favicon.ico` abre.
 - [ ] La portada muestra fotos y cifras.
 - [ ] El catálogo muestra las recolectas, y el buscador funciona.
 - [ ] Una ficha pública abre desde el catálogo, con sus fotos y su QR (el QR solo sale en computadora).
@@ -304,6 +337,7 @@ Se hace completa al publicar y después de cada actualización.
 - [ ] En una recolecta existente se sube una foto, se ve y se borra.
 - [ ] `https://DOMINIO/fotos/` da 403 y no una lista de carpetas.
 - [ ] `https://DOMINIO/robots.txt` abre.
+- [ ] `https://DOMINIO/privacidad.html` abre, también desde el enlace del ingreso.
 - [ ] `https://DOMINIO/no-existe/` muestra "No encontramos esta página", con logos y estilos.
 
 ### Con curl
@@ -344,25 +378,26 @@ curl.exe -s -I "https://$sitio/fotos/$foto"
   - assets: `public, max-age=31536000, immutable`
   - foto: `public, max-age=31536000`
 
-Cuando el HTTPS lleve una semana sin problemas, subir `max-age=86400` a `31536000` en `public/.htaccess`.
+Desde el 21 de diciembre de 2026, si el HTTPS no dio problemas, subir `max-age=86400` a `31536000` en `public/.htaccess`.
 
 ## 6. Problemas comunes
 
 Los errores se ven en **Errores** (cPanel) y en los archivos `error_log`, que suelen quedar en la carpeta del PHP que falló (`public_html/api/error_log`). La pantalla solo muestra un mensaje general, a propósito.
 
-| Síntoma                                                               | Causa probable                                                                                                                    | Arreglo                                                                                                                                  |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Página en blanco o sin estilos; `/assets/…` da 404                    | Se compiló con `npm run build`, sin `:hosting`                                                                                    | Compilar con `npm run build:hosting` y subir de nuevo (paso 1.3)                                                                         |
-| Error 500 en todo el sitio, también en `robots.txt`                   | El servidor no acepta una regla de `public_html/.htaccess`                                                                        | El registro de errores de cPanel dice cuál. Para confirmarlo, cambiarle el nombre al archivo un momento                                  |
-| Error 500 solo en la API                                              | Falta `config.php`, la ruta del `require` de `api/index.php` está mal o falta una extensión de PHP                                | Ver `error_log`. Revisar los pasos 1.4, 2.2 y 4                                                                                          |
-| Error 500 en la API y `Access denied` en el registro                  | `db.host` no es `localhost`, falta `USUARIO_` en el nombre de la base o del usuario, o el usuario no está agregado a la base      | Revisar los pasos 2.4 y 4                                                                                                                |
-| `/api/…` da 404 con la página "No encontramos esta página"            | Falta `public_html/api/.htaccess`, o el servidor no tiene `mod_rewrite`                                                           | Copiar el archivo (paso 1.4); si ya está, pedir `mod_rewrite` al proveedor                                                               |
-| La persona ingresa y vuelve al ingreso                                | `cookie_secure` es `true` y se entró por HTTP, o se pasa de la dirección con `www` a la que no lo lleva                           | Entrar siempre por HTTPS y por la dirección principal; redirigir la otra (paso 2.1)                                                      |
-| La sesión se cierra sola a los pocos minutos                          | `session.gc_maxlifetime` quedó en el valor por defecto                                                                            | Ponerlo en `28800` (paso 2.3)                                                                                                            |
-| La foto no sube y dice que es más grande de lo que acepta el servidor | La petición pasó de `post_max_size` y PHP la descartó entera                                                                      | Ponerlo en `8M` (paso 2.3)                                                                                                               |
-| Las fotos no se suben                                                 | Límites de PHP muy bajos, `paths.photos_dir` mal escrito o PHP no puede escribir en `fotos/`                                      | Revisar los pasos 2.3 y 4; la carpeta `fotos/` debe ser de `USUARIO` y tener permisos `755`                                              |
-| El sitio usa otra versión de PHP                                      | Al reemplazar `.htaccess` se perdió el bloque de cPanel                                                                           | Elegir la versión otra vez (paso 2.2)                                                                                                    |
-| El servidor es LiteSpeed y no Apache                                  | Lee `.htaccess`, pero puede ignorar algunas reglas. `InheritDownBefore` puede no aplicarse, y entonces la API no redirige a HTTPS | Repetir toda la verificación del paso 5. Si solo falla la redirección de la API, las páginas no se ven afectadas: ya la llaman por HTTPS |
+| Síntoma                                                               | Causa probable                                                                                                               | Arreglo                                                                                                 |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Página en blanco o sin estilos; `/assets/…` da 404                    | Se compiló con `npm run build`, sin `:hosting`                                                                               | Compilar con `npm run build:hosting` y subir de nuevo (paso 1.3)                                        |
+| Error 500 en todo el sitio, también en `robots.txt`                   | El servidor no acepta una regla de `public_html/.htaccess`                                                                   | El registro de errores de cPanel dice cuál. Para confirmarlo, cambiarle el nombre al archivo un momento |
+| Error 500 solo en la API                                              | Falta `config.php`, la ruta del `require` de `api/index.php` está mal o falta una extensión de PHP                           | Ver `error_log`. Revisar los pasos 1.4, 2.2 y 4                                                         |
+| Error 500 en la API y `Access denied` en el registro                  | `db.host` no es `localhost`, falta `USUARIO_` en el nombre de la base o del usuario, o el usuario no está agregado a la base | Revisar los pasos 2.4 y 4                                                                               |
+| `/api/…` da 404 con la página "No encontramos esta página"            | Falta `public_html/api/.htaccess`, o el servidor no tiene `mod_rewrite`                                                      | Copiar el archivo (paso 1.4); si ya está, pedir `mod_rewrite` al proveedor                              |
+| La persona ingresa y vuelve al ingreso                                | `cookie_secure` es `true` y se entró por HTTP, o se pasa de la dirección con `www` a la que no lo lleva                      | Entrar siempre por HTTPS y por la dirección principal; redirigir la otra (paso 2.1)                     |
+| La sesión se cierra sola a los pocos minutos                          | `session.gc_maxlifetime` quedó en el valor por defecto                                                                       | Ponerlo en `28800` o usar una carpeta de sesiones propia (paso 2.3)                                     |
+| La foto no sube y dice que es más grande de lo que acepta el servidor | La petición pasó de `post_max_size` y PHP la descartó entera                                                                 | Ponerlo en `8M` (paso 2.3)                                                                              |
+| Las fotos no se suben                                                 | Límites de PHP muy bajos, `paths.photos_dir` mal escrito o PHP no puede escribir en `fotos/`                                 | Revisar los pasos 2.3 y 4; la carpeta `fotos/` debe ser de `USUARIO` y tener permisos `755`             |
+| El sitio usa otra versión de PHP                                      | Al reemplazar `.htaccess` se perdió el bloque de cPanel                                                                      | Elegir la versión otra vez (paso 2.2)                                                                   |
+| El servidor es LiteSpeed y no Apache                                  | Lee `.htaccess`, pero puede ignorar algunas reglas                                                                           | Repetir toda la verificación del paso 5                                                                 |
+| La página no carga y dice "demasiadas redirecciones"                  | Quedó una redirección de `www` o de HTTPS creada en cPanel que choca con la de `.htaccess`                                   | Borrarla en **Dominios → Redirige** y quitar su bloque del final de `public_html/.htaccess`             |
 
 ## 7. Respaldos
 
@@ -396,17 +431,19 @@ f=$HOME/respaldos/base-$(date +\%F).sql; mysqldump --single-transaction --no-tab
 - `\%`: en cron, un `%` sin la barra corta el comando. Para probarlo por SSH, se quita la barra.
 - `&&`: si el volcado falla, no se comprime ni se borran los respaldos viejos.
 
-Al día siguiente, comprobar que hay un archivo y que no está vacío: `ls -lh ~/respaldos`.
+Al día siguiente, comprobar en el Administrador de archivos que hay un archivo en `respaldos` y que pesa más de unos pocos KB.
 
 ### 7.3 Fotos, una vez al mes
 
-Por SSH:
+Otro trabajo de cron, el día 1 de cada mes (`30 3 1 * *`):
 
 ```bash
-tar -czf ~/respaldos/fotos-$(date +%Y-%m).tar.gz -C ~/public_html fotos
+rm -f $HOME/respaldos/fotos-*.tar; tar -cf $HOME/respaldos/fotos-$(date +\%Y-\%m).tar -C $HOME/public_html fotos
 ```
 
-Bajar el archivo y borrarlo del servidor.
+- **Bajarlo en los primeros días del mes.** El siguiente borra el anterior antes de empezar, porque en los 500 MB del disco no caben dos.
+- `.tar` y no `.tar.gz`: las fotos WebP ya están comprimidas y volver a comprimirlas no ahorra espacio.
+- Para hacer el primero sin esperar al día 1, usar un trabajo de una sola vez ("Comandos sin SSH").
 
 ### 7.4 Copias fuera del servidor
 
@@ -430,23 +467,14 @@ Se hace en la computadora, con XAMPP, y nunca sobre la base del hosting:
    - Compilar y crear `sitio.zip` (paso 1.3), siempre con `npm run build:hosting`.
    - Copiar los bloques `cPanel-generated` del `.htaccess` actual.
    - Subir el zip a `public_html`, extraerlo encima y borrarlo. Eso reemplaza todo menos `api/` y `fotos/`, que no vienen en el zip. **Nunca borrar `fotos/`:** las que se subieron desde la página solo están ahí.
-   - Pegar los bloques de cPanel al final del `.htaccess` nuevo.
+   - Pegar los bloques de cPanel al final del `.htaccess` nuevo. Si hay uno que redirige `www`, no se pega: el archivo ya trae esa regla.
 5. Si cambió `backend/public/.htaccess`, copiarlo otra vez a `public_html/api/`.
-6. Repetir la verificación del paso 5.
+6. Corregir los permisos (paso 1.5).
+7. Repetir la verificación del paso 5.
 
 Los archivos viejos de `assets/` se pueden borrar: son los que no están en el `dist/assets/` nuevo. Conviene esperar un día, por si alguien tiene una página abierta de antes.
 
-## 9. Apagar lo anterior
-
-Solo cuando la verificación del paso 5 pase completa. Cada cambio en el repositorio va en su propio commit.
-
-1. **Supabase:** bajar un último respaldo de la base y de las fotos, comprobar que abre y guardarlo cifrado. Quitar `.github/workflows/keep-alive.yml`, que despierta el proyecto todos los días, y después pausar el proyecto.
-2. **Secretos:** en GitHub, **Settings → Secrets and variables → Actions**, borrar `SUPABASE_URL` y `SUPABASE_ANON_KEY`. Solo los usaba ese archivo.
-3. **GitHub Pages:** en **Settings → Pages**, retirar el sitio publicado.
-4. **Repositorio:** borrar la carpeta `supabase/`. Queda en el historial de git.
-
-**Los QR definitivos se imprimen solo cuando la dirección principal abra con HTTPS.** El QR lleva la dirección desde la que se abre la página de etiquetas: se imprime entrando por `https://DOMINIO`, nunca desde `localhost`.
-
 ## Estado de esta guía
 
-Probada en local el 14 de diciembre de 2026, con Apache 2.4.58, PHP 8.2.12 y MariaDB 11.4.12 en Windows. **Falta probarla en el hosting**, sobre todo la importación en MariaDB 10.3. Tampoco se han probado el cron, los menús de cPanel ni PHP 8.5.
+- **Probada en el hosting** el 14 de diciembre de 2026 (cPanel 110, Apache, PHP 8.5, MariaDB 10.3): estructura, base, importación en phpMyAdmin, fotos, sesiones, HTTPS, respaldo diario y toda la verificación del paso 5.
+- **Sin probar en el hosting:** la opción B (paso 3.6), el respaldo mensual de las fotos (paso 7.3) y la prueba de restauración (paso 7.5).

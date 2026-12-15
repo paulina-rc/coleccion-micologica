@@ -4,7 +4,7 @@ Sistema web para registrar, consultar y publicar los macrohongos recolectados en
 
 [![CI](https://github.com/paulina-rc/coleccion-micologica/actions/workflows/ci.yml/badge.svg)](https://github.com/paulina-rc/coleccion-micologica/actions/workflows/ci.yml)
 
-**Sitio publicado:** [POR CONFIRMAR: dirección definitiva en el hosting]
+**Sitio publicado:** <https://coleccion-micologica-citted.com>
 
 ## Qué resuelve
 
@@ -100,18 +100,18 @@ Para probar el GPS o escanear un QR con el celular en la misma red Wi-Fi: `npm r
 ├── catalogo/       Catálogo público
 ├── h/              Ficha pública del QR: h/?c=CITTED-0001-clave
 ├── app/            Páginas internas (requieren sesión)
+├── privacidad.html Privacidad y cookies
 ├── 404.html        Página "No encontramos esta página"
 ├── src/
 │   ├── api/        Todas las llamadas a la API
 │   ├── core/       Sesión, rutas, encabezado y mensajes
 │   ├── pages/      Un archivo por página
 │   └── …           Una carpeta por tema (photos, qr, labels, import…)
-├── public/         Se copia tal cual al sitio: .htaccess y robots.txt
+├── public/         Se copia tal cual al sitio: .htaccess, robots.txt y favicon.ico
 ├── backend/        API en PHP
 ├── database/       Esquema de la base (migrations/) y scripts de consola (seeds/)
-├── supabase/       SQL de la versión anterior; se borra al apagar Supabase
 ├── docs/           Documentación técnica
-└── .github/        CI y la tarea que mantiene activa la versión anterior
+└── .github/        CI
 ```
 
 ## Base de datos
@@ -127,7 +127,6 @@ Las reglas no están en la base sino en la API: permisos por rol, validación de
 - Cada cambio entra por una rama y un pull request. `main` está protegida y no acepta pushes directos.
 - En cada pull request, CI revisa formato, errores de código, compilación y sintaxis de PHP.
 - La publicación en el hosting se hace a mano, con `npm run build:hosting`. Los pasos están en [docs/despliegue.md](docs/despliegue.md).
-- Mientras siga activa la versión anterior (GitHub Pages + Supabase), `keep-alive.yml` evita que Supabase pause su base. Se borra al apagarla ([despliegue.md](docs/despliegue.md), paso 9).
 
 ## Documentación
 
@@ -138,6 +137,7 @@ Las reglas no están en la base sino en la API: permisos por rol, validación de
 | API en local             | [backend/README.md](backend/README.md)                                 |
 | Publicar en el hosting   | [docs/despliegue.md](docs/despliegue.md)                               |
 | Seguridad                | [docs/seguridad.md](docs/seguridad.md)                                 |
+| Privacidad y cookies     | [docs/privacidad.md](docs/privacidad.md)                               |
 | Respaldos                | [docs/respaldos.md](docs/respaldos.md)                                 |
 | Cambio de hosting        | [docs/migracion.md](docs/migracion.md)                                 |
 | Fotografías              | [docs/photos.md](docs/photos.md)                                       |

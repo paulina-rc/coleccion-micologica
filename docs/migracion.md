@@ -11,7 +11,7 @@ Cada etiqueta lleva escrita la dirección de su ficha: `https://DOMINIO/h/?c=CÓ
 - Nunca se cambian el código ni la clave de una recolecta: forman la dirección del QR y el nombre de la carpeta de sus fotos.
 - Las etiquetas se imprimen solo desde la dirección principal ([despliegue.md](despliegue.md), paso 2.1). Nunca se imprimió una etiqueta con la dirección de GitHub Pages, así que esa no necesita redirección.
 
-Por eso la dirección de los QR debería ser una que no dependa de quién paga el hosting, como un subdominio de la UNED [POR CONFIRMAR: nombre del subdominio].
+La dirección de los QR es `https://coleccion-micologica-citted.com`. Mientras existan etiquetas impresas, ese dominio se renueva cada año, aunque el hosting cambie: si se pierde, dejan de abrir todas.
 
 ## Qué necesita el servidor nuevo
 
@@ -22,7 +22,7 @@ Por eso la dirección de los QR debería ser una que no dependa de quién paga e
 | Servidor web  | Apache con `mod_rewrite` y `.htaccess`. LiteSpeed también los lee, pero hay que repetir la verificación |
 | HTTPS         | Obligatorio: sin él no funcionan la sesión ni el GPS del formulario                                     |
 | Node.js       | Solo en la computadora que compila (versión de `.nvmrc`), no en el servidor                             |
-| SSH y cron    | Muy recomendados: con ellos se hacen los respaldos automáticos                                          |
+| Cron          | Muy recomendado: hace los respaldos automáticos. SSH ayuda, pero no es necesario                        |
 
 El sistema está preparado para la raíz de un dominio o subdominio. En una subcarpeta habría que ajustar las rutas de `public/.htaccess` (`/404.html`, `/assets/`, `/fotos/`) además de compilar con `BASE_PATH`.
 
@@ -38,6 +38,6 @@ El sistema está preparado para la raíz de un dominio o subdominio. En una subc
 8. Apuntar el dominio al servidor nuevo (registro A con su IP, o lo que pida el proveedor) y activar HTTPS.
 9. Repetir la verificación completa, y escanear al menos una etiqueta impresa.
 10. Configurar los respaldos en el servidor nuevo ([despliegue.md](despliegue.md), paso 7).
-11. Mantener el servidor viejo sin cambios [POR CONFIRMAR: cuántas semanas]. Después, borrar ahí la base, las fotos y `config.php`: traen contraseñas y datos que no son públicos.
+11. Mantener el servidor viejo sin cambios al menos dos semanas, mientras todos los proveedores de internet reciben la dirección nueva. Después, borrar ahí la base, las fotos y `config.php`: traen contraseñas y datos que no son públicos.
 
 Las rutas internas del sitio salen de `import.meta.env.BASE_URL` (ver `src/core/paths.js`) y el QR toma el dominio de la página donde se genera: no hay direcciones escritas a mano que cambiar.

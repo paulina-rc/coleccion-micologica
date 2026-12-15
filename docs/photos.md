@@ -70,7 +70,7 @@ Las fotos se piden con `?v=<id de la fila>` al final de la dirección (`photoUrl
 
 - No hay leyenda por foto ni se pueden reordenar. La tabla ya tiene `caption` y `author_person_id` para hacerlo después.
 - Las fotos cargadas desde Drive no tienen crédito de fotógrafo.
-- El espacio depende del disco del hosting [POR CONFIRMAR: disco de la cuenta del sistema]. Cada foto con su miniatura pesa unos 250 a 400 KB; los respaldos también ocupan disco.
+- El espacio depende del disco del hosting: 500 MB en el actual, de los que el sistema usaba unos 124 MB al publicarse (14 de diciembre de 2026, 541 fotos). Cada foto con su miniatura pesa unos 250 a 400 KB; los respaldos también ocupan disco.
 
 ## Respaldo y cambio de hosting
 
