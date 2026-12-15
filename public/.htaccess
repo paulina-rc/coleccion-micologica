@@ -10,28 +10,24 @@
 Options -Indexes
 ErrorDocument 404 /404.html
 
-# ---------- HTTPS ----------
+# ---------- Dirección principal y HTTPS ----------
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # api/ tiene su propio .htaccess con RewriteEngine, y eso anula las reglas
-  # de esta carpeta. InheritDownBefore las aplica también ahí, antes que las
-  # suyas: sin esto, la API seguiría respondiendo por HTTP.
-  # La opción existe desde Apache 2.4.8. En uno más viejo, o en LiteSpeed,
-  # una opción desconocida puede dar error 500 en todo el sitio: por eso se
-  # revisa la versión antes. Si no se cumple, el sitio funciona igual, pero
-  # la API no redirige por sí sola (las páginas, que ya van por HTTPS, sí la
-  # llaman por HTTPS).
-  <IfModule mod_version.c>
-    <IfVersion >= 2.4.8>
-      RewriteOptions InheritDownBefore
-    </IfVersion>
-  </IfModule>
 
+  # El sitio vive en una sola dirección, sin www: la cookie de sesión solo
+  # vale en una, y los QR llevan escrita esa. Va antes que la regla de HTTPS
+  # para llegar con una sola redirección. %1 es lo que sigue a "www.".
+  # AutoSSL visita /.well-known/ por HTTP para renovar el certificado.
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+  # api/ tiene su propio .htaccess, que anula estas reglas: por eso repite
+  # la de HTTPS (backend/public/.htaccess).
   RewriteCond %{HTTPS} !=on
   # Si hay un proxy delante, la conexión al servidor puede llegar por HTTP
   # aunque la persona use HTTPS: sin esto se redirigiría sin fin.
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
-  # AutoSSL visita esta ruta por HTTP para renovar el certificado.
   RewriteCond %{REQUEST_URI} !^/\.well-known/
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 </IfModule>
