@@ -46,3 +46,11 @@ El sistema debe dejar de depender de un servicio gratuito externo y tener su pro
 - El desarrollo local necesita PHP y MariaDB (XAMPP).
 - MariaDB 10.3 y el sistema del servidor están fuera de soporte. Si el proveedor no los actualiza, el sistema se puede mover a otro hosting con un volcado de la base y una copia de la carpeta de fotos.
 - `keep-alive.yml`, la publicación en GitHub Pages y `supabase-js` se eliminan cuando el sistema nuevo esté en producción.
+
+## Actualización: 15 de diciembre de 2026
+
+El sistema está publicado desde el 14 de diciembre. Lo que quedó distinto de lo escrito arriba:
+
+- **Dirección:** un dominio propio, `https://coleccion-micologica-citted.com`, y no un subdominio de la UNED.
+- **Cuenta del hosting:** 500 MB de disco y sin SSH. Lo que se haría por SSH se hace con trabajos de cron ([despliegue.md](../despliegue.md), "El servidor actual").
+- **Versión anterior:** GitHub Pages y Supabase se apagaron. `keep-alive.yml` y la carpeta `supabase/` salieron del repositorio y quedan en el historial de git.
