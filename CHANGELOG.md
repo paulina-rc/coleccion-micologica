@@ -5,6 +5,42 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 
 ## [Sin publicar]
 
+## [0.3.0] - 2026-12-14
+
+El sistema deja Supabase y GitHub Pages: funciona con una API propia en PHP y una base de datos MariaDB, listo para publicarse en el hosting.
+
+### Agregado
+
+- API en PHP sin framework, con base de datos MariaDB: inicio de sesión, permisos por rol, guardado de recolectas, fotos, ficha pública, etiquetas e importación.
+- Sesión con cookie segura, protección CSRF y límite de intentos de ingreso. Si cambia la contraseña de una cuenta, se cierran sus demás sesiones.
+- Portada pública con cifras de la colección y catálogo de las recolectas publicadas, con buscador y filtros.
+- Ficha pública con galería de fotos, QR en computadora y descarga en PDF.
+- Página Cuentas para la administración: crear cuentas, cambiar el rol, desactivarlas y reiniciar contraseñas.
+- Página Giras y sitios: el equipo registra giras y la administración crea y completa los sitios.
+- Reporte de recolectas con filtros, listo para guardar en PDF.
+- Botón con un ojo para ver la contraseña mientras se escribe, en el ingreso y en el cambio de contraseña.
+- Opción de dejar publicadas las recolectas al importar el Excel.
+- Carga por consola de las fotos que estaban en Drive (`database/seeds/import-photos.php`).
+- Página 404, reglas de Apache (`.htaccess`) con HTTPS y cabeceras de seguridad, y compilación para el hosting (`npm run build:hosting`).
+- Revisión de la sintaxis de PHP en CI.
+- Guía de despliegue en el hosting, contrato de la API y decisión 0001 (hosting propio con PHP y MariaDB).
+
+### Cambiado
+
+- Las fotos se guardan en una carpeta del servidor, con la misma regla de nombres.
+- Las páginas usan la API en PHP en lugar del cliente de Supabase.
+- La documentación describe el sistema con la API en PHP.
+- La tarjeta del detalle de la recolecta que se llamaba "Determinavit" ahora se llama "Taxonomía".
+
+### Corregido
+
+- Si falla la subida de una foto, se muestra el motivo que da la API, también cuando la foto pasa del límite del servidor.
+
+### Eliminado
+
+- Publicación automática en GitHub Pages.
+- Cliente de Supabase (`@supabase/supabase-js`).
+
 ## [0.2.0] - 2026-12-09
 
 ### Agregado
@@ -36,6 +72,7 @@ Primer núcleo funcional del sistema.
 - Publicación automática en GitHub Pages y tarea diaria para que Supabase no pause la base.
 - Medición de rendimiento con Lighthouse (`docs/performance.md`).
 
-[Sin publicar]: https://github.com/paulina-rc/coleccion-micologica/compare/v0.2.0...HEAD
+[Sin publicar]: https://github.com/paulina-rc/coleccion-micologica/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/paulina-rc/coleccion-micologica/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/paulina-rc/coleccion-micologica/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/paulina-rc/coleccion-micologica/releases/tag/v0.1.0
