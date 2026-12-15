@@ -12,7 +12,6 @@ const IGNORED = new Set([
   'dist',
   'public',
   'src',
-  'supabase',
   'backend',
   'database',
   'data',
