@@ -4,4 +4,12 @@
 Options -Indexes
 
 RewriteEngine On
+
+# Este archivo anula las reglas de public_html/.htaccess dentro de api/, así
+# que la API necesita su propia redirección a HTTPS. La condición del proxy
+# es la misma de allá: evita que se redirija sin fin.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
 RewriteRule !^index\.php$ index.php [L]
