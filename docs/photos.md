@@ -15,7 +15,7 @@ Cómo se guardan, se nombran y se borran las fotos. Sirve para mantener el siste
 
 El público ve una copia de hasta 1200 px con el logo del CITTED visible en la esquina y otro casi transparente en el centro (`backend/src/Services/Watermark.php`). La original solo se entrega con sesión, por `GET /api/v1/photos/{id}/file`. Las dos carpetas usan los mismos nombres. La copia se crea al subir la foto y se borra con ella.
 
-Si cambia el logo o su tamaño: reemplazar `backend/assets/watermark.png` o las constantes de `Watermark.php`, subir el número de `MARK` en `src/photos/photo-paths.js` y correr `php database/seeds/watermark-photos.php --all`.
+Si cambia el logo o su tamaño: reemplazar los `watermark-*.png` de `backend/assets/` o las constantes de `Watermark.php`, subir el número de `MARK` en `src/photos/photo-paths.js` y correr `php database/seeds/watermark-photos.php --all`.
 
 Solo el personal con sesión puede subir o borrar fotos. Ninguna de las carpetas se puede listar.
 

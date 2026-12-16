@@ -15,7 +15,7 @@ export function thumbPath(storagePath) {
 
 // Cambia la dirección de todas las fotos públicas: los navegadores guardan un
 // año la que ya tenían. Subir el número si cambia la marca de agua.
-const MARK = '-m1';
+const MARK = '-m2';
 
 // Dirección de un archivo de la carpeta de fotos del servidor, que está en
 // el mismo dominio del sitio. Si cambia de lugar, solo cambia esta función.
