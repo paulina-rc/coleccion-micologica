@@ -439,4 +439,4 @@ Todas están programadas. Una ruta nueva se agrega aquí antes de programarla, e
 | `GET /public/specimens/{code}-{key}`                            | `public_specimen`                      | Todos; solo publicadas y campos permitidos  |
 | `GET /public/catalog`                                           | (nuevo)                                | Todos; solo publicadas, sin datos sensibles |
 
-Las rutas públicas nunca devuelven propietarios, datos de contacto, coordenadas ni la localidad exacta. Si la recolecta no está publicada, la clave no coincide o el código no existe, la respuesta es la misma: `404 NOT_FOUND`.
+Las rutas públicas nunca devuelven propietarios, datos de contacto, coordenadas exactas ni la localidad exacta. `area` en la ficha (`latitude`, `longitude`, `radius_km`) es una zona aproximada, ya redondeada; `null` si no hay coordenadas. Si la recolecta no está publicada, la clave no coincide o el código no existe, la respuesta es la misma: `404 NOT_FOUND`.

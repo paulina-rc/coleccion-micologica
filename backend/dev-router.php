@@ -17,7 +17,7 @@ if (str_starts_with($path, '/fotos/')) {
     $type = $types[strtolower(pathinfo($path, PATHINFO_EXTENSION))] ?? null;
 
     $configFile = __DIR__ . '/config.php';
-    $photosDir = is_file($configFile) ? realpath((require $configFile)['paths']['photos_dir']) : false;
+    $photosDir = is_file($configFile) ? realpath((require $configFile)['paths']['public_photos_dir']) : false;
 
     if ($type !== null && $photosDir !== false && !str_contains($path, "\0")) {
         // realpath() resuelve los "..": si el resultado no queda dentro de

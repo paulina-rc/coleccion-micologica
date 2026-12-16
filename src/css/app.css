@@ -949,3 +949,25 @@ body.has-actionbar > .page {
     flex: 1;
   }
 }
+
+/* ---------- Páginas públicas protegidas ----------
+   body.is-protected: portada, catálogo y ficha del QR. La ficha se quita la
+   clase cuando hay sesión del equipo (src/pages/ficha.js). */
+
+/* El menú que sale en iPhone al dejar el dedo sobre una foto; lo demás está
+   en src/photos/protect-photos.js. */
+body.is-protected img {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Sin sesión no se imprimen ni se guardan como PDF, tampoco con Ctrl+P. */
+@media print {
+  body.is-protected > * {
+    display: none !important;
+  }
+  body.is-protected::after {
+    content: 'Colección Micológica · UNED. Solo el equipo del proyecto puede imprimir o guardar esta página.';
+  }
+}

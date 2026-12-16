@@ -1,2 +1,6 @@
+# A propósito NO lleva "Disallow: /". Los buscadores no muestran el sitio por
+# el noindex de cada página y la cabecera X-Robots-Tag (.htaccess), pero solo
+# lo obedecen si pueden entrar a leerlo. Con la entrada bloqueada, Google
+# puede mostrar la dirección aunque nunca haya visto la página.
 User-agent: *
-Disallow: /
+Disallow:

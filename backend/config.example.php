@@ -41,9 +41,13 @@ return [
     ],
 
     'paths' => [
-        // Carpeta de las fotos. data/ ya está en .gitignore: las fotos
+        // Fotos originales: fuera de la carpeta pública, la API las entrega
+        // solo con sesión. data/ ya está en .gitignore: las fotos
         // reales nunca van al repositorio.
-        // Hosting: '/home/USUARIO/public_html/fotos'.
+        // Hosting: '/home/USUARIO/coleccion/fotos'.
         'photos_dir' => dirname(__DIR__) . '/data/fotos',
+        // Copias con marca de agua, las que ve el público (/fotos/…).
+        // Hosting: '/home/USUARIO/public_html/fotos'.
+        'public_photos_dir' => dirname(__DIR__) . '/data/fotos-publicas',
     ],
 ];

@@ -287,15 +287,16 @@ Solo si no hay una base local que conservar. Reemplaza los pasos 3.1 a 3.5:
 
 En `~/coleccion/backend`, copiar `config.example.php` como `config.php` y cambiar estos valores:
 
-| Valor                   | En el hosting                     | Por qué                                                                                       |
-| ----------------------- | --------------------------------- | --------------------------------------------------------------------------------------------- |
-| `db.host`               | `localhost`                       | cPanel da los permisos a `USUARIO_x@localhost`; con `127.0.0.1` la base puede negar el acceso |
-| `db.name`               | `USUARIO_` + nombre de la base    | Como aparece en cPanel (paso 2.4)                                                             |
-| `db.user`               | `USUARIO_` + nombre del usuario   | Igual                                                                                         |
-| `db.pass`               | La contraseña de ese usuario      | Solo va aquí y en `~/.my.cnf` (paso 7.1)                                                      |
-| `app.env`               | `production`                      | Con `local`, los errores muestran detalles internos                                           |
-| `session.cookie_secure` | `true`                            | La cookie de sesión solo viaja por HTTPS                                                      |
-| `paths.photos_dir`      | `/home/USUARIO/public_html/fotos` | Donde se copiaron las fotos. Sin `/` al final                                                 |
+| Valor                     | En el hosting                     | Por qué                                                                                       |
+| ------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------- |
+| `db.host`                 | `localhost`                       | cPanel da los permisos a `USUARIO_x@localhost`; con `127.0.0.1` la base puede negar el acceso |
+| `db.name`                 | `USUARIO_` + nombre de la base    | Como aparece en cPanel (paso 2.4)                                                             |
+| `db.user`                 | `USUARIO_` + nombre del usuario   | Igual                                                                                         |
+| `db.pass`                 | La contraseña de ese usuario      | Solo va aquí y en `~/.my.cnf` (paso 7.1)                                                      |
+| `app.env`                 | `production`                      | Con `local`, los errores muestran detalles internos                                           |
+| `session.cookie_secure`   | `true`                            | La cookie de sesión solo viaja por HTTPS                                                      |
+| `paths.public_photos_dir` | `/home/USUARIO/public_html/fotos` | Copias con marca de agua                                                                      |
+| `paths.photos_dir`        | `/home/USUARIO/coleccion/fotos`   | Donde se copiaron las fotos. Sin `/` al final                                                 |
 
 Los demás valores quedan igual.
 
@@ -438,7 +439,7 @@ Al día siguiente, comprobar en el Administrador de archivos que hay un archivo 
 Otro trabajo de cron, el día 1 de cada mes (`30 3 1 * *`):
 
 ```bash
-rm -f $HOME/respaldos/fotos-*.tar; tar -cf $HOME/respaldos/fotos-$(date +\%Y-\%m).tar -C $HOME/public_html fotos
+rm -f $HOME/respaldos/fotos-*.tar; tar -cf $HOME/respaldos/fotos-$(date +\%Y-\%m).tar -C $HOME/coleccion fotos
 ```
 
 - **Bajarlo en los primeros días del mes.** El siguiente borra el anterior antes de empezar, porque en los 500 MB del disco no caben dos.

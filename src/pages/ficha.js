@@ -5,22 +5,28 @@
 // 2. "Ficha no disponible", si no (o si la dirección está incompleta).
 // 3. Error de conexión con "Reintentar".
 //
-// Esta página no carga src/api/http.js ni auth-guard: carga lo mínimo
-// (src/api/public.js). Las piezas de la ficha están en
+// La ficha se muestra sin esperar a nadie: carga lo mínimo
+// (src/api/public.js). Después pregunta si hay sesión, porque solo el equipo
+// puede descargar el PDF (enableTeamTools). Las piezas de la ficha están en
 // src/specimens/profile-sections.js y las fotos en profile-gallery.js;
 // esta página solo las ordena.
 import '../css/public-profile.css';
 import { PAGES, PUBLIC_KEY, url } from '../core/paths.js';
 import { getPublicSpecimen } from '../api/public.js';
+import { protectPhotos } from '../photos/protect-photos.js';
 import { profileGallery } from '../specimens/profile-gallery.js';
 import {
   profileTitle,
   profileFacts,
   profileActions,
+  pdfButton,
   traitsSection,
   fieldSection,
+  mapSection,
   teamSection,
+  citationSection,
   profileWarning,
+  rightsNotice,
 } from '../specimens/profile-sections.js';
 
 const main = document.querySelector('#profile');
@@ -148,10 +154,21 @@ async function addQrCard(media) {
   }
 }
 
+// Con sesión: botón "Descargar PDF" y página sin protección. Sin sesión, la
+// ficha queda como está en el HTML (body.is-protected): no se imprime.
+// Es comodidad, no seguridad: lo que no debe ver nadie no lo manda la API.
+async function enableTeamTools(actions) {
+  const { getCurrentAccount } = await import('../api/auth.js');
+  if (!(await getCurrentAccount())) return;
+  document.body.classList.remove('is-protected');
+  actions.prepend(pdfButton());
+}
+
+const profileAddress = () => new URL(url(PAGES.profile, { c: key }), window.location.origin).href;
+
 // Solo sale en el PDF: en papel, quien lo lee necesita saber de dónde salió.
 function printFoot() {
-  const address = new URL(url(PAGES.profile, { c: key }), window.location.origin).href;
-  return el('p', 'profile-print-foot', `${code} · ${address}`);
+  return el('p', 'profile-print-foot', `${code} · ${profileAddress()}`);
 }
 
 function showProfile(specimen) {
@@ -162,16 +179,20 @@ function showProfile(specimen) {
   const media = el('div', 'profile-media');
   media.append(profileGallery(specimen, name, people.photographer ?? []));
 
+  const actions = profileActions();
   const info = el('div', 'profile-info');
   info.append(
     ...[
       title,
       profileFacts(specimen),
-      profileActions(),
+      actions,
       traitsSection(specimen),
       fieldSection(specimen),
+      mapSection(specimen),
       teamSection(people, specimen.site),
+      citationSection(specimen, people, profileAddress()),
       profileWarning(),
+      rightsNotice(specimen, people, profileAddress()),
     ].filter(Boolean)
   );
 
@@ -181,6 +202,7 @@ function showProfile(specimen) {
   main.classList.add('profile--wide');
   done(layout, printFoot());
   addQrCard(media);
+  enableTeamTools(actions).catch((error) => console.error('No se pudo revisar la sesión', error));
 
   document.querySelector('#team-link').href = teamUrl();
   document.querySelector('#profile-foot').hidden = false;
@@ -201,4 +223,5 @@ async function load() {
   showProfile(specimen);
 }
 
+protectPhotos();
 load();

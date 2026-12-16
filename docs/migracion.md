@@ -32,7 +32,7 @@ El sistema está preparado para la raíz de un dominio o subdominio. En una subc
 2. Hacer un respaldo completo de la base y de las fotos en el servidor actual y comprobar que abre ([respaldos.md](respaldos.md)).
 3. Preparar el servidor nuevo con los pasos 1, 2 y 4 de [despliegue.md](despliegue.md): estructura de carpetas, PHP, base vacía y `config.php`. **No correr `001_schema.sql`:** el respaldo ya trae las tablas.
 4. En phpMyAdmin del servidor nuevo, importar el respaldo de la base.
-5. Copiar las fotos a `public_html/fotos`, con los permisos del paso 3.5 de [despliegue.md](despliegue.md).
+5. Copiar las fotos originales a `coleccion/fotos` y correr `php database/seeds/watermark-photos.php`, que crea las copias públicas en `public_html/fotos`. Permisos: paso 3.5 de [despliegue.md](despliegue.md).
 6. Correr la consulta del paso 3.4 de [despliegue.md](despliegue.md) en los dos servidores: los cinco números tienen que ser iguales.
 7. Si el proveedor da una dirección de prueba, hacer ahí la verificación del paso 5 de [despliegue.md](despliegue.md).
 8. Apuntar el dominio al servidor nuevo (registro A con su IP, o lo que pida el proveedor) y activar HTTPS.

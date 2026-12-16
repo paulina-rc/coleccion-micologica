@@ -4,11 +4,11 @@ Qué se respalda, dónde se guarda y cómo se comprueba que el respaldo sirve. L
 
 ## Qué se respalda
 
-| Qué           | Cómo                                                  | Cada cuánto                 | Resultado                    |
-| ------------- | ----------------------------------------------------- | --------------------------- | ---------------------------- |
-| Base de datos | `mysqldump` en un trabajo de cron del hosting         | Todos los días              | `base-AAAA-MM-DD.sql.gz`     |
-| Fotos         | `tar` de `public_html/fotos`, en otro trabajo de cron | Una vez al mes              | `fotos-AAAA-MM.tar`          |
-| Copia externa | Descargar el último respaldo de la base               | Al menos una vez por semana | En los dos destinos de abajo |
+| Qué           | Cómo                                                | Cada cuánto                 | Resultado                    |
+| ------------- | --------------------------------------------------- | --------------------------- | ---------------------------- |
+| Base de datos | `mysqldump` en un trabajo de cron del hosting       | Todos los días              | `base-AAAA-MM-DD.sql.gz`     |
+| Fotos         | `tar` de `coleccion/fotos`, en otro trabajo de cron | Una vez al mes              | `fotos-AAAA-MM.tar`          |
+| Copia externa | Descargar el último respaldo de la base             | Al menos una vez por semana | En los dos destinos de abajo |
 
 El de las fotos se hace el día 1 de cada mes y hay que descargarlo en esos días: el del mes siguiente lo reemplaza, porque en el disco del hosting solo cabe uno.
 
