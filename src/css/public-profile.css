@@ -627,6 +627,26 @@
   font-size: 15px;
 }
 
+/* ---------- Dónde se encontró ---------- */
+.profile-map {
+  height: 260px;
+  border-radius: 16px;
+  background: var(--white);
+  /* Leaflet usa z-index altos: aquí adentro no tapan nada de la página. */
+  isolation: isolate;
+  overflow: hidden;
+  font-family: var(--font-text);
+  font-size: 13px;
+}
+.profile-map .leaflet-bar a {
+  color: var(--blue);
+}
+.profile-map__note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 /* ---------- Cómo citar ---------- */
 .profile-cite {
   padding: 14px 16px;
@@ -872,6 +892,7 @@ body.is-unavailable {
   .profile-top__link,
   .profile-actions,
   .profile-cite__actions,
+  .profile-section--map,
   .gallery__nav,
   .gallery__counter,
   .profile-foot {

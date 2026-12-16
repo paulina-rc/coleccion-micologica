@@ -248,6 +248,44 @@ export function profileWarning() {
   return box;
 }
 
+// ---------- Dónde se encontró ----------
+
+// El mapa se carga hasta que la persona llega a esta parte: Leaflet pesa y
+// con la señal de campo retrasaría la ficha. Quien no baja tampoco le pide
+// nada a OpenStreetMap.
+export function mapSection({ area }) {
+  if (!area) return null;
+
+  const box = el('div', 'profile-map');
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', 'Mapa de la zona aproximada');
+  const note = el(
+    'p',
+    'profile-map__note',
+    `Zona aproximada, en un radio de unos ${area.radius_km} km. El punto exacto no se publica, para proteger el sitio.`
+  );
+
+  const observer = new IntersectionObserver(
+    async ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      try {
+        const { createAreaMap } = await import('../location/area-map.js');
+        createAreaMap(box, area);
+      } catch (error) {
+        console.error('No se pudo cargar el mapa', error);
+        box.textContent = 'No se pudo cargar el mapa.';
+      }
+    },
+    { rootMargin: '200px' }
+  );
+  observer.observe(box);
+
+  const node = section('Dónde se encontró', box, note);
+  node.classList.add('profile-section--map');
+  return node;
+}
+
 // ---------- Cómo citar ----------
 
 // La referencia de esta recolecta, con la cursiva que pide APA en el título.

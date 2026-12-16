@@ -57,12 +57,12 @@ Los parámetros del listado se combinan (`?familia=Mycenaceae&estado=published`)
 
 `h/?c=CITTED-0077-k7f3q9` no pide sesión. Los datos salen de `GET /api/v1/public/specimens/{código}-{clave}` (`backend/src/Services/PublicSpecimenService.php`), que solo devuelve una lista blanca de campos.
 
-| Se muestra                                                                       | No se muestra nunca                                    |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Código, nombre, orden y familia (solo con identificación hasta género o especie) | Coordenadas, localidad exacta y propietarios del sitio |
-| Fecha de recolecta e identificación, cantón, provincia y altitud                 | Gira, permiso SINAC y ubicación en la colección        |
-| Partes del hongo (laboratorio), registro de campo, fotos y créditos              | Observaciones internas y estado "En investigación"     |
-| Nombre del sitio, solo si la persona propietaria aceptó el crédito público       | "Usos" (pendiente de confirmar con la UNED)            |
+| Se muestra                                                                                   | No se muestra nunca                                            |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Código, nombre, orden y familia (solo con identificación hasta género o especie)             | Coordenadas exactas, localidad exacta y propietarios del sitio |
+| Fecha de recolecta e identificación, cantón, provincia, altitud y zona aproximada en un mapa | Gira, permiso SINAC y ubicación en la colección                |
+| Partes del hongo (laboratorio), registro de campo, fotos y créditos                          | Observaciones internas y estado "En investigación"             |
+| Nombre del sitio, solo si la persona propietaria aceptó el crédito público                   | "Usos" (pendiente de confirmar con la UNED)                    |
 
 Resultados posibles:
 

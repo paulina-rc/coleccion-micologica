@@ -13,6 +13,7 @@ Protección del contenido público, pedida por el equipo.
 
 - Marca de agua con el logo del CITTED en las fotos públicas. Las originales quedan fuera de la carpeta pública y solo se ven con sesión.
 - "Cómo citar" en APA 7 en cada ficha pública, con botón para copiar, y aviso de derechos de uso debajo del aviso de no consumo.
+- Mapa en la ficha pública con la zona aproximada donde se encontró el hongo. El punto exacto no se envía a la página.
 - En la portada, el catálogo y la ficha, las fotos ya no se guardan con el menú del navegador ni arrastrándolas.
 
 ### Cambiado

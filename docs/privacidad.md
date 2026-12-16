@@ -28,9 +28,9 @@ No se usa `localStorage` ni `sessionStorage`. Revisado el 15 de diciembre de 202
 
 ## Servicios de terceros
 
-| Servicio                 | Dónde                              | Qué recibe                           | ¿Pone cookies? |
-| ------------------------ | ---------------------------------- | ------------------------------------ | -------------- |
-| Teselas de OpenStreetMap | Solo en el formulario de recolecta | La IP y la zona del mapa que se mira | No             |
+| Servicio                 | Dónde                                                          | Qué recibe                           | ¿Pone cookies? |
+| ------------------------ | -------------------------------------------------------------- | ------------------------------------ | -------------- |
+| Teselas de OpenStreetMap | En el formulario de recolecta y en el mapa de la ficha pública | La IP y la zona del mapa que se mira | No             |
 
 ## Decisión: aviso, sin banner
 
