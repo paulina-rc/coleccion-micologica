@@ -17,6 +17,7 @@ import { fillSpecimenName } from './specimen-name.js';
 import { altitudeText } from './detail-sections.js';
 import { createCreditsList } from './detail-aside.js';
 import { PAGES, url } from '../core/paths.js';
+import { citationNodes } from './citation.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -128,21 +129,25 @@ async function printProfile() {
   window.print();
 }
 
-// "Descargar PDF" abre la ventana de imprimir, que en computadoras y
-// celulares permite guardar como PDF: no hace falta ninguna librería.
-// Lo que sale en el papel está en @media print, en public-profile.css.
 export function profileActions() {
-  const pdf = el('button', 'btn btn--outline');
-  pdf.type = 'button';
-  pdf.append(icon(DOWNLOAD_ICON), 'Descargar PDF');
-  pdf.addEventListener('click', printProfile);
-
   const catalog = el('a', 'profile-actions__link', 'Ver catálogo');
   catalog.href = url(PAGES.catalog);
 
   const actions = el('div', 'profile-actions');
-  actions.append(pdf, catalog);
+  actions.append(catalog);
   return actions;
+}
+
+// Solo para el equipo: ficha.js lo agrega cuando hay sesión.
+// "Descargar PDF" abre la ventana de imprimir, que en computadoras y
+// celulares permite guardar como PDF: no hace falta ninguna librería.
+// Lo que sale en el papel está en @media print, en public-profile.css.
+export function pdfButton() {
+  const pdf = el('button', 'btn btn--outline');
+  pdf.type = 'button';
+  pdf.append(icon(DOWNLOAD_ICON), 'Descargar PDF');
+  pdf.addEventListener('click', printProfile);
+  return pdf;
 }
 
 // ---------- Secciones con título ----------
@@ -239,6 +244,63 @@ export function profileWarning() {
   box.append(
     el('strong', '', 'Esta ficha es material de estudio.'),
     'No use esta información para decidir si un hongo es comestible.'
+  );
+  return box;
+}
+
+// ---------- Cómo citar ----------
+
+// La referencia de esta recolecta, con la cursiva que pide APA en el título.
+// Sin nombre científico va todo en cursiva; con él, "sp." queda derecho.
+function citation(specimen, people, address) {
+  const taxon = confirmedTaxon(specimen);
+  const name = el(taxon?.genus ? 'span' : 'i');
+  fillSpecimenName(name, { taxon, identification_text: specimen.name });
+
+  const text = el('p', 'profile-cite__text');
+  text.append(...citationNodes(specimen, people, name, address));
+  return text;
+}
+
+export function citationSection(specimen, people, address) {
+  const text = citation(specimen, people, address);
+
+  const button = el('button', 'btn btn--outline', 'Copiar cita');
+  button.type = 'button';
+  const status = el('span', 'profile-cite__status');
+  status.setAttribute('role', 'status');
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(text.textContent);
+      status.textContent = 'Cita copiada';
+    } catch {
+      status.textContent = 'No se pudo copiar. Seleccione el texto.';
+    }
+  });
+
+  const actions = el('div', 'profile-cite__actions');
+  actions.append(button, status);
+  const card = el('div', 'profile-cite');
+  card.append(text, actions);
+  return section('Cómo citar (APA 7)', card);
+}
+
+// ---------- Derechos ----------
+
+// Texto del equipo de la UNED, debajo del aviso de no consumo. Termina con la
+// cita de esta recolecta.
+export function rightsNotice(specimen, people, address) {
+  const box = el('aside', 'profile-warning profile-rights');
+  box.setAttribute('aria-label', 'Derechos de uso');
+  box.append(
+    el(
+      'p',
+      '',
+      'Prohibida la reproducción no autorizada por cualquier medio, mecánico o electrónico, del contenido total o parcial de esta página web.'
+    ),
+    el('p', '', 'Página con fines educativos. Prohibida su reproducción.'),
+    el('p', '', 'Se puede citar con formato APA 7:'),
+    citation(specimen, people, address)
   );
   return box;
 }

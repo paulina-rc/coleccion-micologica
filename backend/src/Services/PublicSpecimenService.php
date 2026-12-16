@@ -29,6 +29,7 @@ final class PublicSpecimenService
 
         $row = Database::run(
             "SELECT s.id, s.code, s.identification_text, s.identification_status, s.collected_on, s.identified_on,
+                    YEAR(s.published_at) AS published_year,
                     s.altitude_min, s.altitude_max, s.substrate, s.environmental_conditions, s.uses,
                     t.id AS taxon_id, t.taxon_order, t.family, t.genus, t.species, t.scientific_name,
                     si.province, si.canton, si.name AS site_name, si.allows_public_credit
@@ -58,6 +59,7 @@ final class PublicSpecimenService
             ] : null,
             'collected_on' => $row['collected_on'],
             'identified_on' => $row['identified_on'],
+            'published_year' => $row['published_year'], // para "Cómo citar"
             'province' => $row['province'],
             'canton' => $row['canton'],
             // El nombre de la finca solo si aceptó el reconocimiento público.

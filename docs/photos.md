@@ -8,11 +8,16 @@ Cómo se guardan, se nombran y se borran las fotos. Sirve para mantener el siste
 | ------------------------------- | --------------------------------------------------------------------------- |
 | El archivo                      | Carpeta `paths.photos_dir` de `backend/config.php`                          |
 | En local                        | `data/fotos/` (ignorada por git: las fotos reales nunca van al repositorio) |
-| En el hosting                   | `public_html/fotos/`, servida como `https://DOMINIO/fotos/…`                |
+| En el hosting, originales       | `coleccion/fotos/`, fuera de la carpeta pública                             |
+| En el hosting, copias públicas  | `public_html/fotos/` (`paths.public_photos_dir`), con marca de agua         |
 | Tipo, número, ruta y recolecta  | Tabla `photos` de la base                                                   |
 | Crédito de quien tomó las fotos | Tabla `person_specimen`, rol `photographer`                                 |
 
-Las fotos se ven sin cuenta, como las de la ficha pública. Solo el personal con sesión puede subirlas o borrarlas, siempre a través de la API (`backend/src/Services/PhotoService.php`). La carpeta no se puede listar.
+El público ve una copia de hasta 1200 px con el logo del CITTED visible en la esquina y otro casi transparente en el centro (`backend/src/Services/Watermark.php`). La original solo se entrega con sesión, por `GET /api/v1/photos/{id}/file`. Las dos carpetas usan los mismos nombres. La copia se crea al subir la foto y se borra con ella.
+
+Si cambia el logo o su tamaño: reemplazar `backend/assets/watermark.png` o las constantes de `Watermark.php`, subir el número de `MARK` en `src/photos/photo-paths.js` y correr `php database/seeds/watermark-photos.php --all`.
+
+Solo el personal con sesión puede subir o borrar fotos. Ninguna de las carpetas se puede listar.
 
 ## Nombres
 

@@ -5,7 +5,7 @@
 // Todo se arma con textContent: un nombre o una localidad escritos con
 // "<" nunca se interpretan como HTML.
 import '../css/specimens.css';
-import { photoUrls } from '../photos/photo-paths.js';
+import { teamPhotoUrls } from '../photos/photo-paths.js';
 import { PUBLICATION_STATUS, IDENTIFICATION_STATUS, formatDate } from '../core/labels.js';
 import { PAGES, url } from '../core/paths.js';
 import { fillSpecimenName } from './specimen-name.js';
@@ -37,7 +37,7 @@ function mediaNode(specimen, name) {
 
   if (specimen.cover) {
     const img = el('img', 'specimen-card__img');
-    img.src = photoUrls(specimen.cover).thumb;
+    img.src = teamPhotoUrls(specimen.cover).thumb;
     img.alt = `Foto de ${name}`;
     // El espacio ya lo reserva .specimen-card__media (aspect-ratio).
     // Solo se descargan las fotos que están cerca de la pantalla.

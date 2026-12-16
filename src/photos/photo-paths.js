@@ -13,19 +13,30 @@ export function thumbPath(storagePath) {
   return storagePath.replace(/(\.\w+)$/, '_thumb$1');
 }
 
+// Cambia la dirección de todas las fotos públicas: los navegadores guardan un
+// año la que ya tenían. Subir el número si cambia la marca de agua.
+const MARK = '-m1';
+
 // Dirección de un archivo de la carpeta de fotos del servidor, que está en
 // el mismo dominio del sitio. Si cambia de lugar, solo cambia esta función.
 function publicUrl(path) {
   return encodeURI(`${import.meta.env.BASE_URL}fotos/${path}`);
 }
 
-// Dirección de la foto grande y de la miniatura.
+// Copias con marca de agua, las que ve el público: foto grande y miniatura.
 // ?v=<id>: si se borra la última foto de un tipo, la próxima vuelve a usar
 // su número y su nombre. El caché del navegador o del CDN podría mostrar
 // la foto vieja; el id de la fila es nuevo, así que la dirección también.
 export function photoUrls(photo) {
   return {
-    full: `${publicUrl(photo.storage_path)}?v=${photo.id}`,
-    thumb: `${publicUrl(thumbPath(photo.storage_path))}?v=${photo.id}`,
+    full: `${publicUrl(photo.storage_path)}?v=${photo.id}${MARK}`,
+    thumb: `${publicUrl(thumbPath(photo.storage_path))}?v=${photo.id}${MARK}`,
   };
+}
+
+// Originales sin marca, para las páginas del equipo. Sin sesión, la API
+// responde 401.
+export function teamPhotoUrls(photo) {
+  const file = `/api/v1/photos/${photo.id}/file`;
+  return { full: file, thumb: `${file}?size=thumb` };
 }

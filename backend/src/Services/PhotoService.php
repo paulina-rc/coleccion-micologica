@@ -10,8 +10,10 @@ use App\Http\ApiError;
 use finfo;
 use Throwable;
 
-// Fotos de una recolecta: el archivo vive en la carpeta paths.photos_dir y
-// la tabla photos guarda su ruta, tipo y número (docs/photos.md).
+// Fotos de una recolecta: la original vive en paths.photos_dir, fuera de la
+// carpeta pública, y solo se entrega con sesión. En paths.public_photos_dir
+// hay una copia con marca de agua y el mismo nombre, que ve cualquiera. La
+// tabla photos guarda la ruta, el tipo y el número (docs/photos.md).
 //
 //   CITTED-0077-k7f3q9/CITTED-0077_field_01.webp        foto grande
 //   CITTED-0077-k7f3q9/CITTED-0077_field_01_thumb.webp  miniatura
@@ -98,6 +100,9 @@ final class PhotoService
         try {
             self::store($full, $path, $write);
             self::store($thumb, self::thumbPath($path), $write);
+            foreach ([$path, self::thumbPath($path)] as $file) {
+                Watermark::apply(self::absolute($file), self::publicPath($file));
+            }
             Database::run(
                 'INSERT INTO photos (specimen_id, kind, position, storage_path, created_by) VALUES (?, ?, ?, ?, ?)',
                 [$specimen['id'], $kind, $position, $path, $user['id']]
@@ -177,11 +182,24 @@ final class PhotoService
     public static function removeFiles(string $path): void
     {
         foreach ([$path, self::thumbPath($path)] as $file) {
-            $target = self::absolute($file);
-            if (is_file($target) && !@unlink($target)) {
-                error_log("No se pudo borrar $target");
+            foreach ([self::absolute($file), self::publicPath($file)] as $target) {
+                if (is_file($target) && !@unlink($target)) {
+                    error_log("No se pudo borrar $target");
+                }
             }
         }
+    }
+
+    // Archivo original para el equipo. La ruta sale de la base y no de la
+    // dirección: nadie puede pedir otro archivo del servidor.
+    public static function original(int $id, bool $thumb): string
+    {
+        $path = self::row($id)['storage_path'] ?? null;
+        $file = $path === null ? null : self::absolute($thumb ? self::thumbPath($path) : $path);
+        if ($file === null || !is_file($file)) {
+            throw ApiError::notFound('No se encontró la foto.');
+        }
+        return $file;
     }
 
     private static function row(int $id): ?array
@@ -203,5 +221,10 @@ final class PhotoService
     private static function absolute(string $path): string
     {
         return Config::get('paths.photos_dir') . '/' . $path;
+    }
+
+    private static function publicPath(string $path): string
+    {
+        return Config::get('paths.public_photos_dir') . '/' . $path;
     }
 }

@@ -4,7 +4,7 @@
 //
 // Cada foto es un enlace a la foto grande en otra pestaña: se puede
 // ampliar con los dedos en el celular y guardar, sin código de visor.
-import { photoUrls, PHOTO_KINDS } from '../photos/photo-paths.js';
+import { teamPhotoUrls, PHOTO_KINDS } from '../photos/photo-paths.js';
 
 // Casillas del mosaico antes de "+N fotos" (la grande y cuatro pequeñas).
 const VISIBLE = 5;
@@ -17,7 +17,7 @@ function el(tag, className, text) {
 }
 
 function photoLink(photo, index, total, name) {
-  const urls = photoUrls(photo);
+  const urls = teamPhotoUrls(photo);
   const link = el('a', 'detail-photo');
   link.href = urls.full;
   link.target = '_blank';

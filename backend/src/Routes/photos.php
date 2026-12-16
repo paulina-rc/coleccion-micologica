@@ -46,6 +46,16 @@ return function (Router $router): void {
         return Response::json($photo, 201);
     });
 
+    // Foto original, sin marca de agua. ?size=thumb: la miniatura.
+    $router->add('GET', '/photos/{id}/file', function (Request $request, array $params): Response {
+        Guard::requireUser();
+        $id = filter_var($params['id'], FILTER_VALIDATE_INT);
+        if ($id === false) {
+            throw ApiError::notFound('No se encontró la foto.');
+        }
+        return Response::file(PhotoService::original($id, ($_GET['size'] ?? '') === 'thumb'));
+    });
+
     $router->add('DELETE', '/photos/{id}', function (Request $request, array $params): Response {
         $user = Guard::requireUser();
         $id = filter_var($params['id'], FILTER_VALIDATE_INT);

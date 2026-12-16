@@ -56,6 +56,11 @@ ErrorDocument 404 /404.html
   # lleva la clave del QR.
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
 
+  # Ningún buscador muestra el sitio, tampoco las fotos en Google Imágenes: el
+  # <meta name="robots"> solo cubre las páginas. No bloquear la entrada en
+  # robots.txt: un buscador que no puede entrar nunca ve esta regla.
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
+
   # Otro sitio no puede mostrar este dentro de un marco para engañar a quien
   # hace clic. X-Frame-Options es lo mismo, para navegadores viejos.
   Header always set Content-Security-Policy "frame-ancestors 'self'"

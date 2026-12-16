@@ -5,6 +5,7 @@
 import { getPublicCatalog } from '../api/public.js';
 import { IDENTIFICATION_STATUS } from '../core/labels.js';
 import { photoUrls } from '../photos/photo-paths.js';
+import { protectPhotos } from '../photos/protect-photos.js';
 import {
   createCatalogCard,
   el,
@@ -253,4 +254,5 @@ async function start() {
   showNumbers(catalog.specimens);
 }
 
+protectPhotos();
 start();

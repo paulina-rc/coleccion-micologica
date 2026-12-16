@@ -78,23 +78,23 @@ export function profileGallery({ code, photos }, name, photographers) {
   let current = 0;
 
   // ---------- Foto grande ----------
-  const link = el('a', 'gallery__link');
-  link.target = '_blank';
-  link.rel = 'noopener';
+  // Sin enlace al archivo: abierto solo en otra pestaña se guarda con un
+  // toque. Para ampliar, se acerca la página con los dedos.
+  const frame = el('div', 'gallery__photo');
 
   const img = el('img');
   // Es lo primero que se ve (LCP): se pide antes que todo lo demás.
   img.fetchPriority = 'high';
   img.decoding = 'async';
   img.sizes = MAIN_SIZES;
-  img.addEventListener('load', () => link.classList.remove('is-loading'));
+  img.addEventListener('load', () => frame.classList.remove('is-loading'));
   img.addEventListener('error', () => {
-    link.classList.remove('is-loading');
-    link.replaceChildren(missing());
+    frame.classList.remove('is-loading');
+    frame.replaceChildren(missing());
   });
 
   const stage = el('div', 'gallery__stage');
-  stage.append(link, el('span', 'profile-code', code));
+  stage.append(frame, el('span', 'profile-code', code));
 
   // aria-live: al cambiar de foto, el lector de pantalla lee la leyenda
   // aunque el foco siga en el botón. atomic: completa, no solo el número.
@@ -116,17 +116,16 @@ export function profileGallery({ code, photos }, name, photographers) {
     const photo = photos[current];
     const urls = photoUrls(photo);
 
-    link.href = urls.full;
     img.alt =
       total > 1
         ? `Foto ${current + 1} de ${total} de ${name} (${kindText(photo)})`
         : `Foto de ${name} (${kindText(photo)})`;
     // Hasta que llega la nueva, el navegador sigue mostrando la anterior:
     // se atenúa para que nadie la lea con la leyenda de la otra.
-    link.classList.add('is-loading');
+    frame.classList.add('is-loading');
     img.srcset = `${urls.thumb} 480w, ${urls.full} 1600w`;
     img.src = urls.full;
-    link.replaceChildren(img); // repone la imagen si la anterior falló
+    frame.replaceChildren(img); // repone la imagen si la anterior falló
 
     const author = photo.author || photographers.join(', ');
     credit.textContent = [PHOTO_KINDS[photo.kind], author && `Foto: ${author}`]

@@ -15,7 +15,7 @@ El equipo del CITTED y de la Cátedra de Ciencias Biológicas llevaba el registr
 | Módulo               | Quién lo usa      | Qué hace                                                                                         |
 | -------------------- | ----------------- | ------------------------------------------------------------------------------------------------ |
 | Portada y catálogo   | Cualquier persona | Portada con cifras de la colección y catálogo de las recolectas publicadas, con buscador         |
-| Ficha pública del QR | Cualquier persona | Ficha de estudio del espécimen publicado, sin datos sensibles. Se puede guardar en PDF           |
+| Ficha pública del QR | Cualquier persona | Ficha de estudio del espécimen publicado, sin datos sensibles. El PDF, solo con sesión           |
 | Ingreso              | Equipo            | Inicio de sesión con roles; cambio obligatorio de la contraseña temporal                         |
 | Recolectas           | Equipo            | Listado con filtros, detalle y formulario de registro y edición (mapa, GPS, créditos, taxonomía) |
 | Giras y sitios       | Equipo            | Registrar giras; la administración crea y completa los sitios                                    |

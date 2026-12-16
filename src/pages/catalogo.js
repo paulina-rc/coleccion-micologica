@@ -3,6 +3,7 @@
 // pedir nada: responde al instante aunque la señal sea mala.
 import { getPublicCatalog } from '../api/public.js';
 import { IDENTIFICATION_STATUS } from '../core/labels.js';
+import { protectPhotos } from '../photos/protect-photos.js';
 import { createCatalogCard, el } from '../specimens/catalog-card.js';
 import { matchesSearch, normalize } from '../specimens/specimen-filters.js';
 
@@ -122,4 +123,5 @@ async function load() {
 search.addEventListener('input', applyFilters);
 order.addEventListener('change', applyFilters);
 status.addEventListener('change', applyFilters);
+protectPhotos();
 load();

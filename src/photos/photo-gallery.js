@@ -10,7 +10,7 @@
 import '../css/photos.css';
 import { compressPhoto, PhotoError } from './compress-photo.js';
 import { listPhotos, uploadPhoto, deletePhoto } from '../api/photos.js';
-import { PHOTO_KINDS, photoUrls } from './photo-paths.js';
+import { PHOTO_KINDS, teamPhotoUrls } from './photo-paths.js';
 import { showMessage, hideMessage } from '../core/messages.js';
 
 // section: la <section id="fotos"> de recolecta-editar.html.
@@ -44,7 +44,7 @@ export function createPhotoGallery(section) {
   }
 
   function renderPhoto(photo) {
-    const { full, thumb } = photoUrls(photo);
+    const { full, thumb } = teamPhotoUrls(photo);
     const label = photoLabel(photo);
 
     const img = Object.assign(document.createElement('img'), {

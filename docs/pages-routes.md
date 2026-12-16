@@ -74,15 +74,17 @@ Resultados posibles:
 
 Además de los datos, la ficha tiene:
 
-| Parte          | Qué hace                                                                                                                                  |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Galería        | Las fotos de la recolecta, con su crédito                                                                                                 |
-| Descargar PDF  | Abre la ventana de imprimir, que permite guardar como PDF. Lo que sale en el papel está en `@media print` de `src/css/public-profile.css` |
-| Código QR      | Solo en computadora: el mismo QR de la etiqueta, para pasar la ficha al celular. En el celular no se carga la librería del QR             |
-| Ver catálogo   | Enlace al catálogo público                                                                                                                |
-| Soy del equipo | Abre `app/recolecta.html?c=` de esa recolecta; sin sesión, pasa primero por el inicio de sesión                                           |
+| Parte          | Qué hace                                                                                                                                                              |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Galería        | Las fotos de la recolecta, con su crédito. No enlaza al archivo, y sin sesión el menú "Guardar imagen" está desactivado                                               |
+| Descargar PDF  | Solo con sesión del equipo. Abre la ventana de imprimir, que permite guardar como PDF. Lo que sale en el papel está en `@media print` de `src/css/public-profile.css` |
+| Código QR      | Solo en computadora: el mismo QR de la etiqueta, para pasar la ficha al celular. En el celular no se carga la librería del QR                                         |
+| Ver catálogo   | Enlace al catálogo público                                                                                                                                            |
+| Soy del equipo | Abre `app/recolecta.html?c=` de esa recolecta; sin sesión, pasa primero por el inicio de sesión                                                                       |
 
-La página no carga la sesión ni `src/api/http.js`: usa solo `src/api/public.js`, para que abra rápido con la señal de campo.
+La ficha se muestra usando solo `src/api/public.js`, para que abra rápido con la señal de campo. Después pregunta si hay sesión, para agregar "Descargar PDF".
+
+**Protección de las páginas públicas:** la portada, el catálogo y la ficha llevan `body.is-protected`. Con esa clase no se imprimen ni se guardan como PDF (`src/css/app.css`) y las fotos no se guardan con el menú ni arrastrándolas (`src/photos/protect-photos.js`). La ficha se quita la clase si hay sesión. Un pantallazo no se puede impedir desde una página web.
 
 ## Portada y catálogo
 
