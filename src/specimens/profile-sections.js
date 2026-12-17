@@ -17,7 +17,7 @@ import { fillSpecimenName } from './specimen-name.js';
 import { altitudeText } from './detail-sections.js';
 import { createCreditsList } from './detail-aside.js';
 import { PAGES, url } from '../core/paths.js';
-import { citationNodes } from './citation.js';
+import { inTextCitation, siteCitation, specimenCitation } from './citation.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -288,20 +288,15 @@ export function mapSection({ area }) {
 
 // ---------- Cómo citar ----------
 
-// La referencia de esta recolecta, con la cursiva que pide APA en el título.
-// Sin nombre científico va todo en cursiva; con él, "sp." queda derecho.
-function citation(specimen, people, address) {
+export function citationSection(specimen, address) {
+  // APA pone el título en cursiva. Sin nombre científico va todo en cursiva;
+  // con él, "sp." queda derecho, como se escribe en biología.
   const taxon = confirmedTaxon(specimen);
   const name = el(taxon?.genus ? 'span' : 'i');
   fillSpecimenName(name, { taxon, identification_text: specimen.name });
 
   const text = el('p', 'profile-cite__text');
-  text.append(...citationNodes(specimen, people, name, address));
-  return text;
-}
-
-export function citationSection(specimen, people, address) {
-  const text = citation(specimen, people, address);
+  text.append(...specimenCitation(specimen, name, address));
 
   const button = el('button', 'btn btn--outline', 'Copiar cita');
   button.type = 'button';
@@ -319,15 +314,18 @@ export function citationSection(specimen, people, address) {
   const actions = el('div', 'profile-cite__actions');
   actions.append(button, status);
   const card = el('div', 'profile-cite');
-  card.append(text, actions);
+  card.append(text, el('p', 'profile-cite__note', inTextCitation(specimen)), actions);
   return section('Cómo citar (APA 7)', card);
 }
 
 // ---------- Derechos ----------
 
-// Texto del equipo de la UNED, debajo del aviso de no consumo. Termina con la
-// cita de esta recolecta.
-export function rightsNotice(specimen, people, address) {
+// Texto del equipo de la UNED, debajo del aviso de no consumo. Habla de toda
+// la página web, por eso termina con la cita del sitio; la del hongo va arriba.
+export function rightsNotice() {
+  const cite = el('p', 'profile-cite__text');
+  cite.append(...siteCitation(new URL(url(''), window.location.origin).href));
+
   const box = el('aside', 'profile-warning profile-rights');
   box.setAttribute('aria-label', 'Derechos de uso');
   box.append(
@@ -338,7 +336,7 @@ export function rightsNotice(specimen, people, address) {
     ),
     el('p', '', 'Página con fines educativos. Prohibida su reproducción.'),
     el('p', '', 'Se puede citar con formato APA 7:'),
-    citation(specimen, people, address)
+    cite
   );
   return box;
 }

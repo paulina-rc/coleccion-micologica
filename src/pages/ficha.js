@@ -190,9 +190,9 @@ function showProfile(specimen) {
       fieldSection(specimen),
       mapSection(specimen),
       teamSection(people, specimen.site),
-      citationSection(specimen, people, profileAddress()),
+      citationSection(specimen, profileAddress()),
       profileWarning(),
-      rightsNotice(specimen, people, profileAddress()),
+      rightsNotice(),
     ].filter(Boolean)
   );
 
