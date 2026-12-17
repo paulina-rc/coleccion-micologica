@@ -662,6 +662,11 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+.profile-cite__note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
 .profile-cite__actions {
   margin-top: 12px;
   display: flex;
